@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="assets/i18n-fonts.css?v=f180">
+<title>错置 — 开场</title>
+<link rel="preload" as="image" href="assets/hall-statue.png">
+<style>
+
+@font-face{ font-family:"ZhaohuaTitle"; src:url("assets/ZhaohuaTitleA-subset.woff2?v=f222") format("woff2"); font-weight:700; font-display:swap; }
+
+@font-face{ font-family:"NanoOldSong"; src:url("assets/NanoOldSongA-subset.woff2?v=f320") format("woff2"); font-display:swap; }
+@font-face{ font-family:"NanoLatinB"; src:url("assets/NanoLatinB.woff2?v=f180") format("woff2"); font-display:swap; unicode-range:U+0020-024F,U+2000-206F,U+00B7; }
+@font-face{ font-family:"Grechen Fuemen"; font-style:normal; font-weight:400; font-display:swap;
+  src:url("assets/GrechenFuemen.woff2") format("woff2"); }
+/* —— 四字体体系钉定 —— */
+body,#canvas{font-family:var(--fam-ui);}
+.file .file-inner{font-family:var(--fam-body);}
+.reg-note,.reg-note em{font-family:var(--fam-body);}
+.f-body,.qa-a,.qa-q{font-family:var(--fam-body);}
+</style>
+<!-- JS-referenced asset (flashback image is set dynamically in script) lifted for the offline bundler -->
+<template id="__bundler_thumbnail" data-bg-color="#161330">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#161330"/>
+    <polygon points="760,0 1200,0 1200,800 520,800" fill="#e07a32" opacity="0.22"/>
+    <rect x="470" y="150" width="260" height="500" rx="6" fill="#2e2450" stroke="#f0a258" stroke-width="6"/>
+    <path d="M470 320 a130 130 0 0 1 260 0" fill="none" stroke="#f0a258" stroke-width="6"/>
+    <circle cx="600" cy="300" r="34" fill="none" stroke="#f6cf94" stroke-width="5"/>
+    <line x1="600" y1="270" x2="600" y2="330" stroke="#f6cf94" stroke-width="5"/>
+    <line x1="560" y1="288" x2="640" y2="288" stroke="#f6cf94" stroke-width="5"/>
+    <rect x="60" y="660" width="1080" height="110" rx="4" fill="#ecdcb6" stroke="#3d2f1d" stroke-width="6"/>
+  </svg>
+</template>
+<style>
+  /* ===========================================================
+     错置 / MISPLACE — 视觉小说开场（使用真实素材）
+     画风继承上传插画：复古未来主义 / 橙·蓝·紫 / 硬边明暗
+     =========================================================== */
+    @font-face{ font-family:"Tangerine Digits"; font-style:normal; font-weight:700; font-display:swap; src:url(data:font/woff2;base64,d09GMgABAAAAAAW8AAsAAAAACTAAAAVxAAFNDgAAAAAAAAAAAAAAAAAAAAAAAAAABmAASBEQCop4iEwBNgIkAywLGAAEIAWCYgcgGysHUZQsUgfkywTTbTukvYogRUERI8QY22gLYrhE6YVX7PCHPTaC59do8/7unqkiyapluraDZtG9XiUkQlKJhO4RdkDPSg9iavCgB7H9Co6WJnWpCqRP+NlhhK3lqckYuWVDANkfZuW8FSakrdcM4HnKf93aNBCvT0BO1v+9VPPbbVe85/EKVrwiY/6XdOy80libWqESHcbPO4FOrMOsoFDdTAL7CPtltGLi3A5OIvMjKRRgJl3DDbwqvnPwm4Se4aKtM8MjAIiCm76WgPQvdFVqSBfqQwBNIMO2nQVcBdYgh5jdWcLS3gs5Fb0kU6hQrUalqi6+6CRNINpMhqw2oOOwCRBfgDQ7XiKfOXhD8i2ewcj+FWaV2lLpMhdCSaCvbKhmG4wkDTw/QXROQoaV9MxwnISlwRhjLWoyk1wABhXYrWtDQPaUnhf2zkI0Pd0tpCghqpZw/NHahep+iBRSirnQMDLAedaPw3qm+poATClEwxdYVlQ3JyB5LVkVRogxKnvcABmGWTdJw1Emmh0c5ScqkYZOQ/BnfL5+AuBjXEr18iHpILYTkBzB0sLB7aBRPYrq7IRI3MDrTm8O5EOZkazx1Itk6TSed8Q4qes8de68RRaiISw7chemnmjhCVbQM2M6cxinQb1GqHPJYaeQqhXW1pVWJfWtOB2j+8FRRGr/8C5GuD1/5SCNPLvWLDAGVlL5RF2ESFFKRv2PcNBT2ntrvGHvPkSL7+BjL5XkRiYMBG+WkkNSihLXz+ciaeBIVe/qqwOD4qovQJ70RchQ0Lk1nEluONMS9hdAvDJ+1MAcvXIqtZvdaYgUWt/yX2KCYNmeHmdl6RIRqBP4eu9OjbqfLEGfa7trFZ/2FBZWzUYjLG2WGaEQvHQjTujoXPQjxPy26gGseZJP7moqPRjtWFW6/eL2TMAV5aBn8dbv7IZtH9rBzQMGowvtV94sA893WGxsN/vyfl/kxr9Sc7RSSnd1kMGr3Xk3W2KvZwRGhZR2FN9MKAxbu/ymUkXctbVDrtyiQTd0joDHRMexrxd1NsqsV+U6GeVAL0G5QUF263q0CBxtJ8kcqpuggQHnP76KsKx8ftI6pa00vDtNvajA4FAN6ljDyyJhAa+MtPsfSumXVu440KkjDWuShTlfr4ksGftoH6EQTHsS6TyllyvdEQLB+e1VZyUGAcq3JuowpIKC6pZnI0YCiV6A2uxbX5NP0456v19g93FwdUtzpLDq6Y/reacixX67tQmhZDq4eyf+HkXVgO08gZO1olkz8C5Ov6MFeR5WzzLZYDj+1ZWW+kSSNqOsZyuI2ItT/60vhSXATmg7EgAGH3V/aslLbJ4o6kTvuGRo+hGNsl1AMOrUtMkQSAoTrWXMtpdkBZYz7ZpTOTFebbLIMJoMwJxfhu9MGpbaLTP0EnrGYobaHsHq72tHNIzgqvEKOBQ5h2Hc5ia5JBa90I5Y9kGTcQTQWvulpw472oSE3wVW3WA/nU831QjtXU1ku2VEE5b52+nFIftKLie1TTA4TXZblKSCrH2ya6YePmU4p+DMudVBW2uHAQCBONBw+MO+Lazq9fe6LHsP8JL4QAAAvjnUIP9v/39b5Kd/QrXkC/33pYu5Onl2BgR/Wa1HeAtMw6gU8P+Wh9hxG8rv8jgME7FlQtEipBwEat1W6aiCbiyFr6Ycke/Mb8DpUEZDi2GaVLlAMwsW0Vyf3bTQ4TpWVIx4CwINGDTesKy0jFFAGHFYIBoKKgpQzHgghwEjKsh2zPpEPSzqRVJoSPXqBerFRnJMniCJY3ZMaNHhwn4NSwb2nzoyA3qrSMX36Pic9NxM+OoEEceWHWQuD44AB8DB3qf3y+ajtzIrAA==) format("woff2"); }
+  :root{
+    --navy-deep:#161330;
+    --navy:#221c44;
+    --orange:#e07a32;
+    --orange-bright:#f0a258;
+    --r1:3px; --r2:8px;
+    /* ===== 描边三档 / 阴影三档（与归档场同一张表） ===== */
+    --s1:0 3px 10px rgba(20,13,5,.5);
+    --s2:0 9px 22px rgba(5,5,13,.5);
+    --s3:0 30px 70px rgba(5,5,13,.6);
+    --good:#5d8a63; --ink-faint:#6b573b;   /* 与归档场同值：通过态 / 淡墨副标 */
+    --rope:#23306a; --rope-hi:#46599e; --rope-dark:#161f47;   /* 一笔画麻绳（与归档场同色） */
+    /* ===== 时长四档（与归档场同一张表）：快 / 中 / 慢 / 叙事 ===== */
+    --t1:140ms; --t2:300ms; --t3:560ms; --t4:1100ms;
+    --orange-pale:#f6cf94;
+    --purple:#5b4878;
+    --purple-deep:#2e2450;
+    --paper:#ecdcb6;
+    --paper-2:#dcc699;
+    --paper-dark:#c3aa78;
+    --cream:#f3e9cf;
+    --ink:#241a0f;
+    --ink-soft:#3d2f1d;
+    --seal:#9a3325;
+    --shadow:#0b0820;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; background:#05050d; overflow:hidden;
+    font-family:var(--fam-ui);
+    -webkit-font-smoothing:antialiased; cursor:url("assets/cursor-idle.png") 8 6,default; }
+
+  /* ---------- 缩放舞台 1920×1080 ---------- */
+  #stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#05050d; }
+  #canvas{ position:relative; width:1920px; height:1080px; flex:none; flex-shrink:0; min-width:1920px; transform-origin:center center;
+    overflow:hidden; background:var(--navy-deep);
+    user-select:none; -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none;
+    -webkit-touch-callout:none; }
+
+  /* ====================== 场景 ====================== */
+  .scene{ position:absolute; inset:0; }
+
+  /* 背景：办公室（无文件 → 有文件 交叉淡入）*/
+  /* 在这里替换为主审法官办公室背景图 */
+  .bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #bgFiles{ opacity:0; transition:opacity var(--t4) ease; }
+  #bgFiles.show{ opacity:1; }
+  .scene-tint{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(22,19,48,.1), rgba(11,8,32,.4)); pointer-events:none; }
+
+  /* ---------- 人物立绘 ---------- */
+  .portrait{ position:absolute; bottom:64px; width:640px; pointer-events:none;
+    filter:brightness(.62) saturate(.7) contrast(1.02);
+    transition:filter var(--t2) ease, transform var(--t2) ease; }
+  .portrait img{ display:block; width:100%; height:auto;
+    /* 提高不透明度（实心核更大、过渡区更不透明），同时缩小辐射半径，使边缘仍不外露 */
+    -webkit-mask-image:radial-gradient(46% 52% at 50% 41%, #000 44%, rgba(0,0,0,.78) 66%, transparent 82%);
+            mask-image:radial-gradient(46% 52% at 50% 41%, #000 44%, rgba(0,0,0,.78) 66%, transparent 82%); }
+  .portrait.active{ filter:brightness(1.05) saturate(1.06) contrast(1.02); transform:translateY(-12px); }
+
+  /* 主审法官（左，紫底）*/
+  /* 在这里替换为主审法官立绘 */
+  #pChief{ left:-84px; }
+  /* 莱昂法官（右，橙底）*/
+  /* 在这里替换为莱昂法官立绘 */
+  #pLeri{ right:-84px; transform:scaleX(-1); width:600px; }
+  #pLeri.active{ transform:scaleX(-1) translateY(-12px); }
+
+  /* 地面接触阴影，让立绘“坐”进画面 */
+  .floor-shadow{ position:absolute; bottom:0; height:240px; width:560px; pointer-events:none;
+    background:radial-gradient(60% 100% at 50% 100%, rgba(11,8,32,.6), transparent 70%); }
+  .floor-shadow.l{ left:-30px; } .floor-shadow.r{ right:-30px; }
+
+  /* ---------- 闪回 / 记忆插卡（报纸剪报样式）---------- */
+  .flashback{ position:absolute; top:46px; left:50%; transform:translateX(-50%) translateY(-18px) scale(.97);
+    width:653px; height:490px; z-index:20; opacity:0; pointer-events:none; transition:opacity var(--t3) ease, transform var(--t3) ease; }
+  .flashback.show{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  /* 全幅报纸插卡：整张报纸图·保留剪报式微斜 + 投影 */
+  .flashback .news-full{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    background:#ece1c5; border:1px solid #b3a079; transform:rotate(-1.1deg);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 16px 18px 0 rgba(11,8,32,.6);
+    filter:contrast(1.03) brightness(.99); }
+  /* file cover 用 PNG 自带透明通道：去纸底填色/边框/投影，保留透明背景 */
+  .flashback.filecover .news-full{ background:transparent; border:none; box-shadow:none; }
+
+  .vignette{ position:absolute; inset:0; pointer-events:none;
+    /* 隧道式蒙版：中心清透，越靠近屏幕边缘黑场越实、其间羽化过渡 */
+    background:radial-gradient(122% 104% at 50% 45%, transparent 46%, rgba(5,5,13,.26) 70%, rgba(5,5,13,.82) 91%, #05050d 100%); }
+
+  /* ====================== 颗粒 / 半调 ====================== */
+  .grain{ position:absolute; inset:0; pointer-events:none; opacity:.13; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .halftone{ position:absolute; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:multiply;
+    background-image:radial-gradient(var(--ink) 1px, transparent 1.4px); background-size:5px 5px; }
+
+  /* ====================== 顶部案卷条 ====================== */
+
+  /* ====================== 视觉小说对话框（1900　翡冷翠官府文书 / Stile Liberty）====================== */
+  /* ① 入场对话框：对齐卷一结束过场的 .tk-box（高度 245 / 下缘 56 / 去硬投影） */
+  .dialogue{ position:absolute; left:60px; right:60px; bottom:56px; height:245px; z-index:40;
+    background:
+      radial-gradient(150% 130% at 50% -10%, rgba(255,248,229,.55), rgba(255,248,229,0) 55%),
+      radial-gradient(120% 140% at 100% 120%, rgba(120,92,52,.16), transparent 60%),
+      linear-gradient(168deg,#efe4c6 0%,#e6d5ac 52%,#dcc594 100%);
+    border:2px solid #6b5331;
+    box-shadow:
+      inset 0 0 38px rgba(120,92,52,.22),
+      inset 0 0 0 1px rgba(255,250,238,.45),
+      0 0 0 6px #241a0f, 0 0 0 8px #6b5331;
+    cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  /* 内雕双线框 */
+  /* 对话框翻出（入场收束时从底边翻起） */
+  @keyframes dlgFlip{ from{ opacity:0; transform:perspective(1400px) rotateX(-26deg) translateY(24px); } to{ opacity:1; transform:none; } }
+  .dialogue.flipin{ animation:dlgFlip .62s cubic-bezier(.3,.8,.3,1) both; transform-origin:50% 100%; }
+  .dialogue .dframe{ position:absolute; inset:15px; border:1px solid rgba(75,58,33,.55); pointer-events:none; }
+  .dialogue .dframe::after{ content:""; position:absolute; inset:5px; border:1px solid rgba(75,58,33,.32); }
+  /* Stile Liberty 角花 */
+  .dialogue .dcorner{ position:absolute; width:48px; height:48px; z-index:2; pointer-events:none; opacity:.72;
+    background:no-repeat center/contain;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%235a4424' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 6 H44 M6 6 V44'/%3E%3Cpath d='M44 6 q15 0 15 15 q0 9 -9 9 q-6 0 -6 -6 q0 -4 4 -4'/%3E%3Cpath d='M6 44 q0 15 15 15 q9 0 9 -9 q0 -6 -6 -6 q-4 0 -4 4'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%235a4424' stroke='none'/%3E%3C/svg%3E"); }
+  .dialogue .dcorner.tl{ left:20px; top:20px; }
+  .dialogue .dcorner.tr{ right:20px; top:20px; transform:scaleX(-1); }
+  .dialogue .dcorner.bl{ left:20px; bottom:20px; transform:scaleY(-1); }
+  .dialogue .dcorner.br{ right:20px; bottom:20px; transform:scale(-1,-1); }
+  .dialogue .casno{ position:absolute; right:34px; top:26px; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--ink); opacity:.42; }
+  .dialogue .seal{ position:absolute; right:48px; bottom:34px; width:104px; height:104px; border-radius:50%;
+    border:4px solid var(--seal); color:var(--seal); opacity:.3; display:flex; align-items:center; justify-content:center;
+    text-align:center; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; line-height:1.4; transform:rotate(-14deg); }
+  .dialogue .seal::before{ content:""; position:absolute; inset:8px; border-radius:50%; border:2px solid var(--seal); }
+
+  /* 法官铭牌：漆底描金·匾额式（正式·复古）。双金细边 + 阴刻金字 + 悬挂软影，端正不歪。 */
+  /* ① 铭牌对齐过场 .tk-plate：中线卡在对话框上边（translateY(-50%)），小字角色 12.5px */
+  .nameplate{ position:absolute; left:58px; top:-11px; transform:translateY(-50%); min-width:268px;   /* ③ 铭牌统一上移 11px */
+    background:linear-gradient(176deg,#2a2013,#191108);
+    border:1px solid #6b5331; padding:9px 32px 12px;
+    box-shadow:inset 0 0 0 1px rgba(214,175,110,.34), inset 0 1px 0 rgba(255,225,170,.12),
+      0 9px 22px rgba(5,5,13,.55); }
+  .nameplate::before{ content:""; position:absolute; inset:4px; border:1px solid rgba(214,175,110,.3); pointer-events:none; }
+  .nameplate .role{ font-family:var(--fam-ui); font-size:12.5px; letter-spacing:6px; color:#c79a52; display:block; margin-bottom:4px; }
+  .nameplate .name{ display:block; white-space:nowrap; font-family:var(--fam-ui); font-size:29px; font-weight:400; letter-spacing:7px; color:#eecf8d; line-height:1.2;
+    text-shadow:0 1px 1px rgba(0,0,0,.6), 0 0 7px rgba(214,175,110,.16); }
+  .nameplate.leri{ background:linear-gradient(176deg,#241a10,#130c05); left:auto; right:58px; }   /* 投影与庭长一致：不再用硬边偏移，继承基础的柔和下垂投影+内金边 */
+  .nameplate.leri .role{ color:#d9a95f; }
+  .nameplate.leri .name{ color:#f1d79c; }
+  /* 英文铭牌：收紧为拉丁字母适配的字距，避免过宽/溢出 */
+  body.lang-en .nameplate .role{ letter-spacing:2px; text-indent:0; }
+  body.lang-en .nameplate .name{ letter-spacing:1px; text-indent:0; font-size:25px; }
+  /* 莱昂发言：对话文字与装饰镜像到他自己（右侧）铭牌下方 */
+  .dialogue.turn-leri .dline{ left:172px; right:72px; text-align:right; }
+  .dialogue.turn-leri .seal{ left:48px; right:auto; }
+  .dialogue.turn-leri .continue{ left:72px; right:auto; }
+
+  /* ① 台词区对齐过场 .tk-line（字号 37 / 位置一致） */
+  .dline{ position:absolute; left:72px; right:172px; top:49px; bottom:23px; color:var(--ink);
+    font-size:37px; line-height:1.5; letter-spacing:1px; text-wrap:pretty; }
+  /* 台词出字：两头→中间的墨水晕染（每字原地由糊变清、由浅变实，无方向）。原打字机光标已随出字改墨染而移除 */
+  .ink-c{ opacity:0; }
+  .ink-c.ink-go{ animation:inkReveal .55s ease-out forwards; }
+  @keyframes inkReveal{ 0%{ opacity:0; filter:blur(6px); } 55%{ opacity:1; filter:blur(1.6px); } 100%{ opacity:1; filter:blur(0); } }
+  @media (prefers-reduced-motion: reduce){ .ink-c{ opacity:1; } .ink-c.ink-go{ animation:none; } }
+
+  /* ① 回看导航（与卷一过场同款）：两三角固定槽位、对称中线，显隐用 visibility */
+  .d-nav{ position:absolute; left:0; right:0; bottom:16px; height:38px; z-index:7; pointer-events:none; }
+  .d-nav .d-back, .d-nav .d-fwd{ position:absolute; bottom:0; visibility:hidden; pointer-events:auto;
+    cursor:url("assets/cursor-point.png") 14 4,pointer; font-size:30px; line-height:1; color:rgba(224,186,120,.95);
+    text-shadow:0 1px 2px rgba(0,0,0,.5); padding:4px 10px; border-radius:6px; transition:color .14s ease, transform .14s ease; user-select:none; }
+  .d-nav .d-back.on, .d-nav .d-fwd.on{ visibility:visible; }
+  .d-nav .d-back{ right:calc(50% + 5px); transform:scaleX(-1); }
+  .d-nav .d-fwd{ left:calc(50% + 5px); }
+  .d-nav .d-fwd:hover{ color:#f6eccf; transform:translateY(-1px); }
+  .d-nav .d-back:hover{ color:#f6eccf; transform:scaleX(-1) translateY(-1px); }
+
+  .continue{ position:absolute; right:170px; bottom:18px; font-size:20px; letter-spacing:3px; color:var(--ink-soft);
+    opacity:0; font-family:var(--fam-ui-mono); }
+  .continue.show{ animation:hint 1.4s ease-in-out infinite; }
+  @keyframes hint{ 0%,100%{ opacity:.35; transform:translateX(0);} 50%{ opacity:.95; transform:translateX(6px);} }
+
+  /* ====================== 交付按钮（档案批准印章）====================== */
+  .deliver{ position:absolute; left:50%; bottom:392px; transform:translateX(-50%); z-index:45; display:none; }
+  .deliver.show{ display:block; animation:dropin .5s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes dropin{ from{ opacity:0; transform:translateX(-50%) translateY(-26px) scale(.94);} to{ opacity:1; } }
+  .deliver .tag{ text-align:center; font-family:var(--fam-ui); font-size:15px; letter-spacing:6px; color:var(--orange-pale); margin-bottom:15px; text-shadow:0 2px 6px rgba(0,0,0,.7); }
+  /* 前往按钮：装裱式公文（羊皮纸 + 双描金框 + 朱印「准」）端正正式 */
+  .stamp-btn{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; color:var(--seal);
+    background:radial-gradient(130% 150% at 50% -12%, rgba(255,248,229,.55), rgba(255,248,229,0) 55%),
+      linear-gradient(168deg,#efe4c6,#e2d0a4);
+    border:2px solid #8a2f1c; padding:17px 56px 19px;
+    font-family:var(--fam-ui); font-size:32px; font-weight:700; letter-spacing:10px;
+    box-shadow:inset 0 0 0 1px rgba(255,250,238,.5), inset 0 0 24px rgba(120,92,52,.16),
+      0 0 0 5px #241a0f, 0 0 0 7px #6b5331, 0 15px 32px rgba(5,5,13,.5);
+    transition:transform var(--t1) ease, box-shadow var(--t1) ease, filter var(--t1); }
+  .stamp-btn::before{ content:""; position:absolute; inset:7px; border:1px solid rgba(122,48,34,.5); pointer-events:none; }
+  .stamp-btn::after{ content:"准"; position:absolute; right:-17px; top:-19px; width:46px; height:46px;
+    display:flex; align-items:center; justify-content:center; font-family:var(--fam-ui);
+    font-size:24px; font-weight:700; color:#b23222; border:2px solid #b23222; border-radius:var(--r1);
+    transform:rotate(-9deg); background:rgba(246,236,208,.72); box-shadow:0 2px 6px rgba(5,5,13,.32); opacity:.92; }
+  .stamp-btn:hover{ transform:translateY(-3px); filter:brightness(1.04);
+    box-shadow:inset 0 0 0 1px rgba(255,250,238,.5), inset 0 0 24px rgba(120,92,52,.16),
+      0 0 0 5px #241a0f, 0 0 0 7px #6b5331, 0 20px 40px rgba(5,5,13,.58); }
+  .stamp-btn:active{ transform:translateY(1px);
+    box-shadow:inset 0 0 0 1px rgba(255,250,238,.5), inset 0 0 24px rgba(120,92,52,.16),
+      0 0 0 5px #241a0f, 0 0 0 7px #6b5331, 0 8px 18px rgba(5,5,13,.5); }
+
+  /* ====================== 过渡覆盖层（已删台词卡，仅作快速淡黑桥接） ====================== */
+  .deliverfx{ position:absolute; inset:0; z-index:48; display:flex; align-items:center; justify-content:center;
+    font-family:var(--fam-ui); font-size:44px; font-weight:700; letter-spacing:14px; text-indent:14px;
+    color:var(--cream); text-shadow:0 4px 24px rgba(0,0,0,.7); opacity:0; pointer-events:none; transition:opacity var(--t4) ease; }
+  .deliverfx.show{ opacity:1; }
+  .portrait.fade-out{ opacity:0 !important; transition:opacity var(--t3) ease !important; }
+  .dialogue.fade-out{ opacity:0; transition:opacity var(--t3) ease; }
+  .transition{ position:absolute; inset:0; z-index:80; background:#05050d;
+    opacity:0; pointer-events:none; transition:opacity var(--t3) ease; overflow:hidden; }
+  .transition.show{ opacity:1; pointer-events:auto; }
+  .transition .tbg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.22; filter:saturate(.8); }
+  .transition .tdim{ position:absolute; inset:0; background:radial-gradient(80% 80% at 50% 50%, rgba(22,19,48,.35), rgba(11,8,32,.85)); }
+  .transition .tinner{ position:relative; text-align:center; }
+  .transition .tline{ font-size:44px; color:var(--cream); letter-spacing:4px; line-height:1.8; max-width:1100px; }
+  .transition .rule{ width:0; height:3px; background:var(--orange); margin:30px auto; }
+  .transition.show .rule{ animation:grow 1.1s ease .3s both; }
+  @keyframes grow{ to{ width:420px; } }
+  .transition .tsub{ margin-top:34px; font-family:var(--fam-ui-mono); font-size:18px; letter-spacing:6px; color:var(--orange-pale); opacity:0; }
+  .transition.show .tsub{ animation:fadein 1s ease 1s both; }
+  @keyframes fadein{ to{ opacity:.85; } }
+  /* 文字轻微上浮入场，更有仪式感 */
+  .transition.show .tinner{ animation:triseup 1.2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes triseup{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+  /* 终幕：整屏缓沉入黑场，与归档页自黑淡入无缝衔接 */
+  .transition .tfade{ position:absolute; inset:0; background:#05050d; opacity:0; pointer-events:none; }
+  .transition.show .tfade{ animation:tfadein 1.3s ease 2.05s both; }
+  @keyframes tfadein{ to{ opacity:1; } }
+
+  /* ====================== 「七天后」插幕（入场→对话之间）====================== */
+  .lapse{ position:absolute; inset:0; z-index:70; opacity:0; visibility:hidden; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    transition:opacity var(--t4) ease; }
+  .lapse.show{ opacity:1; visibility:visible; }
+  .lapse .lp-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lapse .lp-dim{ position:absolute; inset:0;
+    background:radial-gradient(78% 70% at 50% 46%, rgba(11,8,32,.5), rgba(5,5,13,.86) 82%); }
+  .lapse .lp-txt{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    font-family:var(--fam-ui); font-size:58px; font-weight:700; letter-spacing:22px; text-indent:22px;
+    color:var(--cream); text-shadow:0 6px 30px rgba(0,0,0,.75); white-space:nowrap; opacity:0; }
+  .lapse.show .lp-txt{ animation:lpIn 1.5s cubic-bezier(.2,.7,.2,1) .35s both; }
+  /* 入场收束·七天后走纯黑场：隐去插幕的办公室底图、底色压到全黑 */
+  .lapse.blackout .lp-bg{ opacity:0; }
+  .lapse.blackout .lp-dim{ background:#05050d; }
+  @keyframes lpIn{ from{ opacity:0; transform:translate(-50%,-50%) translateY(16px); }
+    to{ opacity:1; transform:translate(-50%,-50%); } }
+  .lapse .lp-hint{ position:absolute; left:50%; bottom:74px; transform:translateX(-50%); white-space:nowrap;
+    font-family:var(--fam-ui-mono); font-size:18px; letter-spacing:6px; color:var(--orange-pale); opacity:0; }
+  .lapse.show .lp-hint{ animation:hint 1.4s ease-in-out 2.1s infinite; }
+  @media (prefers-reduced-motion: reduce){ .lapse.show .lp-txt{ animation:none; opacity:1; } }
+
+  /* ====================== 存档位选择界面 ====================== */
+  .slotscreen{ position:absolute; inset:0; z-index:95; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(120% 100% at 50% 30%, rgba(34,28,68,.9), rgba(5,5,13,.97));
+    opacity:0; pointer-events:none; transition:opacity var(--t3) ease; }
+  .slotscreen.show{ opacity:1; pointer-events:auto; }
+  .slotscreen .ss-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.14; filter:saturate(.7); }
+  .slotscreen .ss-head{ position:relative; text-align:center; margin-bottom:46px; }
+  .slotscreen .ss-zh{ font-size:54px; font-weight:700; letter-spacing:18px; text-indent:18px; color:var(--cream); text-shadow:0 6px 26px rgba(0,0,0,.6); }
+  .slotscreen .ss-en{ margin-top:12px; font-family:var(--fam-ui-mono); font-size:16px; letter-spacing:9px; text-indent:9px; color:var(--orange-pale); opacity:.85; }
+  .slotscreen .ss-cards{ position:relative; display:flex; gap:44px; }
+
+  .slotcard{ position:relative; width:620px; min-height:300px; display:flex; flex-direction:column;   /* 与「设置」弹窗同宽·居中 */
+    background:
+      repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.08) 37px 38px),
+      linear-gradient(168deg,#efe2c2,#d8c08c);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 6px rgba(58,44,29,.28), 16px 18px 0 rgba(5,5,13,.5);
+    padding:26px 30px 24px; transition:transform var(--t1) ease, box-shadow var(--t1) ease; }
+  .slotcard .sc-no{ position:absolute; right:22px; top:18px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:3px; color:var(--ink); opacity:.4; }
+  /* 「案卷存档」标题沿用设置页「设置」的样式（大字·加粗·居中·下划分隔线） */
+  .slotcard .sc-label{ font-size:30px; font-weight:700; letter-spacing:8px; color:var(--ink); text-align:center; padding-bottom:20px; border-bottom:2px solid rgba(58,44,29,.3); }
+  .slotcard .sc-name{ margin-top:7px; font-size:30px; font-weight:700; letter-spacing:5px; color:var(--ink); }
+  .slotcard .sc-rule{ display:none; }   /* 分隔线已并入 .sc-label 的下划线（与「设置」一致） */
+
+  .slotcard .sc-body{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:13px; padding:18px 0; }
+  .slotcard .sc-stat{ font-size:21px; font-weight:700; letter-spacing:1px; color:var(--ink); }
+  .slotcard .sc-meta{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-soft); }
+  /* 进度条 */
+  .slotcard .sc-bar{ position:relative; height:13px; background:rgba(58,44,29,.16); border:1px solid rgba(58,44,29,.4); }
+  .slotcard .sc-bar i{ position:absolute; left:0; top:0; bottom:0; background:linear-gradient(180deg,var(--orange-bright),var(--orange)); }
+  .slotcard .sc-bar.full i{ background:linear-gradient(180deg,#6ea877,var(--good,#5d8a63)); }
+  /* 空位态 */
+  .slotcard .sc-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    font-family:var(--fam-ui-mono); letter-spacing:3px; color:var(--ink-faint,#6b573b); text-align:center; }
+  .slotcard .sc-empty .big{ font-size:21px; color:rgba(36,26,15,.5); }
+  .slotcard .sc-empty .sm{ font-size:13px; }
+
+  /* 单卡·双档位行（当前进度 + 新的存档，同在一张卡上） */
+  .slotcard .sc-slots{ flex:1; display:flex; flex-direction:column; gap:13px; padding:16px 0; justify-content:center; }
+  .slotcard .sc-slot{ display:flex; align-items:center; gap:11px; padding:13px 15px; border:1px solid rgba(58,44,29,.28); border-radius:var(--r1); background:rgba(58,44,29,.05); }
+  .slotcard .sc-slot.cur{ border-color:rgba(224,122,50,.55); background:rgba(224,122,50,.09); }
+  .slotcard .sc-slot-txt{ flex:1; min-width:0; }
+  .slotcard .sc-slot-tag{ font-size:18px; font-weight:700; letter-spacing:1px; color:var(--ink); }
+  .slotcard .sc-slot-stat{ margin-top:5px; font-family:var(--fam-ui); font-size:15px; letter-spacing:1px; color:var(--ink-soft); white-space:nowrap; }
+  .slotcard .sc-slot .sc-btn{ flex:0 0 auto; min-width:118px; text-align:center; padding:9px 14px; font-size:16px; letter-spacing:2px; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+  .slotcard .sc-slot .sc-btn.tiny{ padding:9px 11px; font-size:15px; letter-spacing:1px; }
+  /* 行内「确认覆盖」态：该行标签/小字标红提示不可撤销 */
+  .slotcard .sc-slot.confirming{ border-color:rgba(154,51,37,.55); background:rgba(154,51,37,.08); }
+  .slotcard .sc-slot.confirming .sc-slot-tag,
+  .slotcard .sc-slot.confirming .sc-slot-stat{ color:#9a3325; }
+
+  .slotcard .sc-actions{ display:flex; gap:12px; margin-top:auto; }
+  .sc-btn{ flex:1; cursor:url("assets/cursor-point.png") 14 4,pointer; text-align:center; font-family:var(--fam-ui); font-size:19px; font-weight:700; letter-spacing:3px;
+    padding:12px 0; border:2px solid; box-shadow:5px 5px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
+  .sc-btn:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
+  .sc-btn.primary{ background:var(--seal); color:var(--paper); border-color:#7d2b1c; }
+  .sc-btn.primary:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 rgba(5,5,13,.5); }
+  .sc-btn.ghost{ flex:0 0 auto; min-width:64px; background:transparent; color:var(--ink-soft); border-color:rgba(58,44,29,.5); box-shadow:none; font-size:16px; letter-spacing:2px; padding:12px 18px; }
+  .sc-btn.ghost:hover{ color:var(--seal); border-color:var(--seal); background:rgba(154, 51, 37,.06); }
+  /* 清除确认态：整张卡压上确认条 */
+  .slotcard .sc-confirm{ position:absolute; left:14px; right:14px; bottom:14px; z-index:3; display:none; flex-direction:column; gap:11px;
+    padding:16px 18px; background:linear-gradient(168deg,#f3ddd6,#e9c5bb); border:2px solid var(--seal); box-shadow:var(--s2); }
+  .slotcard.confirming .sc-confirm{ display:flex; }
+  .slotcard .sc-confirm p{ font-size:15px; line-height:1.5; color:#5a1d12; font-weight:700; letter-spacing:.5px; text-wrap:pretty; }
+  .slotcard .sc-confirm .row{ display:flex; gap:10px; }
+  .slotscreen .ss-foot{ position:relative; margin-top:40px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:3px; color:#9fb6d6; opacity:.7; text-wrap:pretty; text-align:center; }
+
+  /* ====================== 图标按钮 .imenu-btn：现供右下角 Discord(.intro-social) 用；原右上角齿轮设置菜单(intro-menu)已移除（设置走底部「设置」按钮）====================== */
+  /* —— 去框 + 浅色图标（奶油/橙），直接落在深色标题画面上 —— */
+  .imenu-btn{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; flex:0 0 auto; width:84px; height:84px; padding:0;
+    display:flex; align-items:center; justify-content:center; background:none; border:none; box-shadow:none;
+    transition:transform var(--t1) ease, filter var(--t1); }
+  .imenu-btn svg{ width:54px; height:54px; display:block; filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
+  .imenu-btn .ig{ fill:var(--cream); }
+  .imenu-btn .gear-hole{ fill:var(--navy-deep); }
+  .imenu-btn .seal-stripe{ fill:var(--orange); }
+  .imenu-btn:hover{ transform:translateY(-3px); }
+  .imenu-btn:hover .ig{ fill:#fff; }
+  .imenu-btn:active{ transform:translateY(0); }
+  .imenu-btn.primary .ig{ fill:var(--cream); }
+  .imenu-btn .ib-cap{ position:absolute; top:100px; left:50%; transform:translateX(-50%); white-space:nowrap;
+    font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:4px; color:var(--orange-pale);
+    opacity:.55; transition:opacity var(--t1); text-shadow:0 1px 5px rgba(0,0,0,.75); }
+  .imenu-btn:hover .ib-cap{ opacity:1; }
+  a.imenu-btn{ display:flex; align-items:center; justify-content:center; text-decoration:none; }   /* Discord 用 <a>：图标居中、去下划线 */
+  /* Discord 社群链接：主菜单右下角独立小图标（右上角 intro-menu 那套齿轮菜单在主菜单其实不显示，故单列一个常显元素） */
+  .intro-social{ position:absolute; right:36px; bottom:30px; z-index:50; }
+  .intro-social .imenu-btn{ width:56px; height:56px; }
+  #btnDiscord svg{ width:34px; height:34px; }
+  #btnDiscord:hover .ig{ fill:#5865F2; }   /* 悬停变 Discord 蓝紫（覆盖 .imenu-btn:hover 的白色）*/
+
+  /* ====================== 设置面板 ====================== */
+  .settings{ position:absolute; inset:0; z-index:97; display:flex; align-items:center; justify-content:center;
+    background:rgba(5,5,13,.72); opacity:0; pointer-events:none; transition:opacity var(--t2) ease; }
+  .settings.show{ opacity:1; pointer-events:auto; cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .set-panel{ position:relative; width:620px; cursor:url("assets/cursor-idle.png") 8 6,default; background:
+      repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.07) 37px 38px),
+      linear-gradient(168deg,#efe2c2,#dcc699);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3);   /* 去掉面板下的硬投影，只留外描边框 */
+    padding:40px 46px 34px; }
+  .set-head{ font-size:30px; font-weight:700; letter-spacing:8px; color:var(--ink); text-align:center; padding-bottom:20px; border-bottom:2px solid rgba(58,44,29,.3); }
+  .set-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; padding:26px 4px; border-bottom:1px solid rgba(58,44,29,.18); }
+  .set-label{ font-size:23px; font-weight:700; letter-spacing:3px; color:var(--ink-soft); }
+  .set-seg{ display:flex; gap:10px; }
+  .set-seg button{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:18px; font-weight:700; letter-spacing:2px;
+    padding:9px 22px; background:transparent; color:var(--ink-soft); border:2px solid rgba(58,44,29,.5);
+    transition:background var(--t1), color var(--t1), border-color var(--t1); }
+  .set-seg button:hover{ border-color:var(--seal); color:var(--seal); }
+  .set-seg button.on{ background:var(--seal); color:var(--paper); border-color:#7d2b1c; }
+  /* —— 音量滑块 —— */
+  .set-vol{ display:flex; align-items:center; gap:16px; flex:1; }
+  .set-vol input[type=range]{ flex:1; accent-color:var(--seal); cursor:url("assets/cursor-point.png") 14 4,pointer; }   /* 铺满整行，与暂停滑杆等长 */
+  .set-vol-val{ min-width:52px; text-align:right; font-family:var(--fam-ui-mono); font-size:19px; font-weight:700; color:var(--seal); }
+  /* —— 音量开/关切换 —— */
+  .set-seg-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:20px; font-weight:700; letter-spacing:3px;
+    color:var(--ink-soft); background:rgba(58,44,29,.06); border:2px solid rgba(58,44,29,.32); padding:6px 24px; transition:all var(--t1); }
+  .set-seg-btn:hover{ border-color:var(--seal); }
+  .set-seg-btn.active{ color:var(--paper); background:var(--seal); border-color:#7d2b1c; }
+  /* —— 重新游玩 —— */
+  .set-row-replay .set-label{ display:flex; flex-direction:column; gap:5px; }
+  .set-sub{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; font-weight:400; color:var(--ink-faint); }
+  .set-replay-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:18px; font-weight:700; letter-spacing:2px;
+    padding:11px 26px; background:transparent; color:var(--seal); border:2px solid var(--seal); white-space:nowrap;
+    transition:background var(--t1), color var(--t1); }
+  .set-replay-btn:hover{ background:var(--seal); color:var(--paper); }
+  .set-replay-btn.danger{ background:var(--seal); color:var(--paper); border-color:#7d2b1c; }
+  .set-replay-btn.danger:hover{ background:#7d2b1c; }
+  .set-confirm{ display:none; margin-top:8px; padding:18px 22px; background:rgba(154, 51, 37,.08); border:1px dashed var(--seal); }
+  .set-confirm.show{ display:block; }
+  .set-confirm p{ margin:0 0 14px; font-size:16px; line-height:1.65; color:var(--ink-soft); text-align:center; text-wrap:pretty; }
+  .set-confirm .cf-keep{ font-size:15px; color:var(--ink-faint); }
+  .set-confirm .cf-row{ display:flex; gap:12px; justify-content:center; }
+  .set-cancel-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:18px; font-weight:700; letter-spacing:2px;
+    padding:11px 26px; background:transparent; color:var(--ink-soft); border:2px solid rgba(58,44,29,.5); transition:background var(--t1); }
+  .set-cancel-btn:hover{ background:var(--cream); }
+  .set-close{ display:block; margin:30px auto 0; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui);
+    font-size:20px; font-weight:700; letter-spacing:4px; color:var(--ink-soft); background:transparent;
+    border:2px solid var(--ink-soft); padding:11px 44px; box-shadow:5px 5px 0 rgba(5,5,13,.35);
+    transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
+  .set-close:hover{ background:var(--cream); }
+  .set-close:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.35); }
+
+  /* 存档界面返回键 */
+  .slotscreen .ss-back{ position:absolute; left:48px; top:42px; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui-mono);
+    font-size:15px; letter-spacing:3px; color:var(--orange-pale); opacity:.82; padding:8px 18px;
+    border:1px solid rgba(246,207,148,.4); transition:background var(--t1), opacity var(--t1); }
+  .slotscreen .ss-back:hover{ opacity:1; background:rgba(246,207,148,.1); }
+
+  /* ====================== 案情提要（简介屏：推门→此屏→对话；仅全新档，随对话一起跳过）====================== */
+  .storyscreen{ position:absolute; inset:0; z-index:96; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(120% 100% at 50% 32%, rgba(34,28,68,.92), rgba(5,5,13,.985));
+    opacity:0; pointer-events:none; transition:opacity var(--t3) ease; }
+  .storyscreen.show{ opacity:1; pointer-events:auto; }
+  .storyscreen .st-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.10; filter:saturate(.6); }
+  .storyscreen .st-wrap{ position:relative; width:min(880px,82vw); text-align:center;
+    opacity:0; transform:translateY(16px); transition:opacity var(--t4) ease .2s, transform var(--t4) ease .2s; }
+  .storyscreen.show .st-wrap{ opacity:1; transform:none; }
+  .storyscreen .st-tag{ font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:9px; text-indent:9px; color:var(--orange-pale); opacity:.9; }
+  .storyscreen .st-rule{ width:62px; height:2px; background:var(--orange); margin:15px auto 24px; opacity:.7; }
+  .storyscreen .st-body p{ font-family:var(--fam-ui); font-size:22px; line-height:1.85; letter-spacing:1.2px;
+    color:var(--cream); margin:0 0 16px; text-wrap:pretty; text-shadow:0 3px 16px rgba(0,0,0,.55); }
+  .storyscreen .st-body .st-seg:last-child p:last-child{ color:var(--orange-pale); }
+  /* 分段展示：一次一段 */
+  .storyscreen .st-body{ min-height:210px; }
+  .storyscreen .st-seg{ display:none; }
+  .storyscreen .st-seg.on{ display:block; animation:stSegIn .5s ease both; }
+  @keyframes stSegIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .storyscreen .st-next{ margin-top:12px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:4px;
+    color:var(--orange-pale); opacity:.8; animation:stNextPulse 1.6s ease-in-out infinite; }
+  @keyframes stNextPulse{ 0%,100%{ opacity:.45; } 50%{ opacity:.9; } }
+  .storyscreen .st-go{ display:inline-block; margin-top:14px; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    font-family:var(--fam-ui); font-size:21px; font-weight:700; letter-spacing:6px; text-indent:6px;
+    color:var(--paper); background:var(--seal); border:3px solid #7d2b1c; padding:13px 48px;
+    box-shadow:6px 6px 0 rgba(5,5,13,.45); transition:transform var(--t1), box-shadow var(--t1); }
+  .storyscreen .st-go:hover{ transform:translate(-2px,-2px); box-shadow:8px 8px 0 rgba(5,5,13,.5); }
+  .storyscreen .st-go:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.45); }
+
+  /* ====================== 暂停菜单（Esc 唤出　任意界面）====================== */
+  .pause{ position:absolute; inset:0; z-index:112; display:flex; align-items:center; justify-content:center;
+    background:rgba(8,5,2,.62); opacity:0; visibility:hidden; transition:opacity var(--t1) ease; }
+  .pause.show{ opacity:1; visibility:visible; }
+  .pause-panel{ width:620px; max-width:86%;
+    background:repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.07) 37px 38px), linear-gradient(168deg,#efe2c2,#dcc699);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3);   /* 去掉面板下的硬投影，只留外描边框 */
+    padding:34px 40px 28px; transform:translateY(10px) scale(.98); transition:transform var(--t1) ease; }
+  .pause.show .pause-panel{ transform:none; }
+  .pause-head{ font-size:29px; font-weight:400; letter-spacing:10px; color:var(--ink); text-align:center; padding-bottom:18px;
+    border-bottom:2px solid rgba(58,44,29,.3); }
+  .pause-head span{ display:none; }   /* PAUSA 副题隐藏，与归档/沙盘一致，只留「暂停」 */
+  .pause-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 2px; border-bottom:1px solid rgba(58,44,29,.18); }
+  .pause-label{ font-size:18px; font-weight:700; letter-spacing:2px; color:var(--ink); }
+  .pause-vol{ display:flex; align-items:center; gap:12px; flex:1; }
+  .vol-num{ flex:none; min-width:52px; text-align:right; font-family:var(--fam-ui-mono); font-size:19px; font-weight:700; color:var(--seal); }
+  /* 音量滑杆：与「设置」一致（原生 accent-color·seal 红） */
+  .vol-slider{ flex:1; accent-color:var(--seal); cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .pause-btn{ display:block; width:100%; margin-top:14px; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui);
+    font-size:19px; font-weight:700; letter-spacing:3px; padding:13px; color:var(--ink);
+    background:rgba(255,250,238,.5); border:2px solid rgba(58,44,29,.4); transition:transform var(--t1), background var(--t1), border-color var(--t1), color var(--t1); }
+  .pause-btn:hover{ transform:translateY(-2px); background:rgba(255,250,238,.85); border-color:var(--seal); color:var(--seal); }
+  .pause-btn.primary{ background:linear-gradient(180deg,var(--orange-bright),var(--orange)); color:var(--navy-deep); border-color:rgba(58,44,29,.5); }
+  .pause-btn.primary:hover{ color:var(--navy-deep); filter:brightness(1.05); }
+  .pause-tip{ margin-top:16px; text-align:center; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:3px; color:var(--ink-faint,rgba(58,44,29,.55)); opacity:.7; }
+
+  /* ====================== 开场建立镜头 ====================== */
+  .intro{ position:absolute; inset:0; z-index:90; overflow:hidden; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:opacity var(--t4) ease; }
+  .intro.hide{ opacity:0; pointer-events:none; }
+  /* —— 开场推门（3D 透视，真实门素材）：法院立面为标题背景，点击后两扇门向内旋开、镜头推进入黑 —— */
+  .intro .introdoor{ position:absolute; inset:0; overflow:hidden; background:#05050d;
+    perspective:3200px; perspective-origin:49% 55%; }
+  .intro .idscene{ position:absolute; inset:0; transform-style:preserve-3d; transform-origin:50% 40%; }
+  .intro .idlayer{ position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat; background-position:center; }
+  .intro .idhall{ background:#05050d; transform:translateZ(-500px) scale(1.2); }   /* 门后：纯黑背板——开门入黑，不透出门厅（门厅留到开门后的挂牌幕再出现） */
+  .intro .idfacade{ background-image:url("assets/archive.png"); transform:translateZ(2px); } /* 门面：含徽记挂牌(天平/立柱) + 透明门洞，原生 1920×1080 */
+  .intro .iddoor{ position:absolute; inset:0; transform-style:preserve-3d; }
+  .intro .idleaf{ position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat;
+    backface-visibility:hidden; transform-origin:0 0; }
+  .intro .iddoor.r{ transform-origin:60.1% 64.0%; }
+  .intro .idleaf.r{ background-image:url("assets/right-door.png"); }   /* 精确定位图：无需再手动 translate/scale */
+  .intro .iddoor.l{ transform-origin:39.8% 64.0%; }
+  .intro .idleaf.l{ background-image:url("assets/left-door.png"); }
+
+  .intro .iscrim{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,8,32,.5), rgba(11,8,32,.15) 42%, rgba(11,8,32,.78)); transition:opacity .9s ease; }
+  /* 未开门时：一人自画外走向这道门——本体不出现，只在地面上拘一道长影。
+     外壳顶边就是墙/地交界线（canvas y≈972）并 overflow:hidden，
+     所以影子绝不会爬上墙；头端朝天平挂牌（左），脚端朝罗马柱（右下）出画框。 */
+  .intro .idcrowd{ position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden;
+    transition:opacity .7s ease; }
+  .intro .idsh-floor{ position:absolute; left:20%; top:90%; width:900px; height:130px; overflow:hidden;
+    animation:idFloorAdvance 12s cubic-bezier(.42,0,.58,1) 3.5s both; }
+  .intro .idsh-floor i{ position:absolute; inset:0; display:block; }
+  .intro .idsh-floor b{ position:absolute; left:15px; top:30px; display:block; width:56px; height:760px;
+    transform-origin:50% 0; opacity:0; will-change:transform,opacity,filter;
+    background:rgba(4,3,11,.8);
+    -webkit-mask:url("assets/leo-full-body.png") center top/100% 210% no-repeat;
+            mask:url("assets/leo-full-body.png") center top/100% 210% no-repeat;   /* 只取上半身 */
+    animation:idFloorStretch 12s cubic-bezier(.42,0,.58,1) 3.5s both; }
+  /* ① 他越走越近门：落脚线微移 */
+  @keyframes idFloorAdvance{
+    0%   { transform:translate(18px,8px); }
+    100% { transform:translate(0,0); } }
+  /* ② 影子随他走近而拉长：末态全长 760px、倾角 −88°
+     轴向下坠要把 skewX 的贡献算进去：d = sinθ·tanφ + cosθ，
+     θ=−88°、φ=−3° → d≈0.087，760px 全长只下坠 66px，装得进可见地面带 */
+  @keyframes idFloorStretch{
+    0%   { opacity:0;   filter:blur(13px); transform:rotate(-90deg) scaleY(.72) skewX(-8deg); }
+    12%  { opacity:.3;  filter:blur(12px); transform:rotate(-89.6deg) scaleY(.77) skewX(-7deg); }
+    32%  { opacity:.4;  filter:blur(10px); transform:rotate(-89.2deg) scaleY(.84) skewX(-6deg); }
+    54%  { opacity:.48; filter:blur(9px);  transform:rotate(-88.8deg) scaleY(.9) skewX(-5deg); }
+    76%  { opacity:.54; filter:blur(7px);  transform:rotate(-88.4deg) scaleY(.96) skewX(-4deg); }
+    100% { opacity:.58; filter:blur(6px);  transform:rotate(-88deg) scaleY(1) skewX(-3deg); } }
+  .intro.entering .idcrowd, .intro.storying .idcrowd{ opacity:0; }
+  @media (prefers-reduced-motion: reduce){
+    .intro .idsh-floor, .intro .idsh-floor b{ animation:none; }
+    .intro .idsh-floor b{ opacity:.54; transform:rotate(-88deg) scaleY(1) skewX(-3deg); } }
+  /* 黑场：推门推进末段吞没画面 */
+  .intro .iveil{ position:absolute; inset:0; z-index:5; background:#05050d; opacity:0; pointer-events:none; transition:opacity .7s ease 2.35s; }
+  /* —— 点击推门：门旋开 + 镜头推进 + 末段入黑（还原为初版：不冲出画框） —— */
+  .intro.entering{ cursor:url("assets/cursor-idle.png") 8 6,default; }
+  .intro.entering .idscene{ animation:idcam 3s cubic-bezier(.45,0,.32,1) .05s forwards; }
+  .intro.entering .iddoor.r{ animation:idopenR 3s cubic-bezier(.26,.5,.4,1) .05s forwards; }
+  .intro.entering .iddoor.l{ animation:idopenL 3s cubic-bezier(.26,.5,.4,1) .05s forwards; }
+  @keyframes idopenR{ 0%,5%{ transform:rotateY(0deg); } 82%,100%{ transform:rotateY(-84deg); } }
+  @keyframes idopenL{ 0%,5%{ transform:rotateY(0deg); } 82%,100%{ transform:rotateY(84deg); } }
+  @keyframes idcam{ 0%,38%{ transform:scale(1); } 100%{ transform:scale(2.05); } }
+  .intro.entering .iscrim{ opacity:0; }
+  .intro.entering .iveil{ opacity:1; }
+  .intro.entering .ititle, .intro.entering .meta, .intro.entering .menu, .intro.entering .intro-social,
+  .intro.storying .ititle, .intro.storying .meta, .intro.storying .menu, .intro.storying .intro-social{
+    opacity:0 !important; pointer-events:none; transition:opacity var(--t2) ease; }
+  .intro .ititle{ position:absolute; left:0; right:0; top:calc(34% + 40px); text-align:center; }   /* 标题整体下调 40px */
+  .intro .zh{ font-size:128px; font-weight:700; letter-spacing:32px; text-indent:32px; color:var(--cream); text-shadow:0 8px 34px rgba(0,0,0,.65); }
+  .intro .en{ font-family:var(--fam-ui-mono); font-size:26px; letter-spacing:18px; text-indent:18px; color:var(--orange-pale); margin-top:10px; }
+  /* Discord 图标挂在标题右缘「句号位」：绝对定位不占标题流→标题仍居中；悬停变 Discord 蓝紫 */
+  .ititle .ti-wrap{ position:relative; display:inline-block; }
+  .ititle .title-discord{ position:absolute; left:100%; bottom:24px; margin-left:10px; line-height:0;
+    text-decoration:none; cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .ititle .title-discord svg{ width:40px; height:40px; display:block; }
+  .ititle .title-discord .ig{ fill:var(--cream); transition:fill var(--t2) ease; }
+  .ititle .title-discord:hover .ig{ fill:#5865F2; }
+  body.lang-en .ititle .title-discord{ bottom:10px; margin-left:8px; }
+  body.lang-en .ititle .title-discord svg{ width:30px; height:30px; }
+  .intro .meta{ position:absolute; left:0; right:0; bottom:112px; text-align:center; }
+  .intro .meta .m-it{ display:block; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:5px; text-indent:5px; color:var(--orange-pale); opacity:.82; }
+  .intro .meta .m-zh{ display:block; margin-top:10px; font-size:20px; letter-spacing:7px; text-indent:7px; color:#cdd8ea; opacity:.9; }
+  /* 标题菜单：开始游戏 / 新游戏 / 设置（文本按钮） */
+  .intro .menu{ position:absolute; left:0; right:0; bottom:205px; display:flex; justify-content:center; gap:72px; }
+  .intro .m-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:22px; font-weight:700;
+    letter-spacing:7px; text-indent:7px; color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.85);
+    padding:6px 4px 8px; border-bottom:1px solid transparent; transition:color var(--t1), border-color var(--t1), transform var(--t1); }
+  .intro .m-btn:hover{ color:#fff; border-bottom-color:rgba(246,207,148,.75); transform:translateY(-2px); }
+  .intro .m-btn:active{ transform:translateY(0); }
+
+  /* 进场淡入（不靠它显示关键内容，仅锦上添花）*/
+  @keyframes risein{ from{ opacity:0; } to{ opacity:1; } }
+  .fadein-soft{ animation:risein 1s ease both; }
+  .ititle .en, .meta .m-it{ display:none !important; }
+  /* 英文版进场：主标题用「MISPLACED」，隐去「错置」 */
+  body.lang-en .intro .ititle .zh{ display:none; }
+  body.lang-en .intro .ititle .en{ display:block !important; font-family:var(--fam-ui); font-size:82px; font-weight:700;
+    letter-spacing:16px; text-indent:16px; color:var(--cream); margin-top:0; text-shadow:0 8px 34px rgba(0,0,0,.65); }
+
+  /* ====================== 挂牌·一笔画开场（Stage 2）====================== */
+  .plint{ position:absolute; inset:0; z-index:94; opacity:0; visibility:hidden; transition:opacity var(--t3) ease;
+    /* 门开入黑后，棋盘幕背后仍透出「大门」门面（archive.png：徽记挂牌+门洞），经 .scrim 再压暗模糊 → 不再是纯黑场 */
+    background:linear-gradient(rgba(5,5,13,.5), rgba(5,5,13,.5)), url("assets/hall-statue.png") center/cover no-repeat; }
+  .plint.show{ opacity:1; visibility:visible; }
+  /* 开场淡入：整幕先压黑，再化开（与结尾开门前的入黑首尾呼应） */
+  .plint .plveil{ position:absolute; inset:0; z-index:99; background:#05050d; opacity:1;
+    pointer-events:none; transition:opacity 1.15s cubic-bezier(.4,0,.3,1); }
+  .plint.lit .plveil{ opacity:0; }
+  .plint .scrim{ position:absolute; inset:0;
+    background:radial-gradient(58% 50% at 50% 50%, transparent 40%, rgba(4,3,10,.95) 66%, rgba(2,2,6,.99) 100%);
+    backdrop-filter:blur(11px) saturate(.72) brightness(.8);
+    -webkit-backdrop-filter:blur(11px) saturate(.72) brightness(.8); }
+  .plint .stage{ position:absolute; inset:0; }
+  /* 身份文字：一阶居中偏下(60%)逐段浮现 → 二阶上滑至顶部(14%) */
+  .plint .idtext{ position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); width:min(1200px,94%);
+    text-align:center; white-space:nowrap; transition:top var(--t4) cubic-bezier(.5,0,.2,1), opacity var(--t3) ease; }
+  .plint .seg{ display:inline-block; font-family:var(--fam-ui); font-size:42px; font-weight:700;
+    letter-spacing:5px; margin:0 .16em; color:var(--cream); text-shadow:0 3px 18px rgba(0,0,0,.6);
+    opacity:0; transition:opacity var(--t3) ease; }   /* 原位显影，不再向上推入 */
+  .plint .seg.show{ opacity:1; }
+  @keyframes plSegTap{ 0%{ transform:none; filter:none; } 28%{ transform:translateY(-3px); filter:brightness(1.4); }
+    100%{ transform:none; filter:none; } }
+  .plint .seg.tap{ animation:plSegTap .4s ease-out; }
+  .plint .seg.name{ font-size:54px; letter-spacing:7px; color:var(--orange-pale); }
+  .plint .seg em{ font-style:normal; color:var(--orange-pale); text-shadow:0 0 22px rgba(224,122,50,.35); }
+  .plint .bottext .seg{ font-size:34px; letter-spacing:4px; }
+  /* 列车：铁轨上的剪影——车头吐烟，每经一格连上一节亮着窗的客车；
+     收笔后车头与轨道退去、客车竖起成卡格，整列升位化作 6×1 棋盘 */
+  /* 轨道不随车走：先在中间铺好，以两头为界——车未入界不可见，驶入后停在中央 */
+  .plint .pbtrain{ position:absolute; left:50%; top:74%; transform:translate(-50%,-50%); z-index:3;
+    width:1000px; height:260px; overflow:hidden; pointer-events:none; }
+  .plint .pbtrain .rail{ position:absolute; left:0; right:0; top:calc(50% + 38px); height:9px;
+    opacity:0; transition:opacity .5s ease;
+    background:
+      repeating-linear-gradient(90deg, rgba(31,41,84,.85) 0 9px, transparent 9px 26px) bottom/100% 6px no-repeat,
+      linear-gradient(rgba(96,112,170,.8), rgba(96,112,170,.8)) top/100% 2px no-repeat; }
+  .plint .pbtrain.in .rail{ opacity:1; }
+  .plint .pbtrain .rail::after{ content:''; position:absolute; left:0; right:0; top:-1px; height:14px;
+    background:radial-gradient(60% 100% at 50% 0%, rgba(224,122,50,.16), transparent 72%); }
+  .plint .slider{ position:absolute; left:50%; top:50%; transform:translate(calc(-50% + 1180px), -50%);
+    transition:transform 1.9s cubic-bezier(.22,.62,.2,1) .3s; }
+  .plint .pbtrain.in .slider{ transform:translate(-50%,-50%); }
+  .plint .cars{ display:flex; align-items:flex-end; gap:12px; position:relative;   /* 定位祖先：悬停背光的 ::after 靠它定位，否则会钐到 .slider 上 */
+    animation:plChug .62s ease-in-out infinite; transition:gap .8s ease; }
+  @keyframes plChug{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-1.6px); } }
+  .plint .loco{ position:relative; width:126px; height:74px; flex:none; transition:width .8s ease, opacity .45s ease; }
+  .plint .loco .boiler{ position:absolute; left:0; bottom:10px; width:84px; height:36px; border-radius:18px 6px 4px 18px;
+    background:linear-gradient(#2c3766, #141b3a 72%); box-shadow:inset 0 2px 0 rgba(122,140,200,.35); }
+  .plint .loco .cab{ position:absolute; right:0; bottom:10px; width:44px; height:56px; border-radius:7px 7px 3px 3px;
+    background:linear-gradient(#333f70, #161d3c 70%); box-shadow:inset 0 2px 0 rgba(122,140,200,.3); }
+  .plint .loco .cab::after{ content:''; position:absolute; left:9px; top:10px; width:26px; height:17px; border-radius:3px;
+    background:rgba(240,190,120,.82); box-shadow:0 0 12px rgba(240,170,90,.55); }
+  .plint .loco .stack{ position:absolute; left:12px; bottom:44px; width:17px; height:26px; border-radius:4px 4px 2px 2px;
+    background:linear-gradient(#3a4570,#1a2142); }
+  .plint .loco .lamp{ position:absolute; left:-3px; bottom:30px; width:12px; height:12px; border-radius:50%;
+    background:rgba(246,206,140,.95); box-shadow:0 0 18px 6px rgba(240,170,90,.4); }
+  .plint .loco .lw{ position:absolute; bottom:-7px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #4a5680, #131a33 70%); box-shadow:0 2px 6px rgba(0,0,0,.5);
+    transition:opacity .45s ease; }
+  .plint .loco .lw.a{ left:8px; width:16px; height:16px; }
+  .plint .loco .lw.b{ left:32px; width:16px; height:16px; }
+  .plint .loco .lw.c{ left:58px; width:16px; height:16px; }
+  .plint .loco .lw.d{ right:9px; width:20px; height:20px; bottom:-9px; }
+  /* 烟：同一条弧线上密接的一串（糖葫芦），而非四散的圆点 */
+  .plint .puff{ position:absolute; left:13px; bottom:68px; width:15px; height:15px; border-radius:50%;
+    background:radial-gradient(circle at 46% 46%, rgba(206,215,242,.5), rgba(178,190,225,.42) 62%, rgba(160,174,212,.3) 100%);
+    animation:plPuffA 2.4s linear infinite; }
+  @keyframes plPuffA{ 0%{ opacity:0; transform:translate(0,0) scale(.5); }
+    10%{ opacity:.52; } 78%{ opacity:.34; }
+    100%{ opacity:0; transform:translate(196px,-24px) scale(2.1); } }   /* 贴着车身向后拖，末端仍是圆团 */
+  .plint .car{ position:relative; width:104px; height:62px; flex:none; border-radius:6px 6px 3px 3px;
+    background:linear-gradient(#2b3565, #141a38 74%); box-shadow:inset 0 2px 0 rgba(122,140,200,.3), var(--s2);
+    transition:width .8s cubic-bezier(.5,0,.2,1), height .8s cubic-bezier(.5,0,.2,1),
+      border-radius .8s ease, background .8s ease, box-shadow .8s ease;
+    animation:plCarIn .55s cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes plCarIn{ from{ opacity:0; transform:translateX(64px); } to{ opacity:1; transform:none; } }
+  .plint .car i{ position:absolute; display:block; transition:opacity .45s ease; }
+  .plint .car i.win{ left:9px; right:9px; top:13px; height:18px; border-radius:2px;
+    background:repeating-linear-gradient(90deg, rgba(240,190,120,.8) 0 15px, transparent 15px 26px);
+    filter:drop-shadow(0 0 8px rgba(240,170,90,.35)); }
+  .plint .car i.w{ bottom:-7px; width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #4a5680, #131a33 70%); box-shadow:0 2px 6px rgba(0,0,0,.5); }
+  .plint .car i.w.l{ left:14px; } .plint .car i.w.r{ right:14px; }
+  .plint .car i.tex{ inset:0; opacity:0; border-radius:var(--r1);
+    background:url("assets/cell-empty.png") center/100% 100% no-repeat; }
+  .plint .loco i.tex{ position:absolute; inset:0; opacity:0; border-radius:var(--r1); pointer-events:none;
+    background:url("assets/cell-empty.png") center/100% 100% no-repeat; }
+  /* 收笔：车头与六节客车同一尺寸竖起成卡格（共七节），轨道、烟、窗、轮全退 */
+  .plint .pbtrain.bare .cars{ gap:13px; animation:none; }
+  .plint .pbtrain.bare .car,
+  .plint .pbtrain.bare .loco{ width:82px; height:100px; border-radius:var(--r1);
+    background:transparent; box-shadow:var(--s2); }
+  .plint .pbtrain.bare .car i.tex,
+  .plint .pbtrain.bare .loco i.tex{ opacity:1; }
+  .plint .pbtrain.bare .car i.win, .plint .pbtrain.bare .car i.w,
+  .plint .pbtrain.bare .loco .boiler, .plint .pbtrain.bare .loco .cab,
+  .plint .pbtrain.bare .loco .stack, .plint .pbtrain.bare .loco .lamp,
+  .plint .pbtrain.bare .loco .lw, .plint .pbtrain.bare .rail{ opacity:0; }
+  .plint .loco .boiler, .plint .loco .cab, .plint .loco .stack,
+  .plint .loco .lamp, .plint .loco .lw{ transition:opacity .5s ease; }   /* 车体零件也淡出，不硬切 */
+  .plint .loco .smoke{ position:absolute; inset:0; pointer-events:none; transition:opacity .6s ease; }
+  .plint .pbtrain.bare .loco .smoke{ opacity:0; }   /* 竖起成卡格时烟随着淡出，不骤然掉帧 */
+  @keyframes plCue{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+  /* 被打晕：一记重击——镜头挫动 + 白光充血满屏，随即垮入黑暗（不是相机闪光） */
+  .plint .flash{ position:absolute; inset:0; z-index:9; pointer-events:none; background:#fff; opacity:0;
+    animation:plKnock 1.8s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes plKnock{
+    0%  { opacity:0;  background:#ffffff; }
+    5%  { opacity:1;  background:#ffffff; }
+    24% { opacity:1;  background:#ffffff; }
+    46% { opacity:1;  background:#000000; }
+    76% { opacity:1;  background:#000000; }
+    100%{ opacity:0;  background:#000000; } }
+  @keyframes plKnockShake{
+    0%  { transform:translate(0,0) scale(1); }
+    9%  { transform:translate(-15px,7px) scale(1.012); }
+    22% { transform:translate(12px,-6px) scale(1.008); }
+    38% { transform:translate(-7px,4px) scale(1.004); }
+    58% { transform:translate(4px,-2px) scale(1.002); }
+    100%{ transform:none; } }
+  .plint .stage.knock{ animation:plKnockShake .62s cubic-bezier(.25,.7,.3,1) both; }
+  /* 醒来：黑底慢慢化回原背景（不再用白光） */
+  /* 一枚金戒：末句退去后，在句尾那一处平摊于桌面上一点点亮起（真实插图 ring.png）
+     插图走 ::before 而非宿主背景：否则 z-index:-1 的背光会盖在宿主背景之上，把图洗白。 */
+  .plint .ring{ position:absolute; left:70%; top:47%; width:132px; height:132px; z-index:9; border-radius:50%;   /* 圆形点击域：只有落在戒身那一圈里才算数 */
+    transform:translate(-50%,-50%) rotate(-8deg);   /* 不再压扁：去掉 rotateX 俯角，按插图本身的正常比例立着 */
+    background:none; pointer-events:none; opacity:0; animation:plRingIn .4s ease-out both; }
+  .plint .ring::before{ content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:url("assets/ring.png") center/contain no-repeat;
+    filter:drop-shadow(0 6px 14px rgba(5,5,13,.72)); transition:filter .24s ease; }
+  .plint .ring .band, .plint .ring .glint{ display:none; }
+  @keyframes plRingIn{ 0%{ opacity:0; } 30%{ opacity:.18; } 62%{ opacity:.55; } 100%{ opacity:1; } }
+  .plint .bottext{ z-index:8; pointer-events:none; }   /* 末句的空行盖在金戒上方，会吃掉一半悬停 */
+  .plint .idtext{ z-index:8; pointer-events:none; }
+  #goPlaque{ display:none !important; }   /* 去掉按钮：末句之后点屏即进 */
+  /* 门后大厅：黑→全景叠化（眼睛适应光线）→ 定住一拍 → 向雕像推进，窗口泄下一道光 */
+  .hallpush{ position:fixed; inset:0; z-index:60; background:#05050d; overflow:hidden; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    display:flex; align-items:center; justify-content:center; opacity:0; }
+  .hallpush.run{ animation:hallIn .5s ease-in both; }   /* 与门冲出画框叠化 */
+  @keyframes hallIn{ from{ opacity:0; } to{ opacity:1; } }
+  .hallpush .frame{ position:relative; width:min(100vw, 177.78vh); height:min(56.25vw, 100vh); overflow:hidden;
+    transform-origin:50% 17%; will-change:transform; }   /* 推向女神头部之上的拱窗 */
+  .hallpush.run .frame{ animation:hallCam 1.5s cubic-bezier(.6,0,.9,.4) both; }   /* 先慢后快 */
+  @keyframes hallCam{ from{ transform:scale(1); } to{ transform:scale(12); } }
+  .hallpush .img{ position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:fill;
+    opacity:0; }
+  .hallpush.run .img{ animation:hallAdapt .6s ease-out both; }
+  @keyframes hallAdapt{ 0%{ opacity:0; } 100%{ opacity:1; } }   /* 黑底上边渐显边放大 */
+  /* 末段窗光过曝：全白，对话在白场中渐显 */
+  .hallpush .bloom{ position:absolute; inset:0; z-index:3; background:#ffffff; opacity:0; }
+  .hallpush.run .bloom{ animation:hallBloom .5s ease-in 1.0s both; }
+  @keyframes hallBloom{ from{ opacity:0; } to{ opacity:1; } }
+  .hallpush.out{ transition:opacity 1.4s ease; opacity:0; }
+  /* 雕像后窗口的光：随推进逐渐照亮整个画面 */
+  .hallpush .beam{ position:absolute; inset:0; opacity:0; mix-blend-mode:screen;
+    background:
+      radial-gradient(52% 46% at 50% 17%, rgba(255,230,186,.95), rgba(255,208,146,.55) 40%, rgba(255,196,132,.28) 68%, rgba(255,190,126,.14) 100%),
+      linear-gradient(rgba(255,214,158,.12), rgba(255,214,158,.12)); }
+  .hallpush.run .beam{ animation:hallBeam 1.5s ease-in both; }
+  @keyframes hallBeam{ 0%{ opacity:0; } 30%{ opacity:.35; } 100%{ opacity:1; } }
+  .plint .skipall{ position:absolute; right:44px; top:34px; z-index:12; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    background:none; border:0; padding:6px 4px; font-family:var(--fam-ui);
+    font-size:15px; letter-spacing:3px; color:rgba(243,233,207,.42); transition:color var(--t1) ease; }
+  .plint .skipall:hover{ color:var(--orange-pale); }
+  #pibStatus{ display:none !important; }   /* 开场全程不出文字提示 */
+  /* ——「可点之物」：只有照片 / 列车 / 金戒（及末句）能推进。
+     悬停光与沙盘地形卡同一支：沿物体轮廓的暖描光 + 一层落影，不描框、不铺背光 */
+  .plint .hot{ pointer-events:auto !important; cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .plint .portrait.hot, .plint .cars.hot, .plint .ring.hot, .plint .bottext.hot{
+    transition:filter .24s ease; }
+  .plint .portrait.hot:hover{
+    /* 胖像是软蒙版的照片，边缘半透：带偏移的深色落影会从边缘透上来，看着像盖在图前
+       → 只留同一支暖描光（同色同亮度），不加落影，并补回底色的 saturate */
+    filter:saturate(.9) drop-shadow(0 0 6px rgba(240,162,88,.8)) drop-shadow(0 0 18px rgba(240,162,88,.45)); }
+  .plint .bottext.hot:hover{
+    filter:drop-shadow(0 0 10px rgba(240,162,88,.9)) drop-shadow(0 0 34px rgba(240,162,88,.55))
+           drop-shadow(4px 6px 4px rgba(5,5,13,.55)); }
+  .plint .cars.hot:hover,
+  .plint .ring.hot:hover::before{
+    filter:drop-shadow(0 0 6px rgba(240,162,88,.8)) drop-shadow(4px 6px 4px rgba(5,5,13,.55)); }
+  /* 肖像·居中（leri-no-ground 椭圆切图；二阶显影、定格 3s，随后原位化作 2×3 棋盘）*/
+  .plint .portrait{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:440px; height:540px;
+    filter:saturate(.9);   /* 不继承对话立绘的压暗滤镜：亮度不降，仅饱和度 90% */
+    display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity var(--t3) ease; }
+  .plint .portrait.wipe{ animation:plPortraitWipe .9s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes plPortraitWipe{ from{ clip-path:inset(100% 0 0 0); } to{ clip-path:inset(0 0 0 0); } }
+  .plint .pbface .portrait::before{ display:none; }   /* 切块内的克隆不重复画暖晕 */
+  .plint .portrait img{ display:block; height:540px; width:auto; max-width:100%;
+    -webkit-mask-image:radial-gradient(60% 58% at 50% 40%, #000 72%, rgba(0,0,0,.35) 90%, transparent 99%);
+            mask-image:radial-gradient(60% 58% at 50% 40%, #000 72%, rgba(0,0,0,.35) 90%, transparent 99%); }
+  /* 同一张肖像叠三层：软蒙版下缘半透处的透明度逐层相乘 → 下缘不再被门厅背光洗透（叠层精确重合居中） */
+  .plint .portrait img.pb-stack{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none; }
+  /* 底部案情文字·逐句累积 */
+  .plint .bottext{ position:absolute; left:50%; top:auto; bottom:17%; transform:translateX(-50%); width:min(1040px,88%);
+    text-align:center; font-family:var(--fam-ui); font-size:22px; line-height:1.7; color:var(--cream);
+    text-shadow:0 3px 16px rgba(0,0,0,.6); opacity:0; transition:opacity var(--t3) ease; }
+  .plint .bottext .ln{ opacity:0; transition:opacity var(--t3) ease; margin-top:8px; text-wrap:pretty; }   /* 原位显影 */
+  .plint .bottext .ln.show{ opacity:1; }
+  /* 一笔画棋盘（居中；归档同款 cell-empty + Tangerine 序号；位置/尺寸随阶段由 JS 设置）*/
+  .plint .board{ position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); transition:top .7s ease, opacity .6s ease; }
+  /* 卡阵下的一氪光：把棋盘从背后的门面上“抬”出来，不再跟门洞抢位 */
+  .plint .board::before{ content:''; position:absolute; left:50%; top:54%; width:250%; height:180%;
+    transform:translate(-50%,-50%); pointer-events:none; z-index:0;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(224,122,50,.2), rgba(224,122,50,.07) 44%, transparent 70%); }
+  /* 逐格浮现：下升 + 微放 + 去糊（延时由 JS 写 --cd） */
+  @keyframes plCellIn{ from{ opacity:0; transform:translateY(13px) scale(.9); filter:blur(4px); }
+    to{ opacity:1; transform:none; filter:none; } }
+  @keyframes plNoIn{ from{ opacity:0; } to{ opacity:1; } }   /* 与归档页一致：原位淡入，不做位移 */
+  .plint .grid{ position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:13px; }
+  .plint .cell{ position:relative; border-radius:var(--r1); background:url("assets/cell-empty.png") center/100% 100% no-repeat;
+    transition:box-shadow var(--t1); touch-action:none;
+    animation:plCellIn .62s cubic-bezier(.2,.75,.25,1) var(--cd,0s) both; }
+  .plint .cell.no-in{ animation:none; }
+  /* 肖像→棋盘：六块卡片翻面飞入各格（正面是肖像切块，背面是空白卡格）*/
+  .plint .pbtiles{ position:absolute; inset:0; z-index:2; pointer-events:none; perspective:1500px; }
+  .plint .pbtile{ position:absolute; transform-style:preserve-3d; will-change:transform;
+    transition:transform 1.05s cubic-bezier(.55,.06,.25,1); }
+  .plint .pbface, .plint .pbback{ position:absolute; inset:0; border-radius:var(--r1);
+    backface-visibility:hidden; -webkit-backface-visibility:hidden; background-repeat:no-repeat; }
+  .plint .pbback{ box-shadow:var(--s2); }
+  .plint .pbback{ transform:rotateY(180deg);
+    background:url("assets/cell-empty.png") center/100% 100% no-repeat; }
+  .plint .cell.armed{ box-shadow:0 6px 16px rgba(5,5,13,.5), inset 0 0 0 2px rgba(224,122,50,.55); }
+  /* 起笔格（①）：未落笔前呼吸发光（走伪元素，不与入场逐格浮现打架） */
+  @keyframes plStartPulse{
+    0%,100%{ opacity:.28; box-shadow:0 0 0 0 rgba(224,122,50,.34), inset 0 0 0 2px rgba(224,122,50,.5); }
+    50%    { opacity:1;   box-shadow:0 0 24px 7px rgba(224,122,50,.3), inset 0 0 0 2px rgba(240,162,88,.95); } }
+  .plint .cell.start-cue::after{ content:''; position:absolute; inset:0; border-radius:var(--r1); pointer-events:none;
+    animation:plStartPulse 1.9s ease-in-out 1.15s infinite; }
+  @media (prefers-reduced-motion: reduce){ .plint .cell.start-cue::after{ animation:none; opacity:.7; } }
+  /* 一笔经过：格子压深（麻绳压过纸面）+ 入格瞬间一记明暗顿点；笔尖所在格留一道暖边 */
+  .plint .cell.on:not(.hit){ animation:none; }   /* 撤掉入场动画的 fill-forwards，压深态才生效 */
+  .plint .cell.on{ filter:brightness(.72) saturate(1.08) contrast(1.04);
+    box-shadow:0 6px 16px rgba(5,5,13,.5), inset 0 0 0 1px rgba(35,48,106,.6), inset 0 0 26px rgba(10,16,44,.6); }
+  /* 压下去就留在压下的位置——不回弹 */
+  @keyframes plCellHit{
+    0%  { filter:brightness(1) saturate(1); transform:scale(1); }
+    100%{ filter:brightness(.72) saturate(1.08) contrast(1.04); transform:scale(.984); } }
+  .plint .cell.on.hit{ animation:plCellHit .26s cubic-bezier(.4,.9,.3,1) both; }
+  .plint .cell.on{ transform:scale(.984); }   /* 顿点结束后维持压深位，接管 hit 的终态 */
+  /* 笔尖所在格：只多一道暖边，不回亮 —— 压深了就永远压深 */
+  .plint .cell.on.tip{ filter:brightness(.72) saturate(1.1) contrast(1.04);
+    box-shadow:0 8px 20px rgba(5,5,13,.55), inset 0 0 0 2px rgba(224,122,50,.55), inset 0 0 22px rgba(10,16,44,.6); }
+  @media (prefers-reduced-motion: reduce){ .plint .cell.on.hit{ animation:none; } }
+  /* 拒绝态：不相邻／已走过／会断路的格 —— 红一下，笔不进去 */
+  @keyframes plCellNo{
+    0%  { filter:brightness(1.16) saturate(1.3) sepia(.28) hue-rotate(-14deg);
+          box-shadow:inset 0 0 0 2px var(--seal), inset 0 0 26px rgba(154, 51, 37,.5), 0 0 18px rgba(154, 51, 37,.5); }
+    70% { filter:brightness(.9) saturate(1.16) sepia(.16) hue-rotate(-10deg);
+          box-shadow:inset 0 0 0 2px rgba(154, 51, 37,.6), inset 0 0 20px rgba(154, 51, 37,.3), 0 0 10px rgba(154, 51, 37,.26); }
+    100%{ filter:none; box-shadow:none; } }
+  .plint .cell.no{ animation:plCellNo .46s ease-out both; }
+  /* 已走过的格被回蹭：红一下，但收回压深态，不反亮 */
+  @keyframes plCellNoOn{
+    0%  { filter:brightness(.66) saturate(1.34) sepia(.3) hue-rotate(-14deg);
+          box-shadow:inset 0 0 0 2px var(--seal), inset 0 0 26px rgba(154, 51, 37,.5), 0 0 18px rgba(154, 51, 37,.45); }
+    100%{ filter:brightness(.72) saturate(1.08) contrast(1.04);
+          box-shadow:0 6px 16px rgba(5,5,13,.5), inset 0 0 0 1px rgba(35,48,106,.6), inset 0 0 26px rgba(10,16,44,.6); } }
+  .plint .cell.on.no{ animation:plCellNoOn .46s ease-out both; }
+  @media (prefers-reduced-motion: reduce){ .plint .cell.no, .plint .cell.on.no{ animation:none;
+    box-shadow:inset 0 0 0 2px var(--seal); }
+    .plint .cell.on.no{ filter:brightness(.72) saturate(1.08) contrast(1.04); } }
+  .plint .cell.bad{ box-shadow:inset 0 0 0 2px var(--seal), 0 0 14px rgba(154, 51, 37,.5); }
+  /* 未标号的格子中心一点小黑点（与归档页一致） */
+  .plint .cell .dot{ position:absolute; left:50%; top:50%; width:13px; height:13px; margin:-6.5px 0 0 -6.5px;
+    border-radius:50%; background:rgba(36,26,15,.42); box-shadow:0 0 8px rgba(36,26,15,.2);
+    transition:background var(--t1), box-shadow var(--t1); pointer-events:none; z-index:2; }
+  .plint .cell.on .dot{ background:var(--rope-hi); box-shadow:0 0 12px rgba(70,89,158,.7); }
+  .plint .line{ position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }   /* 麻绳不越棋盘边界 */
+  /* 一笔画的笔迹：与归档场同一深蓝麻结素（影/芯/绞纹/活笔四层，线宽按小棋盘缩比）*/
+  .plint .line path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .plint .rope-shadow{ stroke:rgba(5,5,13,.45); stroke-width:7.5; transform:translate(1.2px,1.8px); }
+  .plint .rope-core{ stroke:var(--rope,#23306a); stroke-width:5.2; }
+  .plint .rope-twist{ stroke:var(--rope-hi,#46599e); stroke-width:5.2; stroke-dasharray:1.2 4.6; opacity:.85; }
+  .plint .rope-live{ stroke:var(--rope-hi,#46599e); stroke-width:2.9; stroke-dasharray:1.8 5.2; opacity:.7; }
+  .plint .nums{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+  .plint .nums .no{ position:absolute; transform:translate(-50%,-50%); font-family:"Grechen Fuemen","Tangerine Digits","Snell Roundhand","Apple Chancery",cursive;
+    font-weight:700; font-size:51px; line-height:1; color:var(--seal); -webkit-text-stroke:.25px currentColor; paint-order:stroke fill;
+    animation:plNoIn var(--t2, .45s) ease var(--nd,0s) both; }
+  @media (prefers-reduced-motion: reduce){
+    .plint .cell{ animation:none; }
+    .plint .nums .no{ animation:none; } }
+  .plint .botbar{ position:absolute; left:0; right:0; bottom:5%; display:flex; flex-direction:column; align-items:center; }
+  .plint .ctrls{ display:flex; gap:14px; min-height:44px; }
+  .plint .pbtn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:2px; padding:9px 20px;
+    color:var(--cream); background:transparent; border:2px solid rgba(246,231,207,.5); border-radius:var(--r1); transition:all .15s; }
+  .plint .pbtn:hover{ border-color:var(--orange-bright); color:#fff; }
+  .plint .pbtn.skip{ opacity:0; pointer-events:none; transition:opacity var(--t2); }
+  .plint .pbtn.skip.on{ opacity:1; pointer-events:auto; }
+  .plint .pstatus{ margin-top:10px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:2px; color:#9fb6d6; opacity:.8; min-height:16px; }
+  .plint .goplq{ margin-top:14px; display:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:20px; font-weight:700;
+    letter-spacing:5px; text-indent:5px; color:var(--paper); background:var(--seal); border:3px solid #7d2b1c; padding:12px 40px; box-shadow:6px 6px 0 rgba(5,5,13,.45); }
+  .plint .goplq.on{ display:inline-block; }
+</style>
+<!-- ====== 案卷总览 DossierDock：从 archive.html 移植的 .arch-* 基样式（供开场末尾的灰化预览用） ====== -->
+<style>
+  /* ====================== 已归档卷宗　右上角标（单枚总入口） ====================== */
+  .arch-tabs{ position:absolute; top:50px; right:10px; z-index:66; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+  .arch-tab{ position:relative; width:96px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    padding:8px 8px 9px; text-align:center;
+    background:linear-gradient(180deg,#f1e6c7,#dcc699); color:var(--ink);
+    border:2px solid rgba(58,44,29,.5); border-top:5px solid var(--seal);
+    box-shadow:var(--s1); transition:transform var(--t1) ease, box-shadow var(--t1) ease; }
+  .arch-tab:hover{ transform:translateX(-6px); box-shadow:var(--s2); }
+  .arch-tab .at-rn{ font-family:var(--fam-ui-mono); font-size:13px; font-weight:700; letter-spacing:2px; color:var(--seal); }
+  .arch-tab .at-nm{ font-size:15px; font-weight:700; letter-spacing:2px; }
+  .arch-tab .at-count{ margin-top:4px; padding-top:5px; width:100%; border-top:1px dashed rgba(58,44,29,.4);
+    font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-soft); }
+  .arch-tab .at-seal{ position:absolute; right:6px; top:5px; font-size:13px; color:var(--good); font-weight:700; }
+  .arch-tab.pulse{ animation:archPulse 1.3s ease-out; }
+  @keyframes archPulse{ 0%{ box-shadow:0 0 0 0 rgba(224,122,50,.65), 0 6px 16px rgba(5,5,13,.45); }
+    60%{ box-shadow:0 0 0 16px rgba(224,122,50,0), 0 6px 16px rgba(5,5,13,.45); }
+    100%{ box-shadow:0 6px 16px rgba(5,5,13,.45); } }
+
+  /* ====================== 档案查阅面板 ====================== */
+  .arch-overlay{ position:absolute; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding-right:44px;
+    background:rgba(8,6,24,.76); opacity:0; pointer-events:none; transition:opacity var(--t2) ease; }
+  .arch-overlay.show{ opacity:1; pointer-events:auto; }
+  .arch-dossier{ position:relative; width:1280px; height:768px; display:flex; flex-direction:column;
+    background:linear-gradient(168deg,#f1e6c7,#ddc795); border:3px solid var(--ink-soft);
+    box-shadow:var(--s3), inset 0 0 0 6px rgba(58,44,29,.16);
+    transform:translateY(16px) scale(.985); transition:transform var(--t2) cubic-bezier(.2,.9,.3,1.1); }
+  .arch-overlay.show .arch-dossier{ transform:none; }
+  /* 开场页专用：DossierDock 惰性初始化前，原始米色目录底板会随 dossier-dock.css 的透明 overlay 露在标题阶段。
+     此处永久隐藏它——DossierDock 只用独立的 .dd-spread 渲染，init 后原始底板也会被移入隐藏 legacy，隐藏无副作用。 */
+  #archiveOverlay > .arch-dossier{ display:none !important; }
+  /* 案宗页签：右缘竖排四枚，各 1/4 高、上下相接铺满整条边（宗一激活，宗二–四空置渐暗） */
+  .arch-folders{ position:absolute; right:-44px; top:0; height:100%; width:44px; display:flex; flex-direction:column; }
+  .arch-folder{ flex:1; display:flex; align-items:center; justify-content:center; cursor:url("assets/cursor-point.png") 14 4,pointer;
+    writing-mode:vertical-rl; text-orientation:upright; letter-spacing:4px; font-size:16px; font-weight:700;
+    font-family:var(--fam-ui); color:#c9a869;
+    background:linear-gradient(90deg,#4a3620,#33240f); border:1px solid #6b5331; border-left:none;
+    box-shadow:5px 4px 9px rgba(5,5,13,.3); transition:color var(--t1), filter var(--t1); }
+  .arch-folder:first-child{ border-radius:0 var(--r2) 0 0; }
+  .arch-folder:last-child{ border-radius:0 0 var(--r2) 0; }
+  .arch-folder + .arch-folder{ border-top:none; }
+  .arch-folder.active{ background:linear-gradient(90deg,#efe4c6,#e2d0a4); color:var(--seal); }
+  .arch-folder.f-2{ filter:brightness(.9); }
+  .arch-folder.f-3{ filter:brightness(.8); }
+  .arch-folder.f-4{ filter:brightness(.7); }
+  .arch-folder:not(.active):hover{ color:#f0dcae; }
+  /* 案宗提示气泡 */
+  .arch-toast{ position:absolute; left:50%; bottom:26px; transform:translate(-50%,8px);
+    max-width:70%; text-align:center; text-wrap:pretty; opacity:0; pointer-events:none;
+    transition:opacity var(--t1), transform var(--t1); z-index:6; }
+  .arch-toast.show{ opacity:1; transform:translate(-50%,0); }
+  .arch-head{ display:flex; align-items:center; justify-content:flex-end; padding:14px 24px 6px; }
+  .arch-head .ah-l{ display:none; }   /* 去「案卷总览」标题字（仅留关闭键） */
+  .arch-title{ font-size:24px; font-weight:700; letter-spacing:5px; color:var(--ink); }
+  .arch-sub{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:3px; color:var(--seal); }
+  .arch-close{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-size:30px; line-height:1; color:var(--ink-faint); padding:0 6px; transition:color var(--t1), transform var(--t1); }
+  .arch-close:hover{ color:var(--seal); transform:scale(1.1); }
+  .arch-head .ah-r{ display:flex; align-items:center; gap:18px; }
+
+  .arch-body{ flex:1; display:flex; min-height:0; }
+  .arch-index{ flex:0 0 384px; overflow-y:auto; padding:20px 14px 20px 24px; border-right:2px solid rgba(58,44,29,.28); }
+  .arch-vol{ margin-bottom:26px; }
+  .arch-vol.current{ position:relative; }
+  .arch-vol-h{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); margin-bottom:3px; }
+  /* 分级　一级：卷标题（朱红侧标 + 实线分隔，醒目） */
+  .arch-vol-top{ position:relative; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-bottom:9px; padding:0 0 8px 13px; border-bottom:1px solid rgba(122,48,34,.42); }
+  .arch-vol-top::before{ content:""; position:absolute; left:0; top:2px; bottom:9px; width:4px; border-radius:1px; background:var(--seal); }
+  .arch-vol.locked .arch-vol-top::before{ background:rgba(122,48,34,.32); }
+  .arch-vol-t{ font-size:19.5px; font-weight:700; letter-spacing:2px; color:var(--ink); }
+  .arch-vol.locked .arch-vol-t{ color:var(--ink-soft); }
+  .arch-go{ flex:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px;
+    color:var(--paper); background:var(--seal); border:2px solid #7d2b1c; padding:5px 13px; white-space:nowrap;
+    box-shadow:3px 3px 0 rgba(5,5,13,.4); transition:transform .1s, box-shadow .1s; }
+  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(5,5,13,.5); }
+  .arch-go:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(5,5,13,.4); }
+  .arch-go.done{ background:var(--purple-deep); border-color:var(--purple); }
+  .arch-go.cur{ background:var(--good); border-color:#3f6646; }
+  /* 已封缄卷：以静态标牌代替「前往」按钮，示意仅供清单页查阅、不可跳回归档界面 */
+  .arch-done-tag{ flex:none; align-self:center; white-space:nowrap;
+    font-family:var(--fam-ui-mono); font-size:13px; font-weight:700; letter-spacing:1.5px;
+    color:var(--purple); background:rgba(91,72,120,.1); border:1px solid rgba(91,72,120,.5);
+    border-radius:var(--r1); padding:5px 12px; }
+  .arch-st{ font-family:var(--fam-ui-mono); font-weight:700; letter-spacing:1px; }
+  .arch-st.done{ color:var(--good); } .arch-st.prog{ color:var(--orange); } .arch-st.idle{ color:var(--ink-faint); }
+  /* 分级　二级：文书条目（缩进悬于卷标之下 + 细导轨，从属清晰） */
+  .arch-entry{ display:flex; align-items:baseline; gap:10px; cursor:url("assets/cursor-point.png") 14 4,pointer; padding:7px 10px 7px 15px; margin:0 0 2px 13px;
+    border-left:2px solid rgba(58,44,29,.16); transition:background .14s, border-color .14s; }
+  .arch-entry:hover{ background:rgba(58,44,29,.07); }
+  .arch-entry.active{ background:rgba(154, 51, 37,.12); border-left-color:var(--seal); }
+  .arch-entry.locked{ cursor:url("assets/cursor-idle.png") 8 6,default; opacity:.52; }
+  .arch-entry.locked:hover{ background:none; }
+  .arch-entry.locked .ae-t{ color:var(--ink-faint); font-weight:400; }
+  .arch-entry .ae-lock{ margin-left:auto; align-self:center; flex:none;
+    font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-faint);
+    border:1px solid rgba(107,87,59,.4); border-radius:var(--r1); padding:1px 7px; }
+  .arch-entry .ae-no{ font-size:15px; font-weight:700; color:var(--seal); flex:none; min-width:15px; text-align:center; }
+  .arch-entry.locked .ae-no{ color:var(--ink-faint); }
+  .arch-entry .ae-t{ font-size:15px; font-weight:600; color:var(--ink); line-height:1.3; }
+  .arch-entry .ae-n{ display:block; font-size:13px; color:var(--ink-faint); margin-top:2px; font-weight:400; letter-spacing:.5px; }
+  .arch-reader{ flex:1; overflow-y:auto; padding:24px 44px; display:flex; justify-content:center; align-items:safe center; }
+  .arch-reader .arch-empty{ margin:auto; font-family:var(--fam-ui-mono); letter-spacing:3px; color:var(--ink-faint); opacity:.6; font-size:15px; text-align:center; }
+  .arch-index::-webkit-scrollbar, .arch-reader::-webkit-scrollbar{ width:8px; }
+  .arch-index::-webkit-scrollbar-thumb, .arch-reader::-webkit-scrollbar-thumb{ background:rgba(58,44,29,.34); border-radius:var(--r1); }
+
+  /* 档案阅读卡：复用 .file 正文样式，但解除绝对定位/固定尺寸 */
+  .arch-reader .file.af{ position:static; width:520px; max-width:100%; height:auto; transform:none; cursor:url("assets/cursor-idle.png") 8 6,default; z-index:auto; transition:none; }
+  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:6px 7px 0 rgba(5,5,13,.3); padding:40px 46px; outline:none; min-height:648px; }
+  .arch-reader .file.af.card-ticket{ width:600px; }
+  .arch-reader .file.af.card-ticket .file-inner{ min-height:372px; padding:34px 48px; }
+  /* 案卷总览专用：文件纸张换成手作纸纹理 paper1/2/3 */
+  .arch-reader .file.af.af-p1 .file-inner{ background:url("assets/paper1.png") center/cover no-repeat; }
+  .arch-reader .file.af.af-p2 .file-inner{ background:url("assets/paper2.png") center/cover no-repeat; }
+  .arch-reader .file.af.af-p3 .file-inner{ background:url("assets/paper3.png") center/cover no-repeat; }
+  .arch-reader .file.af .f-scroll{ max-height:none; overflow:visible; flex:none; -webkit-mask-image:none; mask-image:none; }
+  .arch-reader .file.af .f-title{ font-size:30px; }
+  /* 卷二地图卷：总览右栏地图预览 + 站名 */
+  .arch-reader .arch-map{ position:relative; width:100%; max-width:680px; margin:auto; }
+  .arch-reader .arch-map img{ display:block; width:100%; height:auto; border:2px solid rgba(58,44,29,.55); border-radius:var(--r1); box-shadow:var(--s2); }
+  .arch-reader .am-station{ position:absolute; transform:translate(-50%,6px); white-space:nowrap; pointer-events:none;
+    font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px; color:#3a2416;
+    text-shadow:0 1px 2px rgba(246,236,208,.95), 0 0 5px rgba(246,236,208,.9), 0 0 1px #f6ecd0; }
+  .arch-reader .file.af .f-body{ font-size:16px; line-height:1.7; }
+  .arch-reader .file.af .f-seal{ width:62px; height:62px; }
+
+  /* ====================== 去除外文装饰（意/英）隐藏纯外文小字元素 ====================== */
+  .arch-sub, .arch-tab .at-rn, .arch-vol-h{ display:none !important; }
+</style>
+<!-- 案卷总览(DossierDock)已撤 --><style>#archiveTabs,#archiveOverlay{display:none !important}</style>
+</head>
+<body>
+<script>/* 预加载自定义光标 PNG：避免首次应用某光标时先闪现系统默认(兜底关键字)再换成 PNG */
+(function(){['idle','point','grab','grabbing','deny'].forEach(function(n){var i=new Image();i.src='assets/cursor-'+n+'.png';});})();</script>
+<div id="stage">
+  <div id="canvas">
+
+    <!-- ===================== 开场建立镜头 ===================== -->
+    <div class="intro" id="intro">
+      <div class="introdoor" id="introDoor">
+        <div class="idscene" id="idScene">
+          <div class="idlayer idhall"></div>
+          <div class="iddoor r"><div class="idleaf r"></div></div>
+          <div class="iddoor l"><div class="idleaf l"></div></div>
+          <div class="idlayer idfacade"></div>
+        </div>
+        <div class="idcrowd">
+          <div class="idsh-floor"><i><b></b></i></div>
+        </div>
+      </div>
+      <div class="iscrim"></div>
+      <div class="ititle">
+        <span class="ti-wrap">
+          <div class="zh">错置</div>
+          <div class="en">MISPLACED</div>
+          <a class="title-discord" href="https://discord.gg/zWZ8ZrBtaR" target="_blank" rel="noopener noreferrer" title="Discord" aria-label="Discord">
+            <svg viewBox="0 -28.5 256 256" aria-hidden="true"><g class="ig"><path d="M216.856339,16.5966031 C200.285002,8.84328665 182.566144,3.2084988 164.041564,0 C161.766523,4.11318106 159.108624,9.64549908 157.276099,14.0464379 C137.583995,11.0849896 118.072967,11.0849896 98.7430163,14.0464379 C96.9108417,9.64549908 94.1925838,4.11318106 91.8971895,0 C73.3526068,3.2084988 55.6133949,8.86399117 39.0420583,16.6376612 C5.61752293,67.146514 -3.4433191,116.400813 1.08711069,164.955721 C23.2560196,181.510915 44.7403634,191.567697 65.8621325,198.148576 C71.0772151,190.971126 75.7283628,183.341335 79.7352139,175.300261 C72.104019,172.400575 64.7949724,168.822202 57.8887866,164.667963 C59.7209612,163.310589 61.5131304,161.891452 63.2445898,160.431257 C105.36741,180.133187 151.134928,180.133187 192.754523,160.431257 C194.506336,161.891452 196.298154,163.310589 198.110326,164.667963 C191.183787,168.842556 183.854737,172.420929 176.223542,175.320965 C180.230393,183.341335 184.861538,190.991831 190.096624,198.16893 C211.238746,191.588051 232.743023,181.531619 254.911949,164.955721 C260.227747,108.668201 245.831087,59.8662432 216.856339,16.5966031 Z M85.4738752,135.09489 C72.8290281,135.09489 62.4592217,123.290155 62.4592217,108.914901 C62.4592217,94.5396472 72.607595,82.7145587 85.4738752,82.7145587 C98.3405064,82.7145587 108.709962,94.5189427 108.488529,108.914901 C108.508531,123.290155 98.3405064,135.09489 85.4738752,135.09489 Z M170.525237,135.09489 C157.88039,135.09489 147.510584,123.290155 147.510584,108.914901 C147.510584,94.5396472 157.658606,82.7145587 170.525237,82.7145587 C183.391518,82.7145587 193.761324,94.5189427 193.539891,108.914901 C193.539891,123.290155 183.391518,135.09489 170.525237,135.09489 Z"></path></g></svg>
+          </a>
+        </span>
+      </div>
+      <div class="menu" id="mainMenu">
+        <span class="m-btn" id="btnStart">开始游戏</span>
+        <span class="m-btn" id="btnNew" data-i18n="menu.slots">存档位</span>
+        <span class="m-btn" id="btnSet" data-i18n="menu.settings">设 置</span>
+        <span class="m-btn" id="btnQuit" data-i18n="ui.quit">退出游戏</span>
+      </div>
+      <div class="iveil"></div>
+    </div>
+
+    <!-- ===================== 设置面板 ===================== -->
+    <div class="settings" id="settings">
+      <div class="set-panel">
+        <div class="set-head" data-i18n="set.head">设置</div>
+        <div class="set-row">
+          <div class="set-label" data-i18n="set.volume">音量</div>
+          <div class="set-vol">
+            <input type="range" min="0" max="100" step="1" id="setVol">
+            <span class="set-vol-val" id="setVolVal">50</span>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label" data-i18n="set.sfx">音效</div>
+          <div class="set-vol">
+            <input type="range" min="0" max="100" step="1" id="setSfx">
+            <span class="set-vol-val" id="setSfxVal">70</span>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label" data-i18n="set.language">语言</div>
+          <div class="set-seg" id="setLang">
+            <button type="button" data-lang="zh">简体中文</button>
+            <button type="button" data-lang="en">English</button>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- ===================== 新游戏　档位选择 ===================== -->
+    <div class="slotscreen" id="slotscreen">
+      <img class="ss-bg" src="assets/archive.png" alt="">
+      <div class="ss-cards" id="ssCards"></div>
+    </div>
+
+    <!-- ===================== 场景 ===================== -->
+    <div class="scene">
+      <!-- 背景图：办公室 -->
+      <!-- 在这里替换为主审法官办公室背景图 -->
+      <img class="bg" id="bgEmpty" src="assets/office-empty.jpg" alt="">
+      <img class="bg" id="bgFiles" src="assets/office-files.jpg" alt="">
+      <div class="scene-tint"></div>
+
+      <!-- 人物立绘 -->
+      <div class="floor-shadow l"></div>
+      <div class="floor-shadow r"></div>
+      <!-- 在这里替换为主审法官立绘 -->
+      <div class="portrait" id="pChief"><img src="assets/chief.jpg" alt="主审法官"></div>
+      <!-- 在这里替换为莱昂法官立绘 -->
+      <div class="portrait" id="pLeri"><img src="assets/leri.jpg" alt="莱昂法官"></div>
+
+      <!-- 闪回插卡（全幅报纸） -->
+      <div class="flashback" id="flash">
+        <img class="news-full" id="flashImg" src="assets/newspaper.jpg" alt="报纸">
+      </div>
+
+      <div class="vignette"></div>
+    </div>
+
+    <div class="halftone"></div>
+    <div class="grain"></div>
+
+    <!-- ===================== 对话框 ===================== -->
+    <div class="dialogue" id="dialogue">
+      <div class="dframe"></div>
+      <span class="dcorner tl"></span><span class="dcorner tr"></span>
+      <span class="dcorner bl"></span><span class="dcorner br"></span>
+      <div class="nameplate" id="nameplate">
+        <span class="role" id="role" data-i18n="talk.roleChief">合议庭庭长</span>
+        <span class="name" id="name" data-i18n="talk.nameChief">主审法官</span>
+      </div>
+      <div class="dline" id="dline"></div>
+      <div class="continue" id="continue"></div>
+      <!-- ① 回看导航：◀ 回看上一句 / ▶ 返回（与卷一过场一致，固定槽位、显隐用 visibility） -->
+      <div class="d-nav"><span class="d-back" id="dBack" title="回看上一句">▶</span><span class="d-fwd" id="dFwd" title="返回">▶</span></div>
+    </div>
+
+    <!-- ===================== 案情提要（简介屏：推门后、对话前）===================== -->
+    <div class="storyscreen" id="storyscreen">
+      <img class="st-bg" src="assets/archive.png" alt="">
+      <div class="st-wrap">
+        <div class="st-tag" data-i18n="story.tag">案情提要</div>
+        <div class="st-rule"></div>
+        <!-- 分三段展示，一次一段（点击推进）；每段可增删句子 -->
+        <div class="st-body">
+          <div class="st-seg on">
+            <p data-i18n="story.p1">1893年，意大利。一列驶往巴勒莫的火车上，一位显赫贵族离奇身亡。</p>
+            <p data-i18n="story.p2">案发后的八年间，案件几经审理，真凶却始终逍遥法外。</p>
+          </div>
+          <div class="st-seg">
+            <p data-i18n="story.p3">1901年，此案移交博洛尼亚重罪法院审理。开庭之前，旧卷宗还存放在巴勒莫法院的档案库里，一名神秘人悄然潜入，企图篡改卷宗、掩埋证据。</p>
+            <p data-i18n="story.p4">作为本案的助理法官之一，你奉派到巴勒莫清点案卷，在档案库里意外撞见了他。为求脱身，神秘人将你击晕，并趁机破坏了部分卷宗。</p>
+          </div>
+          <div class="st-seg">
+            <p data-i18n="story.p5">你在巴勒莫的一间病房里醒来。大夫嘱咐你静养，暂时不得离开；残缺、错乱而又斑驳的旧案档案，被陆续送到了你的桌上。你必须凭借梳理与整合卷宗的能力，重新串联线索，还原事实真相。</p>
+          </div>
+        </div>
+        <div class="st-next" id="storyNext"></div>
+        <div class="st-go" id="storyGo" style="display:none" data-i18n="open.goChief">前往审判长办公室 ▸</div>
+      </div>
+    </div>
+
+    <!-- ===================== 过渡层（只做淡黑桥接，原台词卡已删） ===================== -->
+    <!-- 卷宗呈送中　交接过场 -->
+    <div class="deliverfx" id="deliverFx" data-i18n="open.delivering">卷 宗 呈 送 中</div>
+    <div class="transition" id="transition"></div>
+
+    <!-- ===================== 案卷总览　DossierDock（开场末尾灰化预览；结构移植自 archive.html） ===================== -->
+    <div class="arch-tabs" id="archiveTabs"></div>
+    <div class="arch-overlay" id="archiveOverlay">
+      <div class="arch-dossier">
+        <div class="arch-head">
+          <div class="ah-l"><div class="arch-title" data-i18n="ui.caseOverview">案卷总览</div><div class="arch-sub">ARCHIVIO</div></div>
+          <div class="ah-r">
+            <div class="arch-close" id="archiveClose">×</div>
+          </div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-index" id="archiveIndex"></div>
+          <div class="arch-reader" id="archiveReader"></div>
+        </div>
+        <div class="arch-folders">
+          <div class="arch-folder active" data-i18n="overview.case1">第一宗</div>
+          <div class="arch-folder f-2" data-i18n="overview.case2">第二宗</div>
+          <div class="arch-folder f-3" data-i18n="overview.case3">第三宗</div>
+          <div class="arch-folder f-4" data-i18n="overview.case4">第四宗</div>
+        </div>
+        <div class="arch-toast whisper on-wood" id="archiveToast"></div>
+      </div>
+    </div>
+
+    <!-- ===================== 挂牌·一笔画开场（Stage 2）===================== -->
+    <div class="plint" id="plint">
+      <div class="scrim"></div>
+      <div class="stage">
+        <div class="idtext" id="idText"></div>
+        <div class="portrait" id="pbPortrait"><img src="assets/leri no ground.png" alt="莱昂法官"><img class="pb-stack" src="assets/leri no ground.png" alt="" aria-hidden="true"><img class="pb-stack" src="assets/leri no ground.png" alt="" aria-hidden="true"></div>
+        <div class="board" id="pibBoard">
+          <div class="grid" id="pibGrid"></div>
+          <svg class="line" id="pibLine" viewBox="0 0 250 310" preserveAspectRatio="none"><path class="rope-shadow" d=""></path><path class="rope-core" d=""></path><path class="rope-twist" d=""></path><path class="rope-live" d=""></path></svg>
+          <div class="nums" id="pibNums"></div>
+        </div>
+        <div class="bottext" id="botText"></div>
+        <div class="botbar">
+          <div class="ctrls"></div>
+          <div class="pstatus" id="pibStatus"></div>
+          <div class="goplq" id="goPlaque" data-i18n="open.reportChief">向主审法官报道 ▸</div>
+        </div>
+      </div>
+      <div class="plveil"></div>
+    </div>
+
+    <!-- 「七天后」插幕：入场收尾 → 点屏 → 人物与对话入场 -->
+    <div class="lapse" id="lapse">
+      <img class="lp-bg" src="assets/office-empty.jpg" alt="">
+      <div class="lp-dim"></div>
+      <div class="lp-txt" data-i18n="ui.lapse">七 天 后</div>
+      <div class="lp-hint"></div>
+    </div>
+
+    <!-- 暂停菜单（Esc 唤出；音量 / 继续 / 返回主菜单） -->
+    <div class="pause" id="pause">
+      <div class="pause-panel">
+        <div class="pause-head" data-i18n-html="ui.pauseHead">暂 停<span>PAUSA</span></div>
+        <div class="pause-row">
+          <div class="pause-label" data-i18n="set.volume">音量</div>
+          <div class="pause-vol">
+            <input type="range" min="0" max="100" step="1" id="pauseVol" class="vol-slider">
+            <span class="vol-num" id="pauseVolNum">50</span>
+          </div>
+        </div>
+        <div class="pause-row">
+          <div class="pause-label" data-i18n="set.sfx">音效</div>
+          <div class="pause-vol">
+            <input type="range" min="0" max="100" step="1" id="pauseSfx" class="vol-slider">
+            <span class="vol-num" id="pauseSfxNum">70</span>
+          </div>
+        </div>
+        <button class="pause-btn primary" id="pauseResume" data-i18n="ui.resumeCase">继续办案</button>
+        <button class="pause-btn" id="pauseHome" data-i18n="ui.mainmenu">返回主菜单</button>
+        <button class="pause-btn" id="pauseQuit" data-i18n="ui.quit">退出游戏</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 开场背景音乐：循环　首次交互启动　进入卷宗页时淡出 -->
+<audio id="introBgm" src="audio/intro-bgm.mp3" loop preload="auto"
+       disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"
+       crossorigin="anonymous"></audio>
+<!-- 一笔画火车驶入时的真实汽笛（独立可控，跟随音效音量） -->
+<audio id="trainWhistle" src="audio/sfx/train-whistle.mp3?v=f226" preload="auto"
+       disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"></audio>
+<!-- 推门（enterDoor）时的真实开门声 -->
+<audio id="doorOpen" src="audio/sfx/open-the-door.mp3" preload="auto"
+       disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"></audio>
+
+<script src="scripts/i18n.js?v=f332"></script>
+<script src="scripts/i18n-ui.js?v=f302"></script>
+<script src="scripts/sfx.js?v=f180"></script>
+<script src="scripts/sfx-samples.js?v=f182"></script>
+<!-- 案卷总览 DossierDock 依赖（移植自 archive.html，供开场末尾灰化预览） -->
+<script>/* 主菜单恒为第一宗：解析宗之前先复位激活宗，保证开场末尾的案卷总览预览用第一宗数据 */try{localStorage.setItem('mp_active_case','1');}catch(e){}</script>
+<script src="scripts/archive-vols.js?v=f340"></script>
+<script src="scripts/archive-vols-case2.js?v=f7"></script>
+<script src="scripts/archive-cases.js?v=f002"></script>
+<!-- dossier-dock.js 已撤(案卷总览下线)；ensureDock() 取不到 DossierDock 即返回 false，开场不再降下总览夹子 -->
+<script>
+/* ---------- 缩放 ---------- */
+(function(){
+  const canvas=document.getElementById('canvas');
+  function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); canvas.style.transform='scale('+s+')'; }
+  addEventListener('resize',fit); fit();
+})();
+
+/* ---------- 对话脚本（庭长为主，莱昂少量回应；正式克制司法化）---------- */
+const J={who:'chief', role:{zh:'合议庭庭长',en:'President of the Panel'}, name:{zh:'卡洛·里纳尔迪',en:'Carlo Rinaldi'}};
+const L={who:'leri',  role:{zh:'合议庭法官',en:'Judge of the Panel'},      name:{zh:'埃托雷·莱昂',en:'Ettore Leone'}};
+const TAMPER=(window.__resources&&window.__resources.tamper)||true;
+const SCRIPT=[
+  {...J, text:{zh:'莱昂法官，你醒过来就好。大夫说你还得静养些日子，暂时不能离开这间病房。',en:'Judge Leone, I am glad to see you awake. The doctor says you need rest and may not leave this room for now.'}},
+  {...J, text:{zh:'容我正式介绍一下自己，卡洛·里纳尔迪，博洛尼亚重罪法院诺塔巴尔托洛案合议庭庭长，接到消息便从博洛尼亚赶到巴勒莫来了。',en:'Allow me to introduce myself: Carlo Rinaldi, presiding over the Notarbartolo panel at the Bologna Assize Court. I came down to Palermo as soon as I heard.'}},
+  {...L, text:{zh:'劳您远道而来，庭长。',en:'You have come a long way, Presiding Judge. Thank you.'}},
+  {...J, text:{zh:'那晚在档案库袭击你的匪徒，多半是冲着本案的卷宗去的。',en:'The man who attacked you in the archive that night was likely after the case files.'}, flash:TAMPER, flabel:'档案库　ARCHIVIO'},
+  {...J, text:{zh:'但目前无从得知，他是否已经得手。',en:'But we do not know whether he succeeded.'}, flash:TAMPER, flabel:'现场　LA SCENA'},
+  {...L, text:{zh:'有所耳闻。',en:'So I have heard.'}},
+  {...J, text:{zh:'据说你在见习期间，研究过这起案件？',en:'I hear you studied this case during your apprenticeship.'}},
+  {...L, text:{zh:'是的。毕竟，一桩命案拖上八年，已经开庭审过一回、判过一次有罪，',en:'Yes. Few cases drag on eight years, go to trial once and end in a conviction,'}},
+  {...L, text:{zh:'如今被告换了人，又移到博洛尼亚另开一庭，实在不多见。',en:'and then, with new defendants, are moved to Bologna for another trial.'}},
+  {...J, text:{zh:'莱昂法官，请注意你的立场。',en:'Judge Leone—mind your position.'}},
+  {...L, text:{zh:'（沉默）',en:'(Silence)'}},
+  {...J, text:{zh:'你是档案室一案的证人，按规矩，坐不上这一次的审判席。',en:'You are a witness in the archive-room case; by the rules, you cannot sit on this bench.'}},
+  {...J, text:{zh:'我和恩佐法官商议过了，由你负责整理本案文书最为合适，卷宗会送到这间屋里来。',en:'Judge Enzo and I have discussed this, and you are best suited to sort out the case files. They will be brought to this room.'}},
+  {...J, text:{zh:'有劳你了。',en:'Thank you.'}},
+  {...L, text:{zh:'我明白了，庭长。',en:'Understood, Presiding Judge.'}},
+  /* 线人的铺垫（用户 2026-12-03：放在开场）：庭长走后，莱昂发现一张没署名的纸条，说可以经邮管回话。
+     宗二卷一那封自我介绍信照旧收到；有了这一笔，莱昂在卷一就能直接发信问要紧的事。alone＝庭长立绘退场。 */
+  {...L, alone:true, text:{zh:'（庭长走后，我在床头的水杯底下看见一张对折的纸条，上面没有署名。）',en:'(After he left, I found a folded slip of paper under the glass by my bed. It was not signed.)'}},
+  {...L, alone:true, text:{zh:'（纸条上写着：“卷宗会从墙上那根邮管送来。往后你有拿不准的事，写下来装进筒里送回去，我收得到。”）',en:'(It read: “The files will come down the pneumatic tube in the wall. If anything puzzles you, write it down and send it back in a carrier. It will reach me.”)'}},
+  {...L, alone:true, text:{zh:'（这笔字我认不出来。写的人却知道我在这间病房里，也知道卷宗要送到这里来。）',en:'(I did not know the hand. Yet whoever wrote it knew I was in this room, and knew the files were to be sent here.)'}}
+];
+
+const $=id=>document.getElementById(id);
+const elDline=$('dline'), elRole=$('role'), elName=$('name'), elPlate=$('nameplate');
+const elCont=$('continue'), elDialogue=$('dialogue');
+const pChief=$('pChief'), pLeri=$('pLeri');
+const elFlash=$('flash'), elFlashImg=$('flashImg'), elFlabel=$('flabel');
+const elTrans=$('transition'), bgFiles=$('bgFiles');
+
+const elDBack=$('dBack'), elDFwd=$('dFwd');
+let idx=-1, typing=false, typeTimer=null, finished=false, revTimers=[];   // revTimers：乱序晕开逐字定时器；typeTimer：本句"晕染全部结束"的收尾定时器
+let TYPE_MS=32;   // 由「设置　文本速度」控制
+let hist=[], hi=-1;   // ① 回看：hist=已显示台词快照栈；hi=-1 实时态，否则为正在回看的下标
+
+function setSpeaker(line){
+  elRole.textContent=MP.L(line.role); elName.textContent=MP.L(line.name);
+  const leri=(line.who==='leri');
+  if(leri){ elPlate.classList.add('leri'); pLeri.classList.add('active'); pChief.classList.remove('active'); }
+  else{ elPlate.classList.remove('leri'); pChief.classList.add('active'); pLeri.classList.remove('active'); }
+  elDialogue.classList.toggle('turn-leri', leri);   // 莱昂发言 → 对话移到他自己（右侧）铭牌下方
+  pChief.style.transition='opacity .5s ease'; pChief.style.opacity = line.alone ? '0' : '';   // alone：对方已离场，立绘退掉
+}
+function setFlash(line){
+  if(line.flash){
+    elFlashImg.src = line.flashSrc || 'assets/newspaper.jpg';   // 默认报纸；指定 flashSrc 则换图(如「案卷总览」显示 file cover)，容器/样式/尺寸不变
+    elFlash.classList.toggle('filecover', !!line.flashSrc);      // file cover：保留 PNG 透明通道，去纸底/边框/投影
+    elFlash.classList.add('show');
+  }
+  else{ elFlash.classList.remove('show'); }
+}
+// 台词出字：把最终 HTML(含 <em>)里每个文字逐字包成 span(保留标签)；再按两头→中间顺序让每字原地墨染
+function dlgWrapChars(container){
+  var spans=[], tns=[], w=document.createTreeWalker(container, NodeFilter.SHOW_TEXT), n;
+  while(n=w.nextNode()) tns.push(n);
+  tns.forEach(function(t){ var f=document.createDocumentFragment(), s=t.nodeValue, i;
+    for(i=0;i<s.length;i++){ var sp=document.createElement('span'); sp.className='ink-c'; sp.textContent=s[i]; f.appendChild(sp); spans.push(sp); }
+    t.parentNode.replaceChild(f,t); });
+  return spans;
+}
+function typeLine(text){
+  typing=true; elCont.classList.remove('show'); elCont.style.opacity='0';
+  elDline.innerHTML=text;                                   // 先放最终 HTML(含 <em>)
+  const spans=dlgWrapChars(elDline), n=spans.length;
+  const STEP=(window.MP&&MP.getLang()==='en')?10:15, BLOOM=550, win=n*STEP;   // 单字节奏：英文 10ms / 中文 15ms(英文按字母拆、字数多，节奏更快)；晕染动画 550ms；win=乱序铺开窗口
+  revTimers.forEach(clearTimeout); revTimers=[]; clearTimeout(typeTimer);
+  let maxDelay=0;
+  spans.forEach(sp=>{
+    const d=Math.random()*win;                              // ⑤ 不规则：每字在窗口内随机时刻晕开，像墨自然洇开
+    if(d>maxDelay) maxDelay=d;
+    revTimers.push(setTimeout(()=>{
+      sp.classList.add('ink-go');
+      const ch=sp.textContent;                              // 出字声：标点/空白不发声
+      if(!/[\s　，。、；：“”‘’（）《》—…！？<>\/="]/.test(ch)){ try{ if(window.SFX && SFX.typeKey) SFX.typeKey(-0.45 + Math.random()*0.9); }catch(e){} }
+    }, d));
+  });
+  // 本句"算完" = 最后一字开始晕开 + 晕染时长；在此之前点击只补全本句、不推进(防误触)
+  typeTimer=setTimeout(()=>{ typing=false; showHint(); }, maxDelay+BLOOM);
+}
+function showHint(){ elCont.textContent=''; elCont.classList.remove('show'); }   /* 续接提示（交付/呈送卷宗）已删除，点击照常推进 */
+
+function advance(){
+  if(finished) return;
+  if(typing){ revTimers.forEach(clearTimeout); revTimers=[]; clearTimeout(typeTimer); typing=false; elDline.innerHTML=MP.L(SCRIPT[idx].text); showHint(); return; }   // 晕染中点击：只把本句补全到全清晰，不推进下一句
+  if(idx>=SCRIPT.length-1){ endDialogue(); return; }
+  idx++; const line=SCRIPT[idx]; setSpeaker(line); setFlash(line); typeLine(MP.L(line.text));
+  recordLine(line);   // ① 记录快照供回看
+  if(line.dock) armDockLine();   // 「这是案卷总览。」→ 降下探头牌（替代闪图），本拍起总览常驻可拉出
+  updateNav();
+}
+/* ---------- ① 回看（多步）：只读重显上一句，不重放动效/闪图/音效 ---------- */
+function recordLine(line){ hist.push({ alone:!!line.alone, who:line.who, role:MP.L(line.role), name:MP.L(line.name), text:MP.L(line.text) }); }
+function renderSnapshot(s){
+  revTimers.forEach(clearTimeout); revTimers=[]; if(typeTimer) clearTimeout(typeTimer); typing=false;
+  elRole.textContent=s.role; elName.textContent=s.name;
+  const leri=(s.who==='leri');
+  elPlate.classList.toggle('leri', leri);
+  pChief.classList.toggle('active', !leri); pLeri.classList.toggle('active', leri);
+  elDialogue.classList.toggle('turn-leri', leri);
+  pChief.style.opacity = s.alone ? '0' : '';
+  elFlash.classList.remove('show');            // 回看态不重放闪图
+  elDline.innerHTML=s.text;                     // 只读重显：无打字机、无光标
+}
+function updateNav(){
+  if(!elDBack||!elDFwd) return;
+  if(finished){ elDBack.classList.remove('on'); elDFwd.classList.remove('on'); return; }
+  const reviewing = hi!==-1;
+  elDBack.classList.toggle('on', reviewing ? hi>0 : hist.length>=2);   // 还能往前看
+  elDFwd.classList.toggle('on', reviewing);                            // 回看态才有「返回」
+}
+function stepBack(){
+  if(!hist.length || finished) return;
+  if(hi===-1) hi=hist.length-1;   // 从实时态进入回看，先定位到最新句
+  if(hi<=0){ updateNav(); return; }
+  hi--; renderSnapshot(hist[hi]); updateNav();
+}
+function stepFwd(){
+  if(hi===-1) return;
+  hi++;
+  if(hi>=hist.length-1){ exitReview(); return; }   // 回到最新 → 退出回看
+  renderSnapshot(hist[hi]); updateNav();
+}
+function exitReview(){ hi=-1; if(hist.length) renderSnapshot(hist[hist.length-1]); updateNav(); }
+if(elDBack) elDBack.addEventListener('click', function(e){ e.stopPropagation(); stepBack(); });
+if(elDFwd)  elDFwd.addEventListener('click', function(e){ e.stopPropagation(); stepFwd(); });
+/* 案卷总览这一拍：降下探头牌（全灰预览），并武装夹子交互。dockViewed=false → 首次点击强制先看一次。 */
+function armDockLine(){
+  dockArmed=true; dockViewed=false;
+  if(ensureDock()){ try{ DossierDock.refresh && DossierDock.refresh(); DossierDock.peek && DossierDock.peek(); }catch(e){} }
+  // ② 探头牌落定后加上下轻摆（等落下过渡 ~.42s 完成再挂动画，避免与落入过渡打架）
+  setTimeout(function(){ var ov=document.getElementById('archiveOverlay'); if(ov) ov.classList.add('dd-bob'); }, 540);
+}
+/* 开场对话统一点击入口：协调「案卷总览夹子交互」与「推进台词 / 呈送卷宗」。
+   - 打字中：先补全本句。
+   - 夹子武装后(dockArmed)：总览开着→点内不动、点外由 dossier-dock 收起（都不推进）；
+     收起的那一下吞掉；点热区(探头牌)→夹子自行滑出，不推进；
+     还没看过总览(!dockViewed)→任意处点击强制滑出（看一次）。
+   - 其余：awaitingDeliver→呈送；否则推进下一句。 */
+function introClick(e){
+  if(phase!=='dialogue') return;
+  if(typing){ advance(); return; }                         // 打字中：先补全本句
+  if(hi!==-1){ stepFwd(); return; }                        // ① 回看态：点画面=逐句前进(与 ▶ 一致)，不推进剧情
+  if(dockArmed){
+    if(window.DossierDock && DossierDock.isOpen && DossierDock.isOpen()){ dockViewed=true; return; }   // 总览开着：点内/点外都不推进（点外由夹子自行收起）
+    if(Date.now() < dockSwallowUntil){ dockSwallowUntil=0; dockViewed=true; return; }                  // 收起总览的那一下：吞掉
+    var onDock = e && e.target && e.target.closest && (e.target.closest('#archiveTabs') || e.target.closest('#archiveOverlay'));
+    if(onDock) return;                                      // 点热区/夹身：由 dossier-dock 处理开合，不推进
+    // ③ 去掉「强制先看一次总览」的防误触门槛：末句后点热区外即直接呈送卷宗（总览仍可手动拉出查看）
+  }
+  if(awaitingDeliver){ deliverTransition(); return; }
+  advance();
+}
+let awaitingDeliver=false;
+
+/* ---------- 案卷总览 DossierDock（末句「案卷总览会置于此处」时降下探头牌，全灰预览） ----------
+   dockArmed：仅末句这一拍为 true（endDialogue 置真、deliverTransition 置假）；blocked=()=>!dockArmed。
+   延迟到末句才 init，避免开场标题/一笔画阶段顶部热区被误点提前弹出。 */
+let dockArmed=false, dockReady=false, dockSwallowUntil=0, dockViewed=false;
+function ensureDock(){
+  if(dockReady) return true;
+  if(!window.DossierDock || typeof VOLUMES==='undefined') return false;
+  try{
+    DossierDock.init({
+      overlay:'archiveOverlay', spineWrap:'archiveTabs', index:'archiveIndex', reader:'archiveReader',
+      volumes: VOLUMES,
+      isDone: ()=>false,            // 此刻尚无任何文书归档 → 全部条目灰化/未调取
+      currentVol: ()=>0,
+      showDoc: ()=>{}, goVolume: ()=>{},
+      canRetryTutorial: ()=>false, onRetryTutorial: ()=>{},
+      blocked: ()=>!dockArmed
+    });
+    dockReady=true;
+  }catch(e){ return false; }
+  return true;
+}
+/* 夹子展开时在夹外按下：dossier-dock 会在捕获阶段先收起夹子（此刻 isOpen 已转 false），
+   随后的 click 别再触发「呈送」。本监听须早于 dossier-dock 的捕获监听注册，故在此读取 isOpen。 */
+['pointerdown','mousedown','touchstart'].forEach(function(ev){
+  addEventListener(ev, function(){
+    if(window.DossierDock && DossierDock.isOpen && DossierDock.isOpen()) dockSwallowUntil = Date.now()+500;
+  }, true);
+});
+
+function endDialogue(){
+  finished=true; awaitingDeliver=true;
+  updateNav();   // ① 收尾：隐藏回看三角
+  elFlash.classList.remove('show');
+  // 末句「案卷总览会置于此处，请逐项核对。」已删除：对话就停在莱昂的「我明白了，庭长。」——不再切回庭长、不再改写台词，保留其铭牌与在屏文字
+  elCont.textContent=''; elCont.classList.remove('show');   // 「呈送卷宗」提示已删除；点击对话框照常呈送
+  elDialogue.style.cursor='pointer';
+  markIntroSeen();                               // 双人对话已看完 → 下次进入直达归档页，不再重播
+  /* 「我明白了，庭长。」这拍：探头牌【不再自动滑出】。案卷总览自 line13 起已武装常驻，仍可手动拉出；
+     此处只保证夹子武装+刷新，不再程序化 peek()。点击热区外＝呈送卷宗。 */
+  dockArmed=true;
+  if(ensureDock()){ try{ DossierDock.refresh && DossierDock.refresh(); }catch(e){} }
+}
+/* 呈送卷宗过场：人物隐去 → 对话框隐去 → 中央「卷宗呈送中」→ 两张办公室背景叠化 → 画面隐去 → 桌面出现 */
+function deliverTransition(){
+  /* 夹子展开时不呈送；本次点击若是「点夹外收起」的那一下，也一并吞掉 */
+  if(window.DossierDock && DossierDock.isOpen && DossierDock.isOpen()) return;
+  if(Date.now() < dockSwallowUntil){ dockSwallowUntil=0; return; }
+  if(!awaitingDeliver) return; awaitingDeliver=false;
+  dockArmed=false;                                   // 撤下探头牌 + 夹子（blocked 转真，热区不再降下）
+  try{ DossierDock.close && DossierDock.close(); }catch(e){}
+  elCont.classList.remove('show');
+  pChief.classList.add('fade-out'); pLeri.classList.add('fade-out');   // 人物隐去
+  elDialogue.classList.remove('flipin');                               // 先撤入场「翻出」动画的 both 保持态，否则它压住 fade-out 的 opacity:0 → 对话框残留
+  elDialogue.classList.add('fade-out');                                // 对话框与人物一起隐去
+  $('deliverFx').classList.add('show');                                // 中央「卷宗呈送中」
+  setTimeout(()=>{ bgFiles.classList.add('show'); }, 550);             // 两张办公室背景叠化
+  setTimeout(()=>{ elTrans.classList.add('show'); }, 1900);            // 画面隐去（淡黑）
+  setTimeout(()=>{ __mpNav('archive','archive.html'); }, 2600);        // 桌面出现（归档页）
+}
+
+/* ========================================================================
+   存档位（双位）+ 流程编排
+   intro(标题) → slots(选档) → dialogue(开场对白·仅新案卷) → 归档页
+   ======================================================================== */
+const ARCHIVE_URL = 'Miss Placed - 卷宗归档 v4 (双卷).html';
+const SLOT_K = 'missplaced_active_slot';
+const TOTAL_VOLS = 5;
+const roman = n => (MP.getLang()==='en' ? ['', 'I', 'II', 'III', 'IV', 'V'] : ['', '一', '二', '三', '四', '五'])[n] || ('' + n);
+
+function lget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function ldel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+/* 一次性迁移：旧版无存档位的键 → 存档位1（与归档页迁移逻辑一致，幂等） */
+(function migrateLegacy(){
+  if(lget('missplaced_migrated_v2')) return;
+  const la=lget('missplaced_archive_v1'), lp=lget('missplaced_progress_v1'), lc=lget('missplaced_curvol_v1');
+  if(la!=null||lp!=null||lc!=null){
+    if(la!=null&&lget('missplaced_s1_archive_v1')==null) lset('missplaced_s1_archive_v1',la);
+    if(lp!=null&&lget('missplaced_s1_progress_v1')==null) lset('missplaced_s1_progress_v1',lp);
+    if(lc!=null&&lget('missplaced_s1_curvol_v1')==null) lset('missplaced_s1_curvol_v1',lc);
+    if(lget(SLOT_K)==null) lset(SLOT_K,'1');
+  }
+  lset('missplaced_migrated_v2','1');
+})();
+
+function slotKeys(n){ const p='missplaced_s'+n+'_'; return {a:p+'archive_v1',pr:p+'progress_v1',c:p+'curvol_v1',m:p+'meta_v1',s:p+'seen_v1',pi:p+'pendinter_v1',ink:p+'ink_v1'}; }
+function readSlot(n){
+  const k=slotKeys(n); let arch=[],prog={},meta=null,cur=null;
+  try{ arch=JSON.parse(lget(k.a)||'[]'); }catch(e){}
+  try{ prog=JSON.parse(lget(k.pr)||'{}'); }catch(e){}
+  try{ meta=JSON.parse(lget(k.m)||'null'); }catch(e){}
+  const cRaw=lget(k.c); if(cRaw!=null) cur=+cRaw;
+  const occupied = cRaw!=null || (arch&&arch.length>0) || (prog&&Object.keys(prog).length>0);
+  return { occupied, completed:(arch||[]).length, cur:cur==null?0:cur, t:meta&&meta.t };
+}
+function clearSlot(n){ const k=slotKeys(n); ldel(k.a); ldel(k.pr); ldel(k.c); ldel(k.m); ldel(k.s); ldel(k.pi); ldel(k.ink); }
+/* 起新档:这个档位下所有宗的进度一并清掉(后几宗的键带 _cN 段,还有事件簿、线人信、来人的记录、打到第几宗) */
+function wipeSlot(n){ try{ const p='missplaced_s'+n+'_'; Object.keys(localStorage).filter(x=>x.indexOf(p)===0).forEach(x=>localStorage.removeItem(x)); }catch(e){} }
+function seedSlot(n){ wipeSlot(n); const k=slotKeys(n); ldel(k.a); ldel(k.pr); ldel(k.s); ldel(k.pi); ldel(k.ink); lset(k.c,'0'); lset(k.m,JSON.stringify({t:Date.now()}));
+  try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){} }   // 起新档/重置进度：连「已学会机制」记录 + 卷一新手引导「已看」标记一并清，引导重新出现
+
+/* 首次启动不再自动建档：全新安装存档位为空，菜单主键显示「开始游戏」；
+   玩家点「开始游戏」或存档位「新建」才建档，之后主键才变「继续游戏」。 */
+
+function relTime(t){
+  if(!t) return '';
+  const d=Date.now()-t, day=864e5;
+  if(d<6e4) return MP.t('time.justNow');
+  if(d<36e5) return MP.t('time.minAgo').replace('{n}', Math.floor(d/6e4));
+  if(d<day) return MP.t('time.hrAgo').replace('{n}', Math.floor(d/36e5));
+  if(d<7*day) return MP.t('time.dayAgo').replace('{n}', Math.floor(d/day));
+  const dt=new Date(t); return MP.t('time.date').replace('{m}', dt.getMonth()+1).replace('{d}', dt.getDate());
+}
+
+function activeN(){ const v=lget(SLOT_K); return (v==='2')?2:1; }
+function progressSlot(){ const a=activeN(); if(readSlot(a).occupied) return a; for(const n of [1,2]){ if(readSlot(n).occupied) return n; } return 0; }
+function startNewInSlot(n){ clearSlot(n); seedSlot(n); lset(SLOT_K,String(n)); ldel(INTRO_K); try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){} $('slotscreen').classList.remove('show'); showStory(); }
+/* 新游戏　单张卡·双档位：当前进度（可续玩/覆盖）+ 另一（新）存档位（在此新建，不动当前档） */
+let pendingSlot = 1;
+function continueSlot(n){ lset(SLOT_K,String(n)); $('slotscreen').classList.remove('show'); fadeOutIntro(2200); enterDoor(()=>{ __mpNav('archive','archive.html'); }); }
+function renderSlots(){
+  const wrap=$('ssCards'); wrap.innerHTML='';
+  const act=activeN(), other=act===1?2:1;
+  const card=document.createElement('div'); card.className='slotcard';
+  function row(n){
+    const s=readSlot(n), isCur=(n===act && s.occupied);
+    const tag = isCur ? MP.t('slot.tagCur') : (s.occupied ? MP.t('slot.tagOther') : MP.t('slot.tagNew'));
+    let stat, btns;
+    if(s.occupied){
+      const allDone=s.completed>=TOTAL_VOLS;
+      stat=allDone?MP.t('slot.statAllDone'):MP.t('slot.volN').replace('{n}', roman(Math.min(s.cur+1,TOTAL_VOLS)));
+      btns='<div class="sc-btn ghost" data-act="overwrite" data-slot="'+n+'">'+MP.t('slot.overwrite')+'</div>'+
+           '<div class="sc-btn primary" data-act="continue" data-slot="'+n+'">'+MP.t('slot.continue')+'</div>';
+    } else {
+      stat=MP.t('slot.statEmpty');
+      btns='<div class="sc-btn primary" data-act="new" data-slot="'+n+'">'+MP.t('slot.new')+'</div>';
+    }
+    return '<div class="sc-slot'+(isCur?' cur':'')+'" data-tag="'+tag+'" data-stat="'+stat+'"><div class="sc-slot-txt"><div class="sc-slot-tag">'+tag+'</div><div class="sc-slot-stat">'+stat+'</div></div>'+btns+'</div>';
+  }
+  card.innerHTML=
+    '<div class="sc-label">'+MP.t('slot.label')+'</div>'+
+    '<div class="sc-rule"></div>'+
+    '<div class="sc-slots">'+row(act)+row(other)+'</div>';
+  wrap.appendChild(card);
+  /* 行内两步确认：覆盖 → 该行变「确认覆盖？/不可撤销」，按钮变「是/否」 */
+  function setConfirm(rowEl, on){
+    rowEl.classList.toggle('confirming', on);
+    rowEl.querySelector('.sc-slot-tag').textContent  = on ? MP.t('slot.confirmTag')  : rowEl.dataset.tag;
+    rowEl.querySelector('.sc-slot-stat').textContent = on ? MP.t('slot.confirmStat') : rowEl.dataset.stat;
+    const ow=rowEl.querySelector('[data-act="overwrite"]'), co=rowEl.querySelector('[data-act="continue"]');
+    if(ow) ow.textContent = on ? MP.t('slot.yes') : MP.t('slot.overwrite');
+    if(co) co.textContent = on ? MP.t('slot.no')  : MP.t('slot.continue');
+  }
+  card.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      const a=btn.dataset.act, n=+btn.dataset.slot, rowEl=btn.closest('.sc-slot');
+      const confirming=rowEl.classList.contains('confirming');
+      if(a==='new'){ startNewInSlot(n); }
+      else if(a==='overwrite'){
+        if(confirming){ startNewInSlot(n); }                                             // 确认态：覆盖=「是」→ 执行覆盖
+        else { card.querySelectorAll('.sc-slot.confirming').forEach(r=>setConfirm(r,false)); setConfirm(rowEl,true); }
+      }
+      else if(a==='continue'){
+        if(confirming){ setConfirm(rowEl,false); }                                       // 确认态：继续=「否」→ 取消
+        else { continueSlot(n); }                                                        // 常态：续玩该档
+      }
+    });
+  });
+}
+
+/* ---------- 流程：intro(标题) → 设置 | 推门 → dialogue → 归档页 ----------
+   全程手动点击推进，无任何自动计时跳转。 */
+/* 场景跳转：在游戏壳(index.html)里发消息切 iframe；单独预览开场时父窗口没人接，
+   则挂兜底直接跳同级文件——两种情形都能正常流转到归档页。 */
+function __mpNav(scene, fallback){
+  // 仅经 opening 推门进归档时，给归档页留一次性入场标记（小幅自上滑落）；其它进归档不带，保持纯淡入。
+  if(scene==='archive'){ try{ localStorage.setItem('mp_archive_entrance','slide'); }catch(e){}
+    // 按存档进度进对应的宗(用户 2026-11-30):归档页每次载入都把「这个档位打到第几宗」记在 _case_v1,这里读回来;没有记录(新档)就是第一宗。
+    try{ var sl=(localStorage.getItem('missplaced_active_slot')==='2')?2:1, cs=parseInt(localStorage.getItem('missplaced_s'+sl+'_case_v1'),10); localStorage.setItem('mp_active_case', String(cs>=1&&cs<=5?cs:1)); }catch(e){} }
+  try{ if(window.parent && window.parent!==window){ window.parent.postMessage({mpNav:scene},'*'); } }catch(e){}
+  if(fallback){ setTimeout(function(){ try{ window.location.href = fallback + (fallback.indexOf('?')<0?'?':'&') + '_=' + Date.now(); }catch(e){} }, 400); }   // 加时间戳防开发预览缓存旧 HTML（打包版 no-store + 按 '?' 前取文件，无副作用）
+}
+const intro=$('intro'), settings=$('settings');
+let phase='intro';   // intro | entering | story | dialogue
+let entering=false;
+
+/* 双档位：新游戏时由档位选择屏决定活动档；此处不再强制单档 */
+
+function openSettings(){ syncSettingsUI(); settings.classList.add('show'); }
+function closeSettings(){ settings.classList.remove('show'); }
+function showDialogue(){
+  phase='dialogue';
+  settings.classList.remove('show');
+  intro.classList.add('hide');
+  advance();                                   // 直接显示第一句，之后全靠手动点击续接
+}
+
+/* 案情提要（简介屏）：改在「开门之前」——新游戏点击后先读提要，展卷才推门。
+   标题与大门保留在提要屏之后（提要屏自带深色底幕盖住即可），推门动画由「展卷」触发。 */
+const storyscreen=$('storyscreen');
+let storyStep=0;                               // 已展开到第几段（0..N-1）；达到 N 时才露出「前往」按钮
+function storySegs(){ return storyscreen.querySelectorAll('.st-seg'); }
+function renderStory(){
+  const segs=storySegs(), N=segs.length;
+  const shown=Math.min(storyStep, N-1);
+  segs.forEach((el,k)=> el.classList.toggle('on', k<=shown));   // 累积显示，前面的段落不消失
+  const goPhase = storyStep >= N;                                // 三段出完后再点一次 → 露出按钮
+  const nx=$('storyNext'), go=$('storyGo');
+  if(nx) nx.style.display = goPhase ? 'none' : '';
+  if(go) go.style.display = goPhase ? 'inline-block' : 'none';
+}
+/* 开门 → 入场（一笔画）：门先开，黑场里接上入场的自黑淡入 */
+function showStory(){
+  phase='story';
+  settings.classList.remove('show');
+  intro.classList.add('storying');              // 隐去登录页（标题/菜单/设置）
+  fadeOutIntro(1600);                           // 开门即开场音乐淡出（默认开启的开场曲在此收尾）
+  enterDoor(()=>{ window.startPlaqueIntro(); });   // 推门入黑，到黑就开演一笔画
+}
+/* 点击提要屏（非「前往」按钮）：逐段累积展开 → 全出后再点一次露出「前往」按钮 */
+storyscreen.addEventListener('click', ev=>{
+  if(phase!=='story') return;
+  if(ev.target.closest('#storyGo')) return;    // 让「前往审判长办公室」自己处理
+  if(storyStep < storySegs().length){ storyStep++; renderStory(); }
+});
+if($('storyGo')) $('storyGo').addEventListener('click', ev=>{
+  ev.stopPropagation();
+  storyscreen.classList.remove('show');        // 提要淡出 → 露出闭门
+  setTimeout(()=>{ enterDoor(()=>{ showDialogue(); }); }, 450);   // 推门入黑 → 开场对话
+});
+
+/* ============ 挂牌·一笔画开场（Stage 2）：左牌案情+天平显影 → 右牌莱昂显影 → 推门 ============ */
+(function(){
+  const plint=$('plint'); if(!plint) return;
+  const grid=$('pibGrid'), lineSvg=$('pibLine'), numsEl=$('pibNums'), board=grid.parentElement;
+  const ropeShadow=lineSvg.querySelector('.rope-shadow'), ropeCore=lineSvg.querySelector('.rope-core'),
+        ropeTwist=lineSvg.querySelector('.rope-twist'), ropeLive=lineSvg.querySelector('.rope-live');
+  const pbPortrait=$('pbPortrait'), idText=$('idText'), botText=$('botText');
+  /* 「跳过」按钮已撤：留一个空壳吸掉旧调用；提示条 #pibStatus 永久 display:none */
+  const skipBtn={ classList:{ add(){}, remove(){} }, addEventListener(){} }, statusEl=$('pibStatus'), goBtn=$('goPlaque');
+  // 四段式开场：身份(1×3) → 案情与列车(2×3) → 档案馆(6×1) → 醒来（无一笔画）
+  // 一笔画旁白按语言取（段数保持一致，CAT 映射不变）；MP.L({zh,en}) 返回对应语言的数组/串
+  // 原始双语数据（此处不解析语言）：SEG 在各播放函数里用 MP.L(*_D) 现取当前语言，
+  // 避免旧写法「加载时按当时语言冻成 const，之后在设置里切语言不更新」→ 入场旁白永远中文的问题。
+  const SEG1_D={zh:['你是','重罪法院法官','，<em>莱昂</em>'], en:['You are',' a judge of the Criminal Court',', <em>Leone</em>']};
+  const SEG2_D={zh:['你','接手了','一桩','十年前的','<em>列车</em>','<em>谋杀案</em>'], en:['You','take up','a case','from ten years ago:','a <em>train</em>','<em>murder</em>']};
+  const CAT2=[0,1,2,3,4,5];
+  const SEG3_D={zh:['你','在档案馆','调取案卷时，','突然被人<em>打晕</em>'], en:['While','retrieving the case files','in the archive,','someone knocks you <em>unconscious</em>']};
+  const CAT3=[0,0,1,2,2,3];
+  const SEG4_D={zh:'醒来时，案卷四散，一枚<em>金戒</em>在角落泛着微光。', en:'When you wake, the files lie scattered, and a <em>gold ring</em> glimmers in the corner.'};
+  // 可配置棋盘：cols×rows 网格 + 一笔画路径 ORDER + 序号 NUMS（cellId→标号）；cell id = 'c{col}r{row}'
+  // 归档式一笔画：按住①起笔 → 拖动连续经过「正交相邻」的未访问格 → 编号格须按序号升序经过 →
+  // 收笔格(最大号 N)只能作为最后一步进入 → 须遍历全部格 → 断笔(中途松手)复位重画。
+  let NUMORD={}, startId=null, endId=null, totalCells=0, VBW=216, VBH=268;
+  const cellEls={};
+  function parse(id){ const m=/c(\d+)r(\d+)/.exec(id); return {c:+m[1], r:+m[2]}; }
+  function adjacent(a,b){ const A=parse(a),B=parse(b); return Math.abs(A.c-B.c)+Math.abs(A.r-B.r)===1; }
+  function numbered(id){ return NUMORD[id]!==undefined; }
+  function nextNumOrder(v){ let n=0; v.forEach(id=>{ if(numbered(id)) n++; }); return n+1; }
+  function canEnter(id, v){                                       // 编号须升序；收笔格只能最后进入
+    if(numbered(id)){ if(NUMORD[id]!==nextNumOrder(v)) return false; if(id===endId && v.length<totalCells-1) return false; }
+    return true;
+  }
+  function buildBoard(cols, rows, numord, bw, bh, opts){
+    opts=opts||{};
+    NUMORD=numord; VBW=bw; VBH=bh; totalCells=cols*rows; startId=null; endId=null; let maxo=-1;
+    for(const id in numord){ if(numord[id]===1) startId=id; if(numord[id]>maxo){ maxo=numord[id]; endId=id; } }
+    board.style.width=bw+'px'; board.style.height=bh+'px';
+    lineSvg.setAttribute('viewBox','0 0 '+bw+' '+bh);
+    grid.style.gridTemplateColumns='repeat('+cols+',1fr)'; grid.style.gridTemplateRows='repeat('+rows+',1fr)';
+    grid.innerHTML=''; for(const k in cellEls) delete cellEls[k];
+    // 逐格浮现：沿对角波次序下发（波次 = 行+列），一张张搿上台 → 序号待全部落定后再揭
+    let waveMax=0;
+    for(let r=1;r<=rows;r++) for(let c=1;c<=cols;c++){ const id='c'+c+'r'+r; const d=document.createElement('div'); d.className='cell'; d.dataset.id=id;
+      const w=(r-1)+(c-1); if(w>waveMax) waveMax=w;
+      if(opts.intro===false) d.classList.add('no-in'); else d.style.setProperty('--cd', (w*0.13).toFixed(2)+'s');
+      if(!(id in numord)) d.innerHTML='<i class="dot"></i>';   // 非序号格：中心一点
+      // 入场一落定就把 plCellIn 摘掉：否则后续 .no/.hit 类增删会让它带着 --cd 延时重新起跳
+      d.addEventListener('animationend', ev=>{ if(ev.animationName==='plCellIn'){
+        d.classList.add('no-in'); d.style.removeProperty('--cd'); } });
+      grid.appendChild(d); cellEls[id]=d; }
+    buildNums(opts.numDelay!==undefined ? opts.numDelay : 0);   // 与归档页一致：棋盘就位即淡入，无延迟
+  }
+  function center(id){ const e=cellEls[id];   // 用布局坐标，不受入场动画的 transform 影响（否则一阶序号会偏位）
+    return { x:(e.offsetLeft+e.offsetWidth/2)/grid.offsetWidth*VBW, y:(e.offsetTop+e.offsetHeight/2)/grid.offsetHeight*VBH }; }
+  function buildNums(delay){ numsEl.innerHTML=''; let i=0;
+    for(const id in NUMORD){ const b=document.createElement('div'); b.className='no'; b.textContent=NUMORD[id];
+      const p=center(id); b.style.left=(p.x/VBW*100)+'%'; b.style.top=(p.y/VBH*100)+'%';
+      b.style.setProperty('--nd', (delay||0).toFixed(2)+'s'); numsEl.appendChild(b); } }
+  /* 笔迹＝深蓝麻绳：已连节点走 影/芯/绞纹 三层，跟随光标那一段单独走「活笔」虚线 */
+  function renderLine(v, live){
+    const pts=v.map(id=>{const p=center(id);return p.x.toFixed(1)+' '+p.y.toFixed(1);});
+    const d=pts.length?('M'+pts.join(' L')):'';
+    ropeShadow.setAttribute('d', d); ropeCore.setAttribute('d', d); ropeTwist.setAttribute('d', d);
+    let dl='';
+    if(live && pts.length){ const last=center(v[v.length-1]);
+      dl='M'+last.x.toFixed(1)+' '+last.y.toFixed(1)+' L'+live.x.toFixed(1)+' '+live.y.toFixed(1); }
+    ropeLive.setAttribute('d', dl);
+  }
+  let prevOn=[];
+  function pulseCell(id){ const e=cellEls[id]; if(!e) return;
+    e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit');
+    setTimeout(()=>e.classList.remove('hit'), 460); }
+  function paintCells(v){ const last=v[v.length-1]; Object.keys(cellEls).forEach(id=>{ const e=cellEls[id];
+    e.classList.toggle('on', v.includes(id));
+    e.classList.toggle('tip', !done && id===last);
+    const armable = !done && !locked && ( (v.length===0 && id===startId) || (v.length>0 && !v.includes(id) && adjacent(last,id) && canEnter(id,v)) );
+    e.classList.toggle('armed', armable);
+    e.classList.toggle('start-cue', !done && !locked && v.length===0 && id===startId); });
+    v.forEach(id=>{ if(prevOn.indexOf(id)<0) pulseCell(id); });
+    prevOn=v.slice(); }
+
+  let visited=[], attempts=0, locked=false, done=false, stroking=false, revealFn=null, doneFn=null;
+  function reveal(k){ if(revealFn) revealFn(k); }
+  function success(){ done=true; locked=true; stroking=false; renderLine(visited); paintCells(visited); reveal('done');
+    try{ if(window.SFX && SFX.knot) SFX.knot(totalCells, totalCells, true); }catch(e){}   // 收笔：最后一格的绳结拉紧版（不再用 UI 铃音）
+    setTimeout(()=>{ if(doneFn) doneFn(); }, 850); }
+  function cellUnder(x,y){ for(const id in cellEls){ const r=cellEls[id].getBoundingClientRect(); if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) return id; } return null; }
+  function vbPoint(e){ const g=grid.getBoundingClientRect();   // 活笔尖钐在棋盘内：麻绳不伸出棋盘之外
+    const cl=(v,max)=>Math.max(0,Math.min(max,v));
+    return { x:cl((e.clientX-g.left)/g.width*VBW, VBW), y:cl((e.clientY-g.top)/g.height*VBH, VBH) }; }
+  /* 拒绝红闪：同一格连续蹭不重复触发，抬笔/重画清账 */
+  let refused=null;
+  function refuse(id){ const e=cellEls[id]; if(!e || refused===id) return; refused=id;
+    e.classList.remove('no'); void e.offsetWidth; e.classList.add('no');
+    try{ if(window.SFX && SFX.miss) SFX.miss(0); }catch(x){}
+    setTimeout(()=>{ e.classList.remove('no'); if(refused===id) refused=null; }, 480); }
+  function clearRefuse(){ refused=null; Object.keys(cellEls).forEach(id=>cellEls[id].classList.remove('no')); }
+  function tryEnter(id){
+    if(!id || visited.length===0) return;
+    const last=visited[visited.length-1];
+    if(id===last) return;                                        // 停在原格：不判
+    if(adjacent(last,id) && !visited.includes(id) && canEnter(id, visited)){
+      refused=null;
+      visited.push(id); reveal(visited.length-1); paintCells(visited);
+      try{ if(window.SFX && SFX.knot) SFX.knot(visited.length-1, totalCells); }catch(e){}   // 29 绳结过格：音高随已走格数上行
+      if(visited.length===totalCells && id===endId) success();
+    } else refuse(id);                                           // ①→③、回头、走死路 → 那格红一下
+  }
+  grid.addEventListener('pointerdown', e=>{ if(locked||done) return; const id=cellUnder(e.clientX,e.clientY); if(id!==startId) return;
+    stroking=true; clearRefuse(); visited=[startId]; reveal(0); paintCells(visited); renderLine(visited, vbPoint(e));
+    try{ grid.setPointerCapture(e.pointerId); }catch(x){} });
+  grid.addEventListener('pointermove', e=>{ if(!stroking||locked||done) return; tryEnter(cellUnder(e.clientX,e.clientY)); if(!done) renderLine(visited, vbPoint(e)); });
+  window.addEventListener('pointerup', ()=>{ if(!stroking||done) return; stroking=false; clearRefuse();
+    if(visited.length===totalCells && visited[visited.length-1]===endId){ renderLine(visited); return; }   // 已完成（保险）
+    if(visited.length>1){ attempts++; try{ if(window.SFX && SFX.miss) SFX.miss(0); }catch(e){} skipBtn.classList.add('on'); statusEl.textContent = attempts>=2?MP.t('stroke.retrySkip'):MP.t('stroke.retry'); }
+    else statusEl.textContent=MP.t('stroke.start');
+    visited=[]; renderLine([]); paintCells([]); reveal('reset');
+  });
+  function solvePath(){ const path=[startId];
+    (function dfs(){ if(path.length===totalCells) return path[path.length-1]===endId;
+      const last=path[path.length-1];
+      for(const id in cellEls){ if(path.includes(id)||!adjacent(last,id)||!canEnter(id,path)) continue; path.push(id); if(dfs()) return true; path.pop(); }
+      return false; })();
+    return path.length===totalCells ? path.slice() : null; }
+  skipBtn.addEventListener('click', ()=>{ if(done||locked) return; const path=solvePath(); if(!path) return; locked=true; stroking=false; skipBtn.classList.remove('on'); visited=[]; renderLine([]); paintCells([]);
+    statusEl.textContent=MP.t('stroke.autofill'); let i=0;
+    (function walk(){ if(i>=path.length){ success(); return; } visited.push(path[i]); reveal(i); renderLine(visited); paintCells(visited); i++; setTimeout(walk,400); })(); });
+
+  function resetRun(){ visited=[]; attempts=0; done=false; locked=false; stroking=false; skipBtn.classList.remove('on'); renderLine([]); paintCells([]); statusEl.textContent=MP.t('stroke.start'); }
+
+  /* 逐格出字：句段进队列，至少间隔 MIN_GAP 才落下一段（叙事节奏不交给手速） */
+  const stageEl=plint.querySelector('.stage');
+  /* 一笔画收笔后不自动往下走：等玩家点一下屏幕才推进下一段 */
+  let aborted=false;
+  function gate(after, arm, hots){
+    const ts=(hots||[]).filter(Boolean);   // 可点之物：照片 / 列车 / 金戒 / 末句
+    const show=()=>{
+      if(aborted) return;
+      if(ts.length) ts.forEach(t=>{ t.classList.add('hot'); t.addEventListener('click',h,true);
+        t.addEventListener('mouseenter', ()=>{ try{
+          if(!window.SFX) return;
+          if(t.classList.contains('ring')) SFX.metalTap(0.28);
+          else if(t.classList.contains('cars')) SFX.whistle();      // 列车：悬停即鸣一声汽笛
+          else if(SFX.hover) SFX.hover();
+        }catch(e){} });
+      });
+      else plint.addEventListener('click',h,true);
+    };
+    const h=e=>{
+      if(aborted) return;
+      if(e.target.closest('#goPlaque')) return;
+      ts.forEach(t=>{ t.classList.remove('hot'); t.removeEventListener('click',h,true); });
+      plint.removeEventListener('click',h,true);
+      after();
+    };
+    setTimeout(show, arm===undefined?300:arm);
+  }
+  function pacer(host, segs, gap, onShow){
+    let shown=-1, queued=-1, t=null, last=0;
+    function pump(){ t=null; if(shown>=queued) return; shown++; last=performance.now();
+      const s=document.createElement('span'); s.className='seg'; s.innerHTML=segs[shown];
+      host.appendChild(s); requestAnimationFrame(()=>s.classList.add('show'));
+      if(onShow) onShow(shown);
+      sched(); }
+    function sched(){ if(t||shown>=queued) return; t=setTimeout(pump, Math.max(0,(gap||620)-(performance.now()-last))); }
+    return { push(i){ i=Math.min(i, segs.length-1); if(i<=queued) return false; queued=i; sched(); return true; },
+             rest(){ this.push(segs.length-1); } };
+  }
+  /* 未新增句段的那些格：已出的末段轻一顿（字不增，但笔在走这件事有回应） */
+  function joltLast(host){
+    const s=host.lastElementChild; if(!s) return;
+    s.classList.remove('tap'); void s.offsetWidth; s.classList.add('tap');
+    setTimeout(()=>s.classList.remove('tap'), 420);
+  }
+  /* 抬笔重画时：线路经过某格 → 让「那一格对应的已出句段」轻一顿（而非只顿末段） */
+  function joltAt(host, idx){
+    const s=host.children[idx]; if(!s) return;
+    s.classList.remove('tap'); void s.offsetWidth; s.classList.add('tap');
+    setTimeout(()=>s.classList.remove('tap'), 420);
+  }
+  /* 一阶·身份：1×3 棋盘，逐格浮现「你是」「重罪法院法官」「，莱昂」；收笔后字上移、露出肖像 */
+  function runIdentity(after){
+    idText.innerHTML=''; idText.style.top='42%'; idText.style.opacity='1';
+    botText.innerHTML=''; botText.style.opacity='0';
+    pbPortrait.style.opacity='0';
+    board.style.opacity='1'; board.style.pointerEvents=''; board.style.top='62%';
+    buildBoard(3,1, {c1r1:1, c3r1:2}, 272, 100);
+    const SEG1=MP.L(SEG1_D);   // 播放时现取当前语言（在设置里切换后也正确）
+    const p=pacer(idText, SEG1, 100);
+    revealFn=(k)=>{
+      if(k==='reset'){ return; }
+      if(k==='done'){ p.rest(); return; }
+      if(typeof k==='string') return;
+      if(!p.push(k)) joltAt(idText, k);   // 已出过的段：重画经过时顿一下
+    };
+    doneFn=after; resetRun();
+  }
+  /* 二阶·过场：字上移至顶部 + 肖像显影 + 1×3 棋盘淡出 → 停顿约 3s */
+  function toPortrait(after){
+    board.style.opacity='0'; board.style.pointerEvents='none';
+    pbPortrait.classList.remove('wipe'); void pbPortrait.offsetWidth;
+    setTimeout(()=>{
+      idText.style.top='13%';                 // 字上移
+      pbPortrait.style.opacity='1';
+      pbPortrait.classList.add('wipe');       // 同步：自下而上刷出法官
+    }, 260);
+    setTimeout(after, 1700);   // 刷完后停留约 1s 才可点击
+  }
+  /* 背面翻转：肖像中段切成 2×3 六块，各自飞向对应棋格并翻面 → 背面即空白卡格 */
+  function flipPortraitToBoard(done){
+    const stage=plint.querySelector('.stage'), img=pbPortrait.querySelector('img');
+    if(!stage||!img||!img.getBoundingClientRect().height){ pbPortrait.style.opacity='0'; board.style.opacity='1'; if(done) done(); return; }
+    const sr=stage.getBoundingClientRect(), ir=img.getBoundingClientRect();
+    const cv=document.getElementById('canvas');
+    const k=(cv?cv.getBoundingClientRect().width/cv.offsetWidth:1)||1;   // #canvas 整体缩放：量得的是屏幕像素，写回去的是本地像素
+    const asp=board.offsetWidth/board.offsetHeight;
+    const sh=ir.height, sw=ir.width;                             // 整张肖像全部入块：不留余部，也就无需渐隐
+    const sx=ir.left, sy=ir.top;
+    const cols=2, rows=3, tw=sw/cols, th=sh/rows;
+    const layer=document.createElement('div'); layer.className='pbtiles'; stage.appendChild(layer);
+    const moves=[];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      const cell=cellEls['c'+(c+1)+'r'+(r+1)]; if(!cell) continue;
+      const vx=sx+c*tw, vy=sy+r*th;                              // 块在屏幕上的左上角
+      const t=document.createElement('div'); t.className='pbtile';
+      t.style.left=((vx-sr.left)/k).toFixed(1)+'px'; t.style.top=((vy-sr.top)/k).toFixed(1)+'px';
+      t.style.width=(tw/k).toFixed(1)+'px'; t.style.height=(th/k).toFixed(1)+'px';
+      t.style.transitionDelay=((r+c)*0.1).toFixed(2)+'s';
+      const f=document.createElement('div'); f.className='pbface'; f.style.overflow='hidden';
+      // 直接从带椭圆蒙版的肖像本体上切：克隆同一节点、同一 CSS，不另取图
+      const holder=document.createElement('div'); holder.className='portrait';
+      holder.style.cssText='position:absolute; display:block; opacity:1; transition:none; width:auto; height:auto;'+
+        'left:'+(-(vx-ir.left)/k).toFixed(1)+'px; top:'+(-(vy-ir.top)/k).toFixed(1)+'px; transform:none;';
+      holder.appendChild(img.cloneNode(true));
+      const cim=holder.firstChild;
+      cim.style.maxWidth='none';
+      cim.style.width=(ir.width/k).toFixed(1)+'px';
+      cim.style.height=(ir.height/k).toFixed(1)+'px';
+      f.appendChild(holder);
+      const b=document.createElement('div'); b.className='pbback';
+      t.appendChild(f); t.appendChild(b); layer.appendChild(t);
+      const cr=cell.getBoundingClientRect();
+      moves.push([t,
+        ((cr.left+cr.width/2)-(vx+tw/2))/k,
+        ((cr.top+cr.height/2)-(vy+th/2))/k,
+        cr.width/tw, cr.height/th]);
+    }
+    // 切块即全部画面：本体直接隐去（无余部可隐）→ 原位定格一拍 → 起飞翻面
+    pbPortrait.style.transition='none'; pbPortrait.style.opacity='0';
+    setTimeout(()=>{
+      moves.forEach((m,i)=>{ m[0].style.transform='translate('+m[1].toFixed(1)+'px,'+m[2].toFixed(1)+'px) scale('+m[3].toFixed(3)+','+m[4].toFixed(3)+') rotateY(180deg)';
+        setTimeout(()=>{ try{ if(window.SFX && SFX.flip) SFX.flip(i, moves.length, 0); }catch(e){} }, 380+i*100); });
+    }, 420);
+    setTimeout(()=>{
+      board.style.transition='none'; board.style.opacity='1'; board.getBoundingClientRect(); board.style.transition='';
+      layer.remove(); if(done) done();
+    }, 1870);
+  }
+  /* 二阶·案情：肖像翻面成 2×3 棋盘；每经一格上方出一段字，
+     当「列车凶杀案」落字时一列火车从右侧驶入下方，收笔后原位化作 6×1 棋盘 */
+  let train=null;
+  function runCase(after){
+    idText.style.opacity='0';
+    botText.innerHTML=''; botText.style.opacity='1';
+    botText.style.bottom='auto'; botText.style.top='12%'; botText.style.whiteSpace='nowrap';
+    botText.style.transform='translateX(-50%)';
+    board.style.transition='none';
+    board.style.pointerEvents=''; board.style.top='44%'; board.style.opacity='0';
+    buildBoard(2,3, {c1r1:1, c2r3:2, c1r2:3}, 180, 330, { intro:false });
+    board.getBoundingClientRect(); board.style.transition='';
+    if(train) train.remove();
+    train=document.createElement('div'); train.className='pbtrain';
+    train.innerHTML='<div class="rail"></div><div class="slider"><div class="cars">'+
+      '<div class="loco">'+
+      (function(){ let s='<span class="smoke">'; for(let i=0;i<15;i++) s+='<span class="puff" style="animation-delay:'+(i*0.16).toFixed(2)+'s"></span>'; return s+'</span>'; })()+
+      '<span class="boiler"></span><span class="cab"></span><span class="stack"></span><span class="lamp"></span>'+
+      '<span class="lw a"></span><span class="lw b"></span><span class="lw c"></span><span class="lw d"></span>'+
+      '<i class="tex"></i>'+
+      '</div></div></div>';
+    stageEl.appendChild(train);
+    const cars=train.querySelector('.cars');
+    for(let i=0;i<6;i++){ const c=document.createElement('div'); c.className='car';   // 车头 + 六节客车 = 七节，正好对应七卡格
+      c.innerHTML='<i class="tex"></i><i class="win"></i><i class="w l"></i><i class="w r"></i>';
+      cars.appendChild(c); }
+    let arrived=false, atRest=false; const restCbs=[];
+    function onRest(fn){ if(atRest){ fn(); return; } restCbs.push(fn); }
+    function markRest(){ if(atRest) return; atRest=true; restCbs.splice(0).forEach(fn=>fn()); }
+    function arrive(){ if(arrived) return; arrived=true;
+      train.classList.add('in');
+      // 火车驶入：鸣一声真实汽笛（跟随音效音量，再低 5%；0.5s 淡入；已在首次交互静音解锁过）
+      // 车体滑入的 CSS 过渡有 0.3s 延迟，故汽笛也延后 0.3s 起鸣 → 与「火车真正开始进画面」同步，贯穿驶入过程。
+      (function(){ const tw=document.getElementById('trainWhistle'); if(!tw) return;
+        try{ let sv=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); if(isNaN(sv)) sv=70;
+          const target=Math.max(0,Math.min(1, sv/100*0.95));   // 比音效音量低 5%
+          setTimeout(function(){                                 // 对齐车体开始滑入的那一刻（CSS transition delay 0.3s）
+            try{ tw.currentTime=0; tw.volume=0; const p=tw.play(); if(p&&p.catch) p.catch(()=>{});
+              const steps=Math.max(1,Math.round(500/40)); let i=0;   // 0.5s 淡入
+              const ft=setInterval(()=>{ i++; try{ tw.volume=Math.min(target, target*(i/steps)); }catch(e){} if(i>=steps) clearInterval(ft); }, 40);
+            }catch(e){}
+          }, 300);
+        }catch(e){} })();
+      const sl=train.querySelector('.slider');
+      const te=ev=>{ if(ev.propertyName!=='transform') return; sl.removeEventListener('transitionend',te); markRest(); };
+      sl.addEventListener('transitionend',te);
+      setTimeout(markRest, 3200);   // 兑底：若 transitionend 未触发
+    }
+    const SEG2=MP.L(SEG2_D);   // 播放时现取当前语言
+    const p=pacer(botText, SEG2, 100, i=>{ if(SEG2[i].indexOf('列车')>=0 || /train/i.test(SEG2[i])) arrive(); });   // 触发火车动画：中「列车」/英 train 均命中
+    revealFn=(k)=>{
+      if(k==='reset') return;
+      if(k==='done'){ p.rest(); return; }
+      if(typeof k==='string') return;
+      { const idx=CAT2[k]!==undefined?CAT2[k]:SEG2.length-1; if(!p.push(idx)) joltAt(botText, idx); }
+    };
+    doneFn=()=>{ arrive(); onRest(()=>gate(()=>trainToBoard(after), 0, [train&&train.querySelector('.cars')])); };   // 停稳后：点列车才往下走
+    resetRun();
+    flipPortraitToBoard();
+  }
+  /* 列车化棋盘：2×3 棋盘退去 → 车头与轨道收起、客车竖成卡格（原位不移） */
+  /* 通用：把一组源元素裂成卡片，各自飞向对应棋格并翻面（背面即空白卡格）*/
+  function flipToCells(srcEls, cellIds, done, hideEl, wrapClass){
+    const T_START=380, T_STEP=90, T_DUR=1050;   // 起飞延时 / 逐张错开 / .pbtile 过渡时长
+    const stage=plint.querySelector('.stage');
+    const sr=stage.getBoundingClientRect();
+    const cv=document.getElementById('canvas');
+    const k=(cv?cv.getBoundingClientRect().width/cv.offsetWidth:1)||1;
+    const layer=document.createElement('div'); layer.className='pbtiles'; stage.appendChild(layer);
+    const moves=[];
+    srcEls.forEach((src,i)=>{
+      const cell=cellEls[cellIds[i]]; if(!cell) return;
+      const r=src.getBoundingClientRect(); if(!r.width||!r.height) return;
+      const t=document.createElement('div'); t.className='pbtile';
+      t.style.left=((r.left-sr.left)/k).toFixed(1)+'px'; t.style.top=((r.top-sr.top)/k).toFixed(1)+'px';
+      t.style.width=(r.width/k).toFixed(1)+'px'; t.style.height=(r.height/k).toFixed(1)+'px';
+      t.style.transitionDelay=(i*T_STEP/1000).toFixed(2)+'s';
+      const f=document.createElement('div'); f.className='pbface'; f.style.overflow='hidden';
+      const wrap=document.createElement('div'); wrap.className=wrapClass||'';   // 克隆依旧继承同一套样式
+      wrap.style.cssText='position:absolute; left:0; top:0; width:100%; height:100%; transform:none; overflow:visible;';
+      const cl=src.cloneNode(true);
+      cl.style.animation='none'; cl.style.transition='none'; cl.style.width='100%'; cl.style.height='100%';
+      wrap.appendChild(cl); f.appendChild(wrap);
+      const b=document.createElement('div'); b.className='pbback';
+      t.appendChild(f); t.appendChild(b); layer.appendChild(t);
+      const cr=cell.getBoundingClientRect();
+      moves.push([t, ((cr.left+cr.width/2)-(r.left+r.width/2))/k, ((cr.top+cr.height/2)-(r.top+r.height/2))/k,
+        cr.width/r.width, cr.height/r.height]);
+    });
+    if(hideEl){ hideEl.style.transition='none'; hideEl.style.opacity='0'; }
+    setTimeout(()=>{
+      moves.forEach((m,i)=>{ m[0].style.transform='translate('+m[1].toFixed(1)+'px,'+m[2].toFixed(1)+'px) scale('+m[3].toFixed(3)+','+m[4].toFixed(3)+') rotateY(180deg)';
+        setTimeout(()=>{ try{ if(window.SFX && SFX.flip) SFX.flip(i, moves.length, 0); }catch(e){} }, T_START+i*T_STEP); });
+    }, T_START);
+    // 收场时刻从同一组数字算出：最后一张翻完再留一拍，不抢在空中断掉
+    setTimeout(()=>{
+      board.style.transition='none'; board.style.opacity='1'; board.getBoundingClientRect(); board.style.transition='';
+      layer.remove(); if(done) done();
+    }, T_START + Math.max(0,moves.length-1)*T_STEP + T_DUR + 160);
+  }
+  let archBoardReady=false;
+  /* 火车竖成卡格时，把车头的烟从车体上摘下、原位缓缓散尽——随翻页一道渐隐，不随车体瞬隐掉帧 */
+  function fadeOutSmoke(tr){
+    const smoke = tr && tr.querySelector('.smoke');
+    const stage = plint.querySelector('.stage');
+    if(!smoke || !stage) return;
+    const cv=document.getElementById('canvas');
+    const k=(cv?cv.getBoundingClientRect().width/cv.offsetWidth:1)||1;
+    const sr=stage.getBoundingClientRect(), r=smoke.getBoundingClientRect();
+    if(!r.width||!r.height) return;
+    smoke.style.position='absolute'; smoke.style.inset='auto';
+    smoke.style.left=((r.left-sr.left)/k).toFixed(1)+'px';
+    smoke.style.top=((r.top-sr.top)/k).toFixed(1)+'px';
+    smoke.style.width=(r.width/k).toFixed(1)+'px';
+    smoke.style.height=(r.height/k).toFixed(1)+'px';
+    smoke.style.zIndex='4'; smoke.style.pointerEvents='none';
+    stage.appendChild(smoke);                         // 摘出车体：车体随后瞬隐也带不走烟
+    smoke.style.transition='opacity 1.2s ease';
+    requestAnimationFrame(()=>{ smoke.style.opacity='0'; });
+    setTimeout(()=>{ if(smoke.parentNode) smoke.remove(); }, 1400);
+  }
+  function trainToBoard(after){
+    board.style.transition='opacity .22s ease';        // 清场跟着点击一块儿收，不拖尾
+    board.style.opacity='0'; board.style.pointerEvents='none';
+    botText.style.opacity='0';               // 案情字同时退场
+    const cars=train?Array.prototype.slice.call(train.querySelectorAll('.loco, .car')):[];   // 车头也算一节：共七节翻入七卡格
+    if(!cars.length){ if(train) train.classList.add('bare'); setTimeout(()=>{ if(after) after(); }, 900); return; }
+    setTimeout(()=>{                          // 7×1 棋格先隐形就位，七辆客车各自翻面飞进去
+      board.style.transition='none'; board.style.top='74%'; board.style.opacity='0'; board.style.pointerEvents='';
+      buildBoard(7,1, {c1r1:1, c3r1:2, c5r1:3, c7r1:4}, 652, 100, { intro:false });
+      board.getBoundingClientRect(); board.style.transition='';
+      archBoardReady=true;
+      fadeOutSmoke(train);                     // 先把烟摘出淡出，再让车体翻面飞入卡格
+      flipToCells(cars, ['c1r1','c2r1','c3r1','c4r1','c5r1','c6r1','c7r1'],
+        ()=>{ if(train){ const t=train; train=null; t.remove(); } if(after) after(); }, train, 'pbtrain');
+    }, 240);
+  }
+  /* 三阶·档案馆：6×1 棋盘，逐格出字；收笔一记白闪 */
+  function runArchive(after){
+    botText.innerHTML=''; botText.style.opacity='1';
+    botText.style.top='50%'; botText.style.bottom='auto';
+    board.style.transition='none';
+    board.style.pointerEvents=''; board.style.top='74%'; board.style.opacity='1';
+    if(archBoardReady) archBoardReady=false;   // 列车已翻成这副棋盘，不重建
+    else buildBoard(7,1, {c1r1:1, c3r1:2, c5r1:3, c7r1:4}, 652, 100, { intro:false });
+    board.getBoundingClientRect(); board.style.transition='';
+    if(train){ const t=train; train=null; t.style.opacity='0'; setTimeout(()=>t.remove(), 600); }
+    const SEG3=MP.L(SEG3_D);   // 播放时现取当前语言
+    const p=pacer(botText, SEG3, 100);
+    revealFn=(k)=>{
+      if(k==='reset') return;
+      if(k==='done'){ p.rest(); return; }
+      if(typeof k==='string') return;
+      { const idx=CAT3[k]!==undefined?CAT3[k]:SEG3.length-1; if(!p.push(idx)) joltAt(botText, idx); }
+    };
+    doneFn=()=>{ whiteFlash(()=>{ if(after) after(); }); };   // 打昏一段不设点击门槛：猝不及防才对
+    resetRun();
+  }
+  function whiteFlash(after){
+    try{ if(window.SFX && SFX.thud) SFX.thud(); }catch(e){}   // 音效前置：hit-down 先响，0.2s 后再闪白（声先于光，打击更实）
+    setTimeout(()=>{
+      const f=document.createElement('div'); f.className='flash'; stageEl.appendChild(f);
+      stageEl.classList.add('knock');
+      setTimeout(()=>{ board.style.opacity='0'; board.style.pointerEvents='none'; botText.style.opacity='0';
+        if(train){ train.style.opacity='0'; } }, 110);
+      setTimeout(()=>{ stageEl.classList.remove('knock'); }, 700);
+      setTimeout(()=>{ f.remove(); if(after) after(); }, 1840);
+    }, 200);
+  }
+  /* 四阶·醒来：先一两口很轻的呼吸式明暗（意识回流），再原位浮出那句话 */
+  /* 一枚金戒：末句落完后浮现在文字下方 */
+  function dropRing(){
+    const r=document.createElement('div'); r.className='ring';
+    r.innerHTML='<div class="band"></div><div class="glint"></div>';
+    stageEl.appendChild(r); return r;
+  }
+  function runWake(after){
+    if(aborted) return;
+    revealFn=null; doneFn=null;
+    setTimeout(()=>{
+      if(aborted) return;
+      botText.innerHTML=''; botText.style.top='47%'; botText.style.bottom='auto';
+      botText.style.transform='translate(-50%,-50%)'; botText.style.opacity='1';
+      const SEG4=MP.L(SEG4_D); const s=document.createElement('span'); s.className='seg'; s.innerHTML=SEG4;   // 播放时现取当前语言
+      botText.appendChild(s); requestAnimationFrame(()=>s.classList.add('show'));
+      // 末句 → 点末句 → 金戒 → 点金戒 → 进门
+      setTimeout(()=>{ if(aborted) return; plint.classList.add('cue'); gate(()=>{
+        botText.style.opacity='0';
+        let ringEl=null;
+        setTimeout(()=>{ if(!aborted) ringEl=dropRing(); }, 60);
+        setTimeout(()=>{ if(!aborted) gate(()=>{ plint.classList.remove('cue'); enterHall(); }, 0, [ringEl]); }, 1400);
+      }, 0, [botText]); }, 1000);
+    }, 620);
+  }
+  /* 跳过开场：二周目出口（Esc 或右上角按钮）——门已在入场之前开过，此处不再开门 */
+  function skipIntro(){
+    if(aborted) return; aborted=true;
+    stageEl.querySelectorAll('.ring').forEach(p=>p.remove());
+    plint.classList.remove('show');
+    setTimeout(()=>{ toDialogue(); }, 450);
+  }
+  /* 入场收尾（跳过开场同样走）：纯黑场 →「七天后」→ 点屏 →「主审法官办公室」→ 点屏 → 黑场淡出·对话入场。
+     标题卡序列与黑幕背景与 enterHall(不跳过) 保持一致（只省去立绘滑入的运镜）。 */
+  function toDialogue(){
+    const lp=$('lapse');
+    const txt=lp?lp.querySelector('.lp-txt'):null;
+    // 撤入场层
+    intro.style.transition='none';
+    intro.classList.add('hide'); intro.classList.remove('entering','through');
+    requestAnimationFrame(()=>{ intro.style.transition=''; });
+    if(!lp || !txt){ showDialogue(); return; }
+    function waitClick(cb){
+      const on=e=>{ if(e.type==='keydown' && !(e.key===' '||e.key==='Enter')) return;
+        if(e.preventDefault) e.preventDefault(); window.removeEventListener('click',on,true); window.removeEventListener('keydown',on,true); cb(); };
+      setTimeout(()=>{ window.addEventListener('click',on,true); window.addEventListener('keydown',on,true); }, 320);
+    }
+    // ① 瞬间纯黑盖满（.blackout：隐去办公室底图、底色全黑）——与 enterHall 一致
+    lp.classList.add('blackout'); lp.style.transition='none'; lp.classList.add('show'); lp.getBoundingClientRect(); lp.style.transition='';
+    // ② 「七天后」淡入
+    txt.textContent=MP.t('ui.lapse'); txt.style.animation='none'; txt.style.transition='none'; txt.style.opacity='0'; txt.getBoundingClientRect();
+    txt.style.transition='opacity .9s ease'; requestAnimationFrame(()=>{ txt.style.opacity='1'; });
+    // ③ 点屏 →「七天后」淡出 → 同位淡入「主审法官办公室」
+    waitClick(()=>{
+      txt.style.transition='opacity .55s ease'; txt.style.opacity='0';
+      setTimeout(()=>{
+        txt.textContent=MP.t('ui.office'); txt.style.transition='opacity .8s ease'; requestAnimationFrame(()=>{ txt.style.opacity='1'; });
+        // ④ 点屏 →「主审法官办公室」淡出 + 黑场淡出（办公室背景/立绘显现） → 对话
+        waitClick(()=>{
+          txt.style.transition='opacity .7s ease'; txt.style.opacity='0';
+          lp.style.transition='opacity 1.0s ease'; lp.classList.remove('show');
+          setTimeout(showDialogue, 320);
+        });
+      }, 600);
+    });
+  }
+  /* 点戒指 → 戒指渐隐 → ①七天后（纯黑场）淡入 → ②七天后淡出·法官+背景同时淡入 → 等点一下
+     → ③法官滑向就位·同时 主审法官+对话框 淡入 → 开场对话 */
+  function enterHall(){
+    if(aborted) return; aborted=true;
+    const lp=$('lapse'), dlg=$('dialogue'), txt=lp?lp.querySelector('.lp-txt'):null;
+    const scene=document.querySelector('.scene');
+    const litF='brightness(1.06) saturate(1.06) contrast(1.02)';
+    const chiefC='translateX(724px) translateY(-20px) scale(1.03)';                 // 主审法官居中
+    const leriC='translateX(-744px) scaleX(-1) translateY(-20px) scale(1.03)';      // 莱昂居中（镜像）
+    const slide='transform 1.15s cubic-bezier(.5,0,.2,1), filter 1.15s ease';
+    function waitClick(cb){
+      const on=e=>{ if(e.type==='keydown' && !(e.key===' '||e.key==='Enter')) return;
+        if(e.preventDefault) e.preventDefault(); window.removeEventListener('click',on,true); window.removeEventListener('keydown',on,true); cb(); };
+      setTimeout(()=>{ window.addEventListener('click',on,true); window.addEventListener('keydown',on,true); }, 320);
+    }
+    function showCard(role,name,cb){                                                 // 居中亮出名片卡 → 停留 → 隐去
+      const card=document.createElement('div'); card.className='nameplate mp-card';
+      card.innerHTML='<span class="role">'+role+'</span><span class="name">'+name+'</span>';
+      card.style.cssText='position:absolute; left:50%; top:63%; transform:translateX(-50%); z-index:82; min-width:268px; text-align:center; opacity:0; transition:opacity .5s ease;';
+      scene.appendChild(card);
+      requestAnimationFrame(()=>{ card.style.opacity='1'; });
+      setTimeout(()=>{ card.style.opacity='0'; setTimeout(()=>{ if(card.parentNode) card.remove(); if(cb) cb(); }, 540); }, 1150);
+    }
+    // 戒指渐隐
+    stageEl.querySelectorAll('.ring').forEach(p=>{ p.style.transition='opacity .55s ease'; p.style.opacity='0'; setTimeout(()=>{ if(p.parentNode) p.remove(); }, 620); });
+    setTimeout(()=>{
+      // ① 画面瞬黑：黑场先立刻盖满（去掉淡入间隙），再撤入场层 → 杜绝办公室图闪现
+      if(lp){ lp.classList.add('blackout'); lp.style.transition='none'; lp.classList.add('show'); lp.getBoundingClientRect(); lp.style.transition=''; }
+      plint.classList.remove('show');
+      intro.style.transition='none'; intro.classList.add('hide'); intro.classList.remove('entering','through'); requestAnimationFrame(()=>{ intro.style.transition=''; });
+      // 预置：两立绘 / 对话框全隐
+      pChief.style.transition='none'; pChief.style.opacity='0'; pChief.classList.remove('active');
+      pLeri.style.transition='none'; pLeri.style.opacity='0'; pLeri.classList.remove('fade-out','active');
+      if(dlg){ dlg.style.transition='none'; dlg.style.opacity='0'; dlg.classList.remove('flipin'); }
+      // ② 七天后 淡入（手动控制文字，关掉 lpIn 动画）
+      if(txt){ txt.style.animation='none'; txt.style.transition='none'; txt.style.opacity='0'; txt.getBoundingClientRect(); txt.style.transition='opacity .9s ease'; requestAnimationFrame(()=>{ txt.style.opacity='1'; }); }
+      // ③ 点屏 → 七天后淡出 → 同位淡入「主审法官办公室」
+      waitClick(()=>{
+        if(txt){ txt.style.transition='opacity .55s ease'; txt.style.opacity='0'; }
+        setTimeout(()=>{
+          if(txt){ txt.textContent=MP.t('ui.office'); txt.style.transition='opacity .8s ease'; requestAnimationFrame(()=>{ txt.style.opacity='1'; }); }
+          // ④ 等点击 → 背景淡入 → 主审法官居中→名片卡→就位 → 莱昂居中→名片卡→就位 → 对话框翻出 → 正常对话
+          waitClick(()=>{
+            if(txt){ txt.style.transition='opacity .7s ease'; txt.style.opacity='0'; }
+            if(lp){ lp.style.transition='opacity 1.0s ease'; lp.classList.remove('show'); }        // 黑场淡出 = 办公室背景淡入
+            pChief.style.zIndex='76'; pChief.style.filter=litF; pChief.style.transform=chiefC;      // 主审法官居中淡入
+            pChief.style.transition='opacity .95s ease'; requestAnimationFrame(()=>{ pChief.style.opacity='1'; });
+            setTimeout(()=>{ showCard(MP.t('talk.roleChief'),MP.t('talk.nameChief'), ()=>{
+              pChief.style.transition=slide; requestAnimationFrame(()=>{ pChief.style.transform=''; pChief.style.filter=''; });   // 滑向左侧就位
+              setTimeout(()=>{
+                pChief.style.zIndex=''; pChief.style.transition='';
+                pLeri.style.zIndex='76'; pLeri.style.filter=litF; pLeri.style.transform=leriC;      // 莱昂居中淡入
+                pLeri.style.transition='opacity .95s ease'; requestAnimationFrame(()=>{ pLeri.style.opacity='1'; });
+                setTimeout(()=>{ showCard(MP.t('talk.roleLeri'),MP.t('talk.nameLeri'), ()=>{
+                  pLeri.style.transition=slide; requestAnimationFrame(()=>{ pLeri.style.transform=''; pLeri.style.filter=''; });  // 滑向右侧就位
+                  setTimeout(()=>{
+                    pLeri.style.zIndex=''; pLeri.style.transition='';
+                    if(dlg){ dlg.style.transition=''; dlg.style.opacity=''; dlg.classList.add('flipin'); }   // 对话框翻出
+                    showDialogue();
+                  }, 1180);
+                }); }, 950);
+              }, 1180);
+            }); }, 1000);
+          });
+        }, 600);
+      });
+    }, 480);
+  }
+  (function(){
+    const b=document.createElement('button'); b.className='skipall'; b.type='button';
+    b.setAttribute('data-i18n','open.skipIntro');   // 挂 data-i18n：切语言时 applyI18n 重扫更新（否则 textContent 在加载时冻成当时语言）
+    b.textContent=MP.t('open.skipIntro');
+    b.addEventListener('click', e=>{ e.stopPropagation(); skipIntro(); });
+    plint.appendChild(b);
+    window.addEventListener('keydown', e=>{
+      if(e.key!=='Escape' || !plint.classList.contains('show') || aborted) return;
+      e.stopPropagation(); e.preventDefault(); skipIntro();
+    }, true);
+  })();
+
+  window.startPlaqueIntro=function(){
+    plint.classList.remove('lit');       // 幕布压黑：先随 .plint 淡入盖住标题画面
+    plint.classList.add('show');
+    goBtn.classList.remove('on'); pbPortrait.style.opacity='0'; pbPortrait.style.transition='none';
+    idText.innerHTML=''; idText.style.opacity='1'; botText.innerHTML='';
+    setTimeout(()=>{ plint.classList.add('lit'); }, 620);   // 黑透后再化开到场景
+    setTimeout(()=>{ if(aborted) return;
+      runIdentity(()=>{ toPortrait(()=>{ gate(()=>{ runCase(()=>{ runArchive(()=>{ runWake(()=>{
+        statusEl.textContent=''; goBtn.classList.add('on'); }); }); }); }, 0, [pbPortrait]); }); });
+    }, 1680);
+  };
+  goBtn.addEventListener('click', ()=>{ plint.classList.remove('show');
+    setTimeout(()=>{ stageEl.querySelectorAll('.ring').forEach(p=>p.remove()); toDialogue(); }, 450); });
+})();
+
+/* 当前是否「全新」（无任何进度）：决定推门后演开场还是直达归档页 */
+function activeSlotIsNew(){
+  const s = readSlot(1);
+  return !(s.occupied && (s.cur>0 || s.completed>0));
+}
+
+/* 是否看过开场双人对话：看过后再次进入直接进归档页，不再重播对话 */
+const INTRO_K = 'missplaced_intro_seen';
+function introSeen(){ return lget(INTRO_K) === '1'; }
+function markIntroSeen(){ lset(INTRO_K, '1'); }
+/* 推门而入（3D 推门 + 镜头推进约 2.75s，末段入黑）；入黑后执行 after */
+/* 门后大厅：镜头一直推向雕像，中段渐隐渐显接一次，抵近雕像后入黑接对话 */
+var HALL_IMG=null, HALL_NODE=null;
+function hallPreload(){
+  if(HALL_NODE) return HALL_NODE;
+  // 一次性建好整层并挂进 DOM（几乎全透明、不吃点击），真实合成过一帧；
+  // 转场时只给这个已合成的节点加 .run，不再新建层或搬运 <img>
+  const h=document.createElement('div'); h.className='hallpush';
+  h.innerHTML='<div class="frame"><img class="img" alt="" decoding="async" src="assets/hall-statue.png"><div class="beam"></div></div><div class="bloom"></div>';
+  h.style.opacity='.004'; h.style.pointerEvents='none';
+  document.body.appendChild(h);
+  HALL_NODE=h; HALL_IMG=h.querySelector('.img');
+  try{ HALL_IMG.decode().catch(()=>{}); }catch(e){}
+  return h;
+}
+function hallPush(after, delay){
+  const h=hallPreload();
+  h.classList.remove('run','out');
+  let done=false;
+  const finish=()=>{ if(done) return; done=true;
+    clearTimeout(t); window.removeEventListener('keydown',onKey,true); h.removeEventListener('click',finish);
+    if(after) after();                       // 对话先就位，白场仍盖着
+    requestAnimationFrame(()=>{ h.classList.add('out');
+      setTimeout(()=>{ h.classList.remove('run','out'); h.style.opacity='.004'; h.style.pointerEvents='none'; }, 1450); }); };
+  const onKey=e=>{ if(e.key==='Escape'||e.key===' '||e.key==='Enter'){ e.preventDefault(); finish(); } };
+  let t=setTimeout(finish, 12000);   // 兜底：动画未如期启动也不会卡住
+  const start=()=>{
+    h.style.opacity=''; h.style.pointerEvents='';
+    h.addEventListener('click', finish);
+    window.addEventListener('keydown', onKey, true);
+    h.classList.add('run');
+    h.querySelector('.bloom').addEventListener('animationend', finish, {once:true});   // 白场满了才切
+    clearTimeout(t); t=setTimeout(finish, 4200);
+  };
+  setTimeout(start, delay||0);
+}
+function enterDoor(after, ms){
+  if(entering) return;
+  entering=true; phase='entering';
+  intro.classList.add('entering');
+  // 推门：真实开门声（跟随音效音量；已在首次交互静音解锁）
+  // 门叶动画有 .05s 延迟且 @keyframes 0%~5% 保持关闭 → 约 200ms(50ms 延迟 + 5%×3s) 后门才开始转动。
+  // 故开门声也延后 ~200ms 播放，跟门叶起动同步（此前声在门先响＝开门音效早于开门）。
+  (function(){ const dr=document.getElementById('doorOpen'); if(!dr) return;
+    setTimeout(function(){
+      try{ let sv=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); if(isNaN(sv)) sv=70;
+        // 放慢到 0.8×（约 1.6s），让开门声跟着门慢慢开、拖长一点；门开动画 3s，但不刻意铺满。
+        // preservesPitch=false：自然降速降调，像一扇更沉的门，不做时间拉伸的音质损伤。
+        try{ dr.preservesPitch=false; dr.mozPreservesPitch=false; dr.webkitPreservesPitch=false; }catch(e){}
+        dr.playbackRate=0.8;
+        dr.volume=Math.max(0,Math.min(1,sv/100)); dr.currentTime=0; const p=dr.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    }, 200);
+  })();
+  setTimeout(after, ms===undefined?3050:ms);
+}
+function hasProgress(){ const s=readSlot(1); return !!(s.occupied && (s.cur>0 || s.completed>0)); }
+/* 新游戏：起新档 → 前情提要（开门之前）→ 展卷推门 → 开场对话 */
+function startNewGame(){
+  seedSlot(1); lset(SLOT_K,'1'); ldel(INTRO_K); try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){}   // 起新档：新手引导也重放
+  showStory();
+}
+/* 标题菜单：开始/继续游戏（有档→开门直达上次进度；无档→开门进入场）/ 存档位 / 设置 */
+function syncStartLabel(){
+  const b=$('btnStart'); if(!b) return;
+  b.textContent = progressSlot() ? MP.t('menu.continue') : MP.t('menu.start');
+}
+syncStartLabel();
+window.addEventListener('mp:langchange', syncStartLabel);   // 语言切换时刷新按钮文案
+$('btnStart').addEventListener('click', ()=>{
+  if(phase!=='intro' || entering) return;
+  const n=progressSlot();
+  if(!n){ startNewGame(); return; }                 // 无任何进度 → 直接建档，开门进入场
+  lset(SLOT_K,String(n));
+  // 有档但没看过双人对话（建了档就退了）→ 重新入场；按钮文案仍为「继续游戏」
+  if(!introSeen()){ showStory(); return; }
+  fadeOutIntro(2200); enterDoor(()=>{ __mpNav('archive','archive.html'); });
+});
+$('btnNew').addEventListener('click', function(){
+  if(phase!=='intro' || entering) return;
+  if(!progressSlot()){ startNewGame(); return; }                          // 无档位 → 直接开始
+  phase='slots'; renderSlots(); $('slotscreen').classList.add('show');   // 有档 → 续玩 / 覆盖
+});
+/* 点击卡片以外的区域 → 关闭新游戏卡片，返回标题 */
+$('slotscreen').addEventListener('click', e=>{ if(e.target.closest('.slotcard')) return; $('slotscreen').classList.remove('show'); phase='intro'; });
+$('btnSet').addEventListener('click', e=>{ e.stopPropagation(); openSettings(); });
+function mpQuitGame(){   // 退出游戏：在壳(iframe)里→通知壳关窗；独立打开→直接关
+  try{ if(window.parent && window.parent!==window){ window.parent.postMessage({mpQuit:true},'*'); return; } }catch(e){}
+  try{ window.close(); }catch(e){}
+}
+$('btnQuit').addEventListener('click', e=>{ e.stopPropagation(); mpQuitGame(); });
+
+/* ---------- 设置：音量（全局生效，写盘供各页读取） ---------- */
+const VOL_K='missplaced_volume';
+/* 音效音量：与 BGM 分开一条推杆（sfx.js / sfx-samples.js 各自读盘） */
+const SFX_K='missplaced_sfx_volume';
+function getSfxVol(){ let v=parseInt(lget(SFX_K),10); return isNaN(v)?70:Math.max(0,Math.min(100,v)); }
+function getVol(){ let v=parseInt(lget(VOL_K),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }
+function applyVolume(){ const v=getVol()/100; document.querySelectorAll('audio').forEach(a=>{ try{ a.volume=v; }catch(e){} }); }
+function syncSettingsUI(){
+  const v = getVol();
+  const s = $('setVol'), val = $('setVolVal');
+  if(s){ s.value = v; s.style.setProperty('--fill', v + '%'); }
+  if(val) val.textContent = v;
+  const sv = getSfxVol(), s2 = $('setSfx'), val2 = $('setSfxVal');
+  if(s2){ s2.value = sv; s2.style.setProperty('--fill', sv + '%'); }
+  if(val2) val2.textContent = sv;
+}
+const sfxSlider=$('setSfx');
+if(sfxSlider) sfxSlider.addEventListener('input', e=>{
+  e.stopPropagation();
+  const v = Math.max(0, Math.min(100, parseInt(sfxSlider.value,10)||0));
+  lset(SFX_K, String(v)); syncSettingsUI(); syncPauseVolO();
+  try{ if(window.SFX && SFX.knot) SFX.knot(3, 6); }catch(x){}   // 拖动时即时试听一声
+});
+const volSlider=$('setVol');
+if(volSlider) volSlider.addEventListener('input', e=>{
+  e.stopPropagation();
+  const v = Math.max(0, Math.min(100, parseInt(volSlider.value,10)||0));
+  lset(VOL_K, String(v));
+  syncSettingsUI(); applyVolume();
+  if(v>0) startIntroBgm();
+});
+applyVolume();
+
+/* ---------- 开场背景音乐：首次交互启动 + 进入卷宗页淡出 ---------- */
+const introBgm = $('introBgm');
+let introFading = false;
+function startIntroBgm(){
+  if(!introBgm || introFading) return;
+  try{ introBgm.volume = getVol()/100 * 0.7; const p=introBgm.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+}
+function fadeOutIntro(ms){
+  if(!introBgm) return;
+  introFading = true;
+  const steps = Math.max(1, Math.round(ms/40));
+  const v0 = introBgm.volume; let i=0;
+  const t = setInterval(()=>{
+    i++;
+    try{ introBgm.volume = Math.max(0, v0*(1 - i/steps)); }catch(e){}
+    if(i>=steps){ clearInterval(t); try{ introBgm.pause(); }catch(e){} }
+  }, 40);
+}
+/* 开场音乐默认开启（首次交互即起播）；开门(showStory)时淡出。 */
+function primeWhistle(){   // 静音解锁汽笛 + 开门声：它们的 play() 未必在点击手势里(经 setTimeout)，先静音起播再暂停复位以解锁
+  ['trainWhistle','doorOpen'].forEach(function(id){ var a=document.getElementById(id); if(!a) return;
+    try{ a.volume=0; var q=a.play(); if(q&&q.then) q.then(function(){ try{ a.pause(); a.currentTime=0; }catch(e){} }).catch(function(){}); }catch(e){} });
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev, function once(){ startIntroBgm(); primeWhistle(); window.removeEventListener(ev, once); }));
+startIntroBgm();
+/* 跨文档同步：其它页面/标签改了音量，本页的曲子也要跟着变 */
+window.addEventListener('storage', e=>{
+  if(e && e.key && e.key!==VOL_K && e.key!==SFX_K) return;
+  applyVolume(); syncSettingsUI(); syncPauseVolO();
+  if(e && e.key===SFX_K) return;   // 音效音量由 sfx 层每次发声时现读，只需同步推杆显示
+  const v=getVol();
+  if(v<=0){ try{ introBgm.pause(); }catch(x){} }
+  else if(introBgm && introBgm.paused && !introFading) startIntroBgm();
+});
+
+if($('setClose')) $('setClose').addEventListener('click', e=>{ e.stopPropagation(); closeSettings(); });
+
+/* ---------- 设置：语言（统一走共享 i18n：MP.setLang 负责写盘 / <html lang> / body.lang-* / 重扫 DOM / 广播） ---------- */
+const LANG_K='missplaced_lang';
+function getLang(){ return (window.MP&&MP.getLang) ? MP.getLang() : (lget(LANG_K)==='en'?'en':'zh'); }
+function syncLangUI(){
+  const l=getLang();
+  const seg=$('setLang'); if(!seg) return;
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.lang===l));
+}
+(function initLang(){
+  const seg=$('setLang'); if(!seg) return;
+  seg.addEventListener('click', e=>{
+    const b=e.target.closest('button[data-lang]'); if(!b) return;
+    e.stopPropagation();
+    if(window.MP&&MP.setLang) MP.setLang(b.dataset.lang); else lset(LANG_K, b.dataset.lang);
+    syncLangUI();
+  });
+  window.addEventListener('mp:langchange', syncLangUI);   // 跟随其它入口的语言变化
+  syncLangUI();
+})();
+
+/* ---------- 点击 / 键盘绑定 ---------- */
+/* 整屏点击进入已废弃：改由标题菜单（开始游戏/新游戏/设置）驱动 */
+/* 点击面板区域外即关闭设置（不会穿透触发进入游戏） */
+settings.addEventListener('click', e=>{ e.stopPropagation(); if(!e.target.closest('.set-panel')) closeSettings(); });
+
+/* 对白推进：仅 dialogue 阶段响应 */
+elDialogue.addEventListener('click', e=>introClick(e));
+$('canvas').addEventListener('click', e=>{
+  if(phase!=='dialogue') return;
+  if(e.target.closest('#dialogue')) return;   // 对话框点击交给 elDialogue（避免重复）
+  introClick(e);                              // 其余（含案卷总览热区/夹身）统一走 introClick
+});
+/* ---------- 暂停菜单（Esc 唤出　任意界面；音量 / 继续 / 返回主菜单）---------- */
+function pauseOpenO(){ const p=$('pause'); return !!(p && p.classList.contains('show')); }
+function syncPauseVolO(){ const s=$('pauseVol'), num=$('pauseVolNum'); if(s){ const v=getVol(); s.value=v; s.style.setProperty('--fill', v+'%'); if(num) num.textContent=v; }
+  const s2=$('pauseSfx'), num2=$('pauseSfxNum'); if(s2){ const sv=getSfxVol(); s2.value=sv; s2.style.setProperty('--fill', sv+'%'); if(num2) num2.textContent=sv; } }
+function openPauseO(){ const p=$('pause'); if(!p) return; syncPauseVolO(); p.classList.add('show'); }
+function closePauseO(){ const p=$('pause'); if(p) p.classList.remove('show'); }
+(function initPauseO(){
+  const p=$('pause'); if(!p) return;
+  const s=$('pauseVol');
+  if(s) s.addEventListener('input', ()=>{ const v=Math.max(0,Math.min(100,parseInt(s.value,10)||0)); lset(VOL_K,String(v)); applyVolume(); syncPauseVolO(); if(v>0) startIntroBgm(); });
+  const s2=$('pauseSfx');
+  if(s2) s2.addEventListener('input', ()=>{ const v=Math.max(0,Math.min(100,parseInt(s2.value,10)||0));
+    lset(SFX_K,String(v)); syncPauseVolO(); syncSettingsUI();
+    try{ if(window.SFX && SFX.knot) SFX.knot(3, 6); }catch(x){} });
+  $('pauseResume').addEventListener('click', closePauseO);
+  $('pauseHome').addEventListener('click', ()=>{ __mpNav('opening','opening.html'); });   // 返回标题（重载开场）
+  { const q=$('pauseQuit'); if(q) q.addEventListener('click', ()=>{ mpQuitGame(); }); }   // 退出游戏（与归档/沙盘一致）
+  p.addEventListener('click', e=>{ if(e.target===p) closePauseO(); });
+})();
+
+addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    if(settings.classList.contains('show')){ closeSettings(); return; }
+    if(pauseOpenO()){ closePauseO(); return; }
+    openPauseO(); return;                         // 任意界面：唤出暂停菜单（含返回主菜单）
+  }
+  if(pauseOpenO()) return;                          // 暂停中吞掉其余按键
+  if(['Enter',' ','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    if(phase==='intro') $('btnStart').click();
+    else if(phase==='dialogue'){ introClick(null); }   // 键盘推进：同样先经案卷总览夹子交互（无 e→非热区，未看过则强制滑出）
+  }
+});
+
+/* 标题菜单始终显示「设置」图标 */
+/* 齿轮入口已由「设 置」文本按钮取代，不再显示 */
+</script>
+<script>(function(){try{if(parent&&parent!==window){var el=document.getElementById("introBgm"),p=parent.document.getElementById("introBgm");if(el&&p){var s=p.getAttribute("src");if(s){el.src=s;try{el.load();}catch(e){}}}}}catch(e){}})();</script>
+</body>
+</html>

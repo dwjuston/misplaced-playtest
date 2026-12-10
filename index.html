@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misplaced</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #05050d; overflow: hidden; }
+  #frame { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; background: #05050d; display: block; }
+</style>
+</head>
+<body>
+<!--
+  开发壳：用 iframe src 直接加载三个「源文件场景」（图片全部外链 assets/，逻辑在 scripts/）。
+  场景之间用 postMessage({mpNav:'<场景名>'}) 通知本壳切换；本壳负责路由。
+  这是交接给程序员的入口：opening.html → archive.html → mirror.html。
+  全局背景音乐放在壳里，各场景按需取用（离开场景随 iframe 卸载停止）。
+-->
+<audio id="introBgm" src="audio/intro-bgm.mp3" loop preload="auto"></audio>
+<audio id="archiveBgm" src="audio/archive-bgm.mp3" loop preload="auto"></audio>
+
+<iframe id="frame" allow="autoplay" title="错置 / Misplaced"></iframe>
+
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var MAP = { opening: 'opening.html', archive: 'archive.html', mirror: 'mirror.html', sandbox: 'sandbox.html' };   // 卷二已并入 archive 地图模式，namemap 退役
+  // 场景 HTML 加时间戳防缓存：开发预览服务器不发 no-store，否则 iframe 会续用旧 HTML（旧脚本版本）→ 改动不生效。
+  // 打包版自带 no-store 且服务器按 '?' 前路径取文件，加查询串无副作用。
+  function load(name) { if (MAP[name]) frame.src = MAP[name] + '?_=' + Date.now(); }
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d && d.mpNav) load(d.mpNav);
+    if (d && d.mpQuit) { try { window.close(); } catch (err) {} }   // 退出游戏：关顶层窗口（Electron 里→关 BrowserWindow→退出程序）
+  });
+  // 起手：开场
+  load('opening');
+})();
+</script>
+</body>
+</html>

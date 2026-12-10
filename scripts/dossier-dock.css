@@ -1,0 +1,405 @@
+/* ===========================================================
+   dossier-dock.css — 案卷总览「实体化」：顶部悬吊 · 深咖皮面卷宗夹
+   常态全隐 → 鼠标进入顶部热区：露出底边 → 点击：滑入画面中央 → 点夹外：收回上方
+   归档页（archive.html）与沙盘（sandbox.html）共用。
+   =========================================================== */
+
+/* ---------- 容器：不再是暗底浮层，只作舞台 ---------- */
+.arch-overlay{
+  position:absolute; inset:0; z-index:100;
+  display:block; padding:0; background:transparent;
+  opacity:1; pointer-events:none; transition:none; perspective:none;
+}
+.arch-overlay .dd-scrim{
+  position:absolute; inset:0; background:rgba(8,6,20,.44);
+  opacity:0; pointer-events:none; transition:opacity .42s ease;
+}
+.arch-overlay.dd-open .dd-scrim{ opacity:1; pointer-events:auto; }
+
+/* ---------- 夹子本体：自画面上缘垂下 ---------- */
+.dd-spread{
+  zoom:1.20;   /* 案卷总览整体放大 20%（含内部文字/布局；居中与开合滑动均按比例，不跑偏） */
+  position:absolute; top:50%; left:50%; margin-top:-372px; margin-left:-650px;   /* 上下左右均居中（margin = 半宽/半高；与 zoom 无关，缩放后仍居中） */
+  width:1300px; height:744px;
+  transform:translateY(-934px); pointer-events:none; z-index:2;
+  transition:transform .95s cubic-bezier(.45,.04,.24,1);
+  will-change:transform;
+}
+/* 第一阶段：卷宗本体不动，只由探头条现身 */
+.arch-overlay.dd-peek .dd-spread{ transform:translateY(-934px); }
+/* 探头条：自画面上缘垂下的一块深靓牌，点它即调卷 */
+.dd-peekbar{
+  position:absolute; top:0; left:50%; margin-left:-146px; z-index:1;   /* ⑬放大30%后再缩5%：307→292、109→104 */
+  width:292px; height:104px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; padding-bottom:0;
+  border-radius:0 0 9px 9px;
+  background:linear-gradient(180deg,#3b3560 0%,#2c2749 62%,#221d3c 100%);
+  box-shadow:0 10px 24px rgba(4,3,16,.55), inset 0 -1px 0 rgba(198,161,116,.22),
+             inset 0 0 0 1px rgba(150,140,200,.14);
+  transform:translateY(-100%); opacity:1; pointer-events:none;
+  transition:transform .42s cubic-bezier(.3,.8,.35,1), opacity .28s ease;
+}
+.dd-peekbar span{
+  font-family:var(--fam-ui); font-size:48px; font-weight:700; letter-spacing:14px; text-indent:14px;   /* 视觉对齐引导标注「卷宗包/阅读区/验证区」(.ttx-cap 52px/字距14)：字号略收、字距放开，观感一致 */
+  color:#f6ecd0; text-shadow:0 1px 3px rgba(8,5,20,.9);   /* 颜色与引导标注一致 */
+}
+/* 英文「Case Overview」较长：不改探头签尺寸，只把字号/字距收小到单行放得下 */
+body.lang-en .dd-peekbar span{ font-size:26px; letter-spacing:3px; text-indent:3px; white-space:nowrap; }
+.arch-overlay.dd-peek .dd-peekbar{ transform:translateY(0); pointer-events:auto; cursor:url("../assets/cursor-point.png") 14 4,pointer; }
+/* ② 探头牌落定后的上下轻摆（由宿主在落定后加 .dd-bob；仅探头态生效，展开时探头牌已隐去） */
+@keyframes ddPeekBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(10px); } }
+.arch-overlay.dd-peek.dd-bob .dd-peekbar{ animation:ddPeekBob 1.9s ease-in-out infinite; }
+/* 第二阶段：牌子原位不动，待卷宗盖过它后隐去 */
+.arch-overlay.dd-open .dd-peekbar{
+  transform:translateY(0); opacity:0; pointer-events:none;
+  transition:opacity .18s ease .3s;
+}
+.arch-overlay.dd-open .dd-spread{
+  transform:translateY(0); pointer-events:auto;
+}
+/* （开合均由 transition 驱动，收回才会同样是滑的） */
+
+/* 皮面外壳：美术稿双页皮夹（已抛背景） */
+.dd-case{
+  position:absolute; inset:0;
+  background:url("../assets/new file.png") center/100% 100% no-repeat;
+  filter:drop-shadow(0 22px 44px rgba(4,3,10,.6));
+}
+/* 两页按图上内框定位（探头时不现，只露皮边） */
+.dd-page-l{ position:absolute; left:7.6%;  top:13.2%; width:38.3%; height:73.7%; }
+.dd-page-r{ position:absolute; left:53.7%; top:13.2%; width:38.9%; height:73.7%; }
+.dd-page-l, .dd-page-r, .dd-close{ opacity:0; transition:opacity .3s ease .1s; }
+.arch-overlay.dd-open .dd-page-l,
+.arch-overlay.dd-open .dd-page-r,
+.arch-overlay.dd-open .dd-close{ opacity:1; }
+/* 旧铭牌已改为独立探头条 .dd-peekbar */
+.dd-nameplate{ display:none; }
+
+/* ---------- 两页纸 ---------- */
+.dd-page-l, .dd-page-r{
+  min-width:0; display:flex; flex-direction:column; overflow:hidden;
+}
+/* 左页：目录纸 */
+.dd-page-l{
+  overflow:visible;
+  background:linear-gradient(168deg,#f3e9cd,#ded0a6);
+  box-shadow:inset 0 0 0 1px rgba(58,44,29,.2), 0 6px 18px rgba(4,3,10,.4);
+}
+/* 右页：不铺纸，文件直接落在图上的皮面内框里 */
+.dd-page-r{ background:none; box-shadow:none; }
+
+.dd-close{
+  position:absolute; right:12px; top:8px; z-index:5; cursor:url("../assets/cursor-point.png") 14 4,pointer;
+  font-size:26px; line-height:1; color:rgba(214,178,132,.65); padding:0 6px;
+  transition:color .15s, transform .15s;
+}
+.dd-close:hover{ color:#e8c894; transform:scale(1.12); }
+
+/* 页签条：四张纸各贴一枚页签。被翻到最上（选中）那枚压在纸页之上、露出与纸的连接处；
+   其余压在纸页之下，只探出夹外的半截，连接处被上层纸页挡住。z 层级见下方 .dd-page-l 说明。 */
+.dd-tabs{ position:absolute; left:-30px; top:110px; z-index:auto; width:44px;   /* 不自成层叠上下文，让各页签能各自压在纸页上/下 */
+  display:flex; flex-direction:column; gap:7px; padding:0; }
+.dd-tab{
+  position:relative; z-index:1;               /* 未选中：压在纸页之下 → 连接处被纸页遮住，只露探出夹外的半截 */
+  cursor:url("../assets/cursor-point.png") 14 4,pointer; text-align:center; padding:16px 4px 16px 3px;
+  writing-mode:vertical-rl; text-orientation:upright;
+  font-family:var(--fam-ui); font-size:14px; font-weight:700; letter-spacing:2px;
+  color:#6b573b; background:linear-gradient(270deg,#c6b085,#d9c79c);
+  border:1px solid rgba(58,44,29,.45); border-radius:5px 0 0 5px;
+  box-shadow:-4px 3px 8px rgba(4,3,10,.34);
+  transition:color .14s, background .14s;
+}
+.dd-tab .dt-txt{ display:block; transform:translateX(-10px); }   /* 页签文字统一往夹外挪 10px，四枚对齐 */
+.dd-tab:hover{ color:#3a2c1d; }
+.dd-tab.locked{ color:rgba(107,87,59,.55); filter:brightness(.93) saturate(.75); }
+.dd-tab.active{
+  color:#a8412c; background:linear-gradient(270deg,#f1e6c7,#f7efd8);
+  box-shadow:-5px 3px 10px rgba(4,3,10,.4);
+  z-index:4;                                  /* 宗一（翻到最上）：压在纸页之上 → 露出页签与纸的连接处 */
+}
+
+/* 尚无归档：左页空明小字（从无到有） */
+.dd-empty{
+  height:100%; min-height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; text-align:center;
+  font-family:var(--fam-ui);
+  font-size:20px; letter-spacing:4px; color:rgba(58,44,29,.5); line-height:1.9;
+}
+.dd-empty span{ font-size:12px; letter-spacing:2px; color:rgba(58,44,29,.4); }
+
+/* 未调取宗：左页告示 */
+.dd-notice{
+  height:100%; min-height:100%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px;
+  font-family:var(--fam-ui); text-align:center;
+}
+.dd-notice .dn-t{
+  font-size:26px; font-weight:700; letter-spacing:8px; color:rgba(122,48,34,.62);
+  border:3px double rgba(122,48,34,.42); border-radius:5px; padding:14px 26px;
+  transform:rotate(-4deg); white-space:nowrap;
+}
+.dd-notice .dn-s{ font-family:var(--fam-ui-mono); font-size:11px; letter-spacing:3px; color:rgba(107,87,59,.6); }
+
+/* 目录页：书页式双栏，页眉 + 点线引导 + 页脚 */
+/* 页眉：登记簿式——居中题名、上下双线、右上角登记戳 */
+.dd-idx-head{
+  position:relative; flex:none; margin:22px 28px 0 30px; padding:2px 0 8px;   /* 左缘向左延长 10px(40→30)，与右缘(28)近乎对称 → 左栏在左页内水平居中(不含宗一宗二页签) */
+  display:block; text-align:center;
+  border-bottom:1px solid rgba(58,44,29,.5);   /* 顶部分割线去掉，只留标题下方分隔线 */
+  box-shadow:0 3px 0 -1px rgba(58,44,29,.5);
+}
+/* 案卷总览标题：字号层级最高（案卷总览 > 卷名 > 文件名）；固定字号(不随自适应倍率)，始终压过卷名 */
+.dd-idx-head .dh-t{ display:block; white-space:nowrap; font-family:var(--fam-ui); font-size:22px; font-weight:700; letter-spacing:11px; text-indent:11px; color:#3a2c1d; }
+.dd-idx-head .dh-r{ display:block; margin-top:2px; font-family:var(--fam-ui-mono); font-size:9px; letter-spacing:5px; color:rgba(58,44,29,.5); }
+/* ⑫「重试引导」：改到副标题位置的可点文字（不再是按钮）；仅卷一已封缄时出现 */
+.dd-idx-head .dd-retry{ display:block; margin-top:4px; font-family:var(--fam-ui);
+  font-size:11px; font-weight:600; letter-spacing:4px; text-indent:4px; color:var(--seal);
+  cursor:url("../assets/cursor-point.png") 14 4,pointer; transition:filter .15s ease, opacity .15s ease; opacity:.9; }
+.dd-idx-head .dd-retry:hover{ filter:brightness(1.12); opacity:1; text-decoration:underline; text-underline-offset:3px; }
+.dd-idx-head .dh-stamp{
+  position:absolute; right:-6px; top:-14px; width:66px; height:40px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-family:var(--fam-ui-mono); font-size:7.5px; line-height:1.35; letter-spacing:1.4px;
+  color:rgba(122,48,34,.5); border:1.5px solid rgba(122,48,34,.42); border-radius:50%;
+  transform:rotate(-9deg); opacity:.85; pointer-events:none;
+}
+.dd-idx-foot{ display:none; }
+.dd-page-l.dd-bare .dd-idx-head, .dd-page-l.dd-bare .dd-idx-foot{ visibility:hidden; }
+
+/* 装订边（一列圆孔暗影）已移除：左侧靠近页签处不再有装饰竖条 */
+/* 纸页自成层叠上下文；::before 是纸面表面的副本（z2），用来遮住「未选中页签(z1)」压在纸上的连接处，
+   而目录内容(z3)、选中页签(z4)都在它之上，正常显示。 */
+.dd-page-l{ position:relative; isolation:isolate; }
+.dd-page-l::before{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(168deg,#f3e9cd,#ded0a6); }
+.dd-page-l .arch-index, .dd-page-l .dd-idx-head, .dd-page-l .dd-idx-foot{ position:relative; z-index:3; }
+.dd-page-l .arch-index{
+  flex:1; min-height:0; overflow:hidden; border-right:none;
+  padding:14px 28px 20px 30px;   /* 左缘同 .dd-idx-head 向左延长 10px(40→30)，左栏在左页内水平居中 */
+}
+.dd-page-l .arch-index.dd-cols{
+  column-count:2; column-gap:30px; column-fill:balance; column-rule:none;
+}
+.dd-page-l .arch-index .arch-vol{ margin:0 0 12px; }   /* 卷间距收紧，给字号放大留空间(⑬) */
+.dd-page-l .arch-index .arch-vol:last-child{ margin-bottom:0; }
+/* 允许卷块跨栏接排（书页目录的常规），但不允许卷标题落单在栏底、条目自身被切开 */
+.dd-page-l .arch-index .arch-vol-top{ break-after:avoid; -webkit-column-break-after:avoid; }
+.dd-page-l .arch-index .arch-entry{ break-inside:avoid; -webkit-column-break-inside:avoid; }
+
+/* 卷题：居中、拉开字距、上下细线；拉丁眉题压在上方 */
+.dd-page-l .arch-index .arch-vol-top{
+  position:relative; display:block; margin:0 0 7px; padding:5px 0 4px; text-align:center;
+  border-top:1px solid rgba(58,44,29,.42); border-bottom:1px solid rgba(58,44,29,.42);
+  background:none;
+}
+.dd-page-l .arch-index .arch-vol-top::before{ content:none; }
+.dd-page-l .arch-index .arch-vol-t{
+  font-size:calc(12.5px * var(--dd-fs,1)); letter-spacing:3.5px; text-indent:3.5px; line-height:1.25; color:#3a2c1d;   /* ⑬ 卷名：随自适应倍率，基准缩小(13.5→12.5)，且倍率上限受控使其恒小于案卷总览标题 */
+}
+/* ⑫「重阅」：改为该卷末尾一整行、红笔居中的可点字段（不再是按钮） */
+.dd-page-l .arch-index .arch-entry.arch-reread{
+  display:block; text-align:center; grid-template-columns:none; border-bottom:none;
+  padding:6px 0 2px; margin:2px 2px 0; cursor:url("../assets/cursor-point.png") 14 4,pointer; break-inside:avoid; }
+.dd-page-l .arch-index .arch-entry.arch-reread .ae-reread{
+  font-family:var(--fam-hand, var(--fam-ui)); font-weight:700; font-size:calc(13px * var(--dd-fs,1)); letter-spacing:4px; text-indent:4px;
+  color:var(--seal); opacity:.92; transition:filter .15s ease, opacity .15s ease; }
+.dd-page-l .arch-index .arch-entry.arch-reread:hover{ background:none; }
+.dd-page-l .arch-index .arch-entry.arch-reread:hover .ae-reread{ opacity:1; filter:brightness(1.12); text-decoration:underline; text-underline-offset:3px; }
+.dd-page-l .arch-index .arch-vol-h{
+  font-family:var(--fam-ui-mono); font-size:8px; letter-spacing:3px;
+  color:rgba(58,44,29,.5); margin-bottom:2px; text-transform:uppercase;
+}
+/* 表头已取消 */
+.dd-page-l .arch-index .arch-go{
+  position:absolute; right:-2px; top:50%; transform:translateY(-50%);
+  font-size:10px; line-height:1; padding:2px 5px; border-width:1px;
+  box-shadow:1.5px 1.5px 0 rgba(5,5,13,.35);
+}
+.dd-page-l .arch-index .arch-go:hover{ transform:translateY(-50%) translate(-1px,-1px); }
+.dd-page-l .arch-index .arch-go:active{ transform:translateY(-50%) translate(2px,2px); }
+
+/* 登记行：序号在前 · 名称在后（无点线引导，发丝横线分行） */
+.dd-page-l .arch-index .arch-entry{
+  display:grid; grid-template-columns:calc(24px * var(--dd-fs,1)) 1fr; gap:0 2px; align-items:baseline;
+  margin:0 2px; padding:3px 0 3px; border-left:none;   /* 行距收紧为固定小值 → 给自适应字号留出放大空间(⑬) */
+  border-bottom:1px solid rgba(58,44,29,.16);
+}
+.dd-page-l .arch-index .arch-entry::after{ content:none; }
+.dd-page-l .arch-index .arch-entry .ae-no{
+  font-family:var(--fam-ui); font-size:calc(11px * var(--dd-fs,1)); letter-spacing:0;
+  color:rgba(58,44,29,.62);
+}
+.dd-page-l .arch-index .arch-entry .ae-t{ font-size:calc(11.5px * var(--dd-fs,1)); line-height:1.25; white-space:nowrap; overflow:hidden; }   /* ⑬ 文件名：单行不换行(nowrap)，字号由自适应倍率缩到刚好一行放下 */
+/* 未完成的卷：卷题与条目同作淡墨 */
+.dd-page-l .arch-index .arch-vol.locked .arch-vol-t,
+.dd-page-l .arch-index .arch-vol.locked .arch-vol-h{ color:rgba(58,44,29,.34); }
+.dd-page-l .arch-index .arch-vol.locked .arch-vol-top{ border-color:rgba(58,44,29,.2); }
+.dd-page-l .arch-index .arch-entry.locked .ae-no,
+.dd-page-l .arch-index .arch-entry.locked .ae-t{ color:rgba(58,44,29,.34); }
+
+/* 刚封缄一卷：入画时字迹先作淡灰，逐份渗成实色 */
+.dd-page-l .arch-index .arch-vol-t,
+.dd-page-l .arch-index .arch-vol-h,
+.dd-page-l .arch-index .ae-t,
+.dd-page-l .arch-index .ae-no{ transition:color .6s ease; }
+.dd-page-l .arch-index .arch-vol.av-head-dim .arch-vol-t,
+.dd-page-l .arch-index .arch-vol.av-head-dim .arch-vol-h{ color:rgba(58,44,29,.22) !important; }
+.dd-page-l .arch-index .arch-entry.av-dim .ae-t,
+.dd-page-l .arch-index .arch-entry.av-dim .ae-no{ color:rgba(58,44,29,.2) !important; }
+.dd-page-l .arch-index .arch-entry.av-dim::after{ opacity:.28; }
+/* 正在落墨的一行：极轻的一道墨润 */
+.dd-page-l .arch-index .arch-entry.av-ink{ animation:ddInk .62s ease both; }
+@keyframes ddInk{
+  0%  { background:rgba(120,86,44,0); }
+  30% { background:rgba(120,86,44,.13); }
+  100%{ background:rgba(120,86,44,0); } }
+/* 右页对应文件亮起 */
+.dd-page-r.dd-lit{ animation:ddLit .66s ease both; }
+@keyframes ddLit{
+  0%  { box-shadow:0 0 0 rgba(214,176,120,0); }
+  34% { box-shadow:inset 0 0 34px rgba(214,176,120,.22); }
+  100%{ box-shadow:0 0 0 rgba(214,176,120,0); } }
+
+/* 兜底收紧（由 JS 在溢出时挂上） */
+.dd-page-l .arch-index.dd-tight .arch-entry{ padding-top:7px; padding-bottom:7px; }
+.dd-page-l .arch-index.dd-tight .arch-vol{ margin-bottom:17px; }
+.dd-page-l .arch-index.dd-tighter .arch-entry{ padding-top:4px; padding-bottom:4px; }
+.dd-page-l .arch-index.dd-tighter .arch-entry .ae-t{ font-size:11px; }
+.dd-page-l .arch-index.dd-tighter .arch-vol{ margin-bottom:11px; }
+
+/* 右页：凹槽已在美术稿图里，只给文件加重投影使其嵌入其中 */
+.dd-page-r .arch-reader .file.af{ box-shadow:0 16px 32px rgba(0,0,0,.55), 0 3px 9px rgba(0,0,0,.42); }
+.dd-page-r .arch-reader{
+  flex:1; min-height:0; overflow:hidden; padding:22px 24px; display:flex;
+  justify-content:center; align-items:safe center;
+}
+.dd-page-r .arch-reader .file.af,
+.dd-page-r .arch-reader .file.af.card-ticket{ width:432px; max-width:100%; }
+.dd-page-r .arch-reader .file.af .file-inner{ padding:34px 34px; min-height:566px; }
+.dd-page-r .arch-reader .file.af.card-ticket .file-inner{ min-height:330px; padding:28px 34px; }
+.dd-page-r .arch-reader .arch-map{ width:100%; }
+
+/* ---------- 右页纸堆：已解锁文书全部铺开，横向占满内框 ---------- */
+.dd-page-r .arch-reader{ position:relative; }
+.dd-stack{ position:relative; width:100%; height:100%; }
+.dd-sheet{
+  position:absolute; left:50%; top:50%; width:432px;
+  transform-origin:center center; pointer-events:none;
+  transition:transform .46s cubic-bezier(.32,.82,.34,1), filter .3s ease;
+  filter:brightness(.8) saturate(.9);
+}
+.dd-sheet .file.af{ max-width:none !important; }
+.dd-sheet.on{ filter:none; }
+.dd-sheet > *{ margin:0 !important; }
+.dd-sheet .file.af{ box-shadow:0 10px 22px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4) !important; }
+.dd-sheet.on .file.af{ box-shadow:0 22px 46px rgba(0,0,0,.62), 0 4px 12px rgba(0,0,0,.45) !important; }
+.dd-sheet .arch-map{ width:764px; }   /* 与卷四沙盘图同基准宽，站名字号自然一致 */
+
+/* 卷四沙盘终版快照（自包含，不依赖沙盘页样式） */
+.dd-sheet:has(.dd-sb){ width:764px; }
+.dd-sb{
+  position:relative; width:764px;
+  background:transparent; padding:0;
+  border:none; box-shadow:none;
+}
+.dd-sb .sb-map{ display:block; width:100%; height:auto; filter:saturate(.86) brightness(.94); }
+.dd-sb .sb-svg{ position:absolute; left:0; top:0; right:0; width:100%;
+  height:100%; pointer-events:none; }
+.dd-sb .sb-svg .rail{ fill:none; stroke:#9a3325; stroke-width:5; stroke-linejoin:round; }
+.dd-sb .sb-svg .lead{ stroke:rgba(246,207,148,.28); stroke-width:2; stroke-dasharray:6 6; }
+.dd-sb .sb-svg .dot{ fill:#e6a24b; stroke:#2b2118; stroke-width:2; }
+.dd-sb .sb-st, .dd-sb .sb-ev, .dd-sb .sb-prop{ position:absolute; transform:translate(-50%,-50%); }
+.dd-sb .sb-st{
+  margin-top:22px;
+  font-family:var(--fam-ui); font-size:calc(12.5px * var(--lbl,1)); font-weight:700; letter-spacing:1px;
+  color:#3a2416; white-space:nowrap;
+  text-shadow:0 1px 2px rgba(246,236,208,.95), 0 0 5px rgba(246,236,208,.9), 0 0 1px #f6ecd0;
+  display:flex; align-items:center; gap:5px;
+}
+.dd-sb .sb-no{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:17px; height:17px; border-radius:50%;
+  background:#9a3325; color:#f7e6c4; font-size:11px; letter-spacing:0;
+}
+.dd-sb .sb-ev{
+  min-width:78px; padding:4px 8px; text-align:center; white-space:nowrap;
+  background:linear-gradient(175deg,#efe2c1,#dfcfa6); color:#33261a;
+  border:1px solid rgba(60,44,28,.5); border-radius:3px;
+  font-family:var(--fam-ui); font-size:calc(11.5px * var(--lbl,1)); font-weight:700; letter-spacing:1px;
+  box-shadow:0 5px 12px rgba(0,0,0,.5);
+}
+/* 纸张被缩小后标签仍要读得出——字号与尺寸同比例反补 */
+.dd-page-r .dd-sheet .am-station{ font-size:calc(15px * var(--lbl,1)); }
+.dd-sb .sb-head{
+  position:absolute; right:calc(-20px * var(--lbl,1)); top:calc(-14px * var(--lbl,1));
+  width:calc(34px * var(--lbl,1)); height:calc(34px * var(--lbl,1)); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:#2f4a37; color:#e9dcb8; border:1.5px solid rgba(233,220,184,.5);
+  font-size:calc(10px * var(--lbl,1)); font-weight:700; letter-spacing:0; line-height:1.05; text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.55);
+}
+/* 卷四地图快照：保留桥梁/隧道道具图标（随地图缩放） */
+.dd-sb .sb-prop{ width:82px; height:62px; background:center/contain no-repeat; }
+.dd-sb .sb-cap{ display:none; }
+
+/* 未归档 */
+.dd-blank{
+  position:relative; width:392px; height:520px; margin:auto;
+  background:linear-gradient(170deg,#efe6cb,#e0d3ac);
+  border:1px solid rgba(58,44,29,.3);
+  box-shadow:6px 7px 0 rgba(5,5,13,.18), inset 0 0 40px rgba(58,44,29,.1);
+}
+.dd-blank .db-stamp{
+  position:absolute; left:50%; top:46%; transform:translate(-50%,-50%) rotate(-11deg);
+  font-family:var(--fam-ui); font-size:34px; font-weight:700; letter-spacing:9px;
+  color:rgba(122,48,34,.42); border:4px double rgba(122,48,34,.42); border-radius:6px; padding:12px 24px;
+  white-space:nowrap;
+}
+.dd-blank .db-sub{
+  position:absolute; left:0; right:0; bottom:44px; text-align:center;
+  font-family:var(--fam-ui-mono); font-size:11px; letter-spacing:3px; color:rgba(107,87,59,.6);
+}
+
+.dd-page-l .arch-index::-webkit-scrollbar, .dd-page-r .arch-reader::-webkit-scrollbar{ width:7px; }
+.dd-page-l .arch-index::-webkit-scrollbar-thumb, .dd-page-r .arch-reader::-webkit-scrollbar-thumb{
+  background:rgba(58,44,29,.32); border-radius:4px; }
+
+/* ---------- 顶部热区（不可见；兼作封缄飞入的落点 .arch-tab） ---------- */
+.arch-tabs{
+  position:absolute; top:0; left:0; right:0; bottom:auto; height:0; z-index:101;
+  display:block; padding:0; gap:0; pointer-events:none;
+}
+.dd-hot{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:560px; height:84px; padding:0; pointer-events:auto;
+  background:none; border:none; box-shadow:none;
+}
+/* 封缄飞入的落点（不可见、不可交互）：只为给宿主页的 .arch-tab 查询一个几何靶 */
+.dd-anchor{
+  position:absolute; left:50%; top:6px; margin-left:-120px;
+  width:240px; height:66px; padding:0; opacity:0; pointer-events:none;
+  background:none; border:none; box-shadow:none; transition:none;
+}
+/* 静默时完全不显；仅封缄一卷后的提示（pulse）瞬时闪现皆皆一条皮边 */
+.dd-hot::after{
+  content:""; position:absolute; left:50%; top:0; transform:translateX(-50%);
+  width:230px; height:5px; border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg,#5a4032,#31211a);
+  box-shadow:0 2px 7px rgba(4,3,10,.5);
+  opacity:0; pointer-events:none;
+}
+.dd-hot.pulse::after{ animation:ddHint 1.5s ease-out 3; }
+@keyframes ddHint{
+  0%,100%{ opacity:0; height:5px; }
+  50%    { opacity:1; height:11px; } }
+
+/* 旧浮层残件隐藏 */
+.arch-overlay .arch-dossier > .arch-head,
+.arch-overlay .arch-folders,
+.arch-overlay .arch-body{ display:none !important; }
+
+/* —— 四字体体系钉定 —— */
+body,#canvas{font-family:var(--fam-ui);}
+.file .file-inner{font-family:var(--fam-body);}
+.reg-note,.reg-note em{font-family:var(--fam-body);}
+.f-body,.qa-a,.qa-q{font-family:var(--fam-body);}

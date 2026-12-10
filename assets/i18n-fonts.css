@@ -1,0 +1,107 @@
+/* ===========================================================
+   错置 / Misplaced — 分角色字体（按语言切换）
+   各场景的字体栈已改用 var(--fam-*)；此处定义默认(中文)值，
+   并在 body.lang-en 下重定义为英文字体：
+     UI/标题/其余 → Special Elite（打字机）
+     证物正文     → NanoLatinB（衬线，保持）
+     法官呓语     → Grechen Fuemen（手写）
+     序号/数字    → Grechen Fuemen（原样，未变量化）
+   —— 只切「拉丁栈首」，中文字体(ZhaohuaTitle/NanoOldSong/LongCang)照旧兜底 CJK。
+   =========================================================== */
+@font-face{ font-family:"SpecialElite"; src:url("SpecialElite-subset.woff2?v=f50") format("woff2"); font-display:swap; }
+/* IM Fell English：英文 UI/正文/标题主字体（17世纪活字复刻，OFL；Regular+Italic，无 Bold）*/
+@font-face{ font-family:"IM Fell English"; src:url("IMFellEnglish-Regular.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; }
+@font-face{ font-family:"IM Fell English"; src:url("IMFellEnglish-Italic.woff2") format("woff2"); font-style:italic; font-weight:400; font-display:swap; }
+/* Grechen Fuemen：英文手写数字用（sandbox/mirror 原本未声明，统一在此补全，供全场景共用）*/
+@font-face{ font-family:"Grechen Fuemen"; src:url("GrechenFuemen.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; }
+/* The Nautigal：英文法官呓语备选（花体手写，Regular+Bold）*/
+@font-face{ font-family:"The Nautigal"; src:url("TheNautigal-Regular.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; }
+@font-face{ font-family:"The Nautigal"; src:url("TheNautigal-Bold.woff2") format("woff2"); font-style:normal; font-weight:700; font-display:swap; }
+/* Allison：英文法官呓语用（签名花体，仅 Regular）*/
+@font-face{ font-family:"Allison"; src:url("Allison-Regular.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; }
+
+:root{
+  --fam-ui:      "NanoLatinB","ZhaohuaTitle","NanoOldSong","Songti SC","STSong",serif;
+  --fam-ui-mono: "NanoLatinB","ZhaohuaTitle","NanoOldSong","Songti SC",monospace;
+  --fam-body:    "NanoLatinB","NanoOldSong","Songti SC","STSong",serif;
+  --fam-whisper: "NanoLatinB","LongCang","Kaiti SC","STKaiti","KaiTi","楷体","Songti SC",serif;
+}
+
+/* 竖排书脊页签：中文竖排直立(upright)好看，英文逐字母堆叠会碎。
+   英文保持 mixed(字母侧转、可读、留在标签内)，再把文字整体 rotate(180°)→
+   "F 在下、由下往上 File 1"；旋转仅作用于文字层，标签盒(渐变/边框/凸出)不动。 */
+body.lang-en .dd-tab,
+body.lang-en .arch-folder{ text-orientation: mixed; letter-spacing: 1px; }
+body.lang-en .dd-tab .dt-txt{ transform: translateX(-10px) rotate(180deg); }
+
+/* 卷四文书页签：英文标题较长，允许换行 + 缩字号，避免截断
+   （左栏 .docs-col min-width:0 已移入 sandbox.html 基础样式，中英一致，修掉中文地图变形） */
+body.lang-en .doc-tab{ white-space: normal; font-size: 17px; line-height: 1.08; height: auto; min-height: 44px; }
+body.lang-en .doc-tab .dt-tag{ font-size: 11px; }
+/* 卷四文书正文：英文页签换行更高、阅读区更矮，最长的「黑隧道」英文会溢出出滑杆。
+   英文正文行距 1.8→1.7（拉丁文本本就宜更紧），恰好收进阅读区；中文仍 1.8 不动。 */
+body.lang-en .paper .p-body{ line-height: 1.7; }
+
+/* 归档即时阅读卡(.file，逻辑宽仅 213px)：英文字号与中文看齐（中文 23/15）。
+   早先为塞进一张卡把英文压到 17/11；现预览已有「折角翻页」，溢出翻页即可，
+   故英文放大到 标题 20、正文 15，观感与中文差不多。
+   标题单行由 title-fit.js 兜底（长标题自动缩到一行，不折行）。
+   案卷总览大卡 .file.af（30/16）特异性更高，不受影响。 */
+body.lang-en .file .f-title{ font-size: 20px; }
+body.lang-en .file .t-route span{ font-size: 19px; }   /* 车票站名英文下调到略小于标题(20px)——原 22px 会大过英文标题 */
+body.lang-en .file .f-body{ font-size: 17px; }
+/* 英文正文两端对齐（左右边都齐，像印刷品），配合自动断词减小窄栏词距空隙。
+   html lang=en 已由 i18n.js 设置，hyphens:auto 才会按英文规则断词。 */
+body.lang-en .file .f-body{ text-align: left; text-wrap: wrap; -webkit-hyphens: auto; hyphens: auto;
+  hyphenate-limit-chars: 6 3 2; }   /* text-wrap:wrap 贪心填行；限制断字(词≥6字母、连字符前≥3后≥2)——禁止把 unpredictable 拆成 unpre/d/ictable 那种孤字母碎行白占地方 */
+body.lang-en .file .f-tag{ display: none; }   /* 英文文书去掉右上角绶带「页签」：Ltr./Dep./Cpl. 挤在 20px 竖条里难看 */   /* 去掉 justify：两端对齐会拉伸词间距、观感怪；改左对齐（右缘自然参差）。hyphens 保留：防长词在窄卡溢出 */
+
+/* 开场/镜厅：中文居中曾用 text-indent=字距 手动纠偏尾部字距。现代浏览器已自动裁剪居中文本
+   尾部字距，这份 text-indent 反而把英文整体推右(=「偏台」)。英文下一律归零，回到真居中；
+   中文模式保留原值，排版不受影响。 */
+body.lang-en .deliverfx,
+body.lang-en .lapse .lp-txt,
+body.lang-en .slotscreen .ss-zh,
+body.lang-en .slotscreen .ss-en,
+body.lang-en .storyscreen .st-tag,
+body.lang-en .storyscreen .st-go,
+body.lang-en .intro .zh,
+body.lang-en .intro .en,
+body.lang-en .intro .meta .m-it,
+body.lang-en .intro .meta .m-zh,
+body.lang-en .intro .m-btn,
+body.lang-en .plint .goplq,
+body.lang-en .ntext.voice,
+body.lang-en .ntext.beat{ text-indent: 0; }
+
+/* 开场旁白：中文是单行 nowrap 的戏剧式逐字显影；英文句子长得多，nowrap 会冲出画面(=第2句起「歪掉」)。
+   英文下允许换行并居中，略缩正文字号减少行数。行内 nowrap 由 JS 设置，需 !important 覆盖。 */
+body.lang-en .plint .idtext,
+body.lang-en .plint .bottext{ white-space: normal !important; }
+body.lang-en .plint .bottext .seg{ font-size: 30px; }
+
+body.lang-en{
+  /* IM Fell English / Grechen 均为单字重，无真 Bold；关掉浏览器合成粗体，避免 font-weight:700 处发糊「假粗」*/
+  font-synthesis: none;
+  --fam-ui:      "IM Fell English","ZhaohuaTitle","NanoOldSong","Songti SC","STSong",serif;
+  --fam-ui-mono: "IM Fell English","ZhaohuaTitle","NanoOldSong","Songti SC",monospace;
+  --fam-body:    "IM Fell English","NanoOldSong","Songti SC","STSong",serif;
+  --fam-whisper: "Grechen Fuemen","NanoLatinB","LongCang","Kaiti SC","STKaiti","Songti SC",cursive;
+}
+/* 英文法官呓语：Grechen Fuemen 无真 Bold（且英文态 font-synthesis:none），改用描边手动加粗至「厚而可读」；中文呓语(LongCang)不描边 */
+body.lang-en .whisper,
+body.lang-en .zone-hint,
+body.lang-en .page-hint,
+body.lang-en .cine-sub p,
+body.lang-en .ntext{ -webkit-text-stroke:0.6px currentColor; }
+/* 中文呓语(LongCang 楷体手写)不加粗：本身有笔锋，700 会糊成一团；英文呓语的厚度靠上面的描边，与字重无关。 */
+body.lang-zh .whisper,
+body.lang-zh .zone-hint,
+body.lang-zh .page-hint,
+body.lang-zh .cine-sub p,
+body.lang-zh .ntext{ font-weight: 400; }
+
+/* 报告类文书的有序列表：中文用汉字序号(cjk-ideographic，见 sandbox.html/archive.html)，
+   英文改回阿拉伯数字，否则英文正文里会冒出「一、二、三」的汉字序号。 */
+body.lang-en .rep-list{ list-style-type: decimal; padding-left: 1.4em; }
+

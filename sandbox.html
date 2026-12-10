@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="assets/i18n-fonts.css?v=f180">
+<title>错置 — 卷四　第337次列车案发事件表</title>
+<style>
+@font-face{ font-family:"LongCang"; src:url("assets/LongCang-subset.woff2?v=f222") format("woff2"); font-display:swap; }
+
+
+@font-face{ font-family:"ZhaohuaTitle"; src:url("assets/ZhaohuaTitleA-subset.woff2?v=f222") format("woff2"); font-weight:700; font-display:swap; }
+
+@font-face{ font-family:"NanoOldSong"; src:url("assets/NanoOldSongA-subset.woff2?v=f320") format("woff2"); font-display:swap; }
+@font-face{ font-family:"NanoLatinB"; src:url("assets/NanoLatinB.woff2?v=f180") format("woff2"); font-display:swap; unicode-range:U+0020-024F,U+2000-206F,U+00B7; }
+
+  /* ===========================================================
+     错置 / MISPLACE — 卷四·铁路勘车沙盘（占位美术　风格继承归档场景）
+     1920×1080　左「卷宗文书」/ 右「铁路沙盘」+ 底部道具托盘
+     复古未来主义　橙·蓝·紫　硬边明暗
+     =========================================================== */
+  :root{
+    /* ——「1900　西西里卷宗」换肤（暖红木 + 煤气灯 + 瓶绿 + 黄铜轨）。
+       想改回原「复古未来」配色，把这组换回下方注释里的旧值即可。 */
+    --navy-deep:#1e1408; --navy:#2c2013; --navy-2:#241708;
+    --orange:#c0782f; --orange-bright:#d9a05b; --orange-pale:#ecd6a2;
+    --purple:#3f5a46; --purple-deep:#233829;
+    --paper:#e7d6b0; --paper-2:#d8c391; --cream:#f0e6cc;
+    /* 案卷总览（archive-catalog.css 共用）所需的卡面素材与填充色，宿主页面必须提供 */
+    --art-card-letter:url("assets/paper%20without%20margin.jpg"); /* 无外留白纸(花边贴边) 287×390 */
+    --art-card-ticket:url("assets/paper%20without%20margin.jpg"); /* 卷一车票改无外留白纸(花边贴边) */
+    --fill:#e7d6b0;
+    --ink:#241a0f; --ink-soft:#3d2f1d; --ink-faint:#6b573b;
+    --seal:#9a3325; --good:#5c7d52; --shadow:#140d04;
+    --rail:#5a4a2b; --rail-hi:#8f7538; --rail-dark:#2c2410;
+    /* ===== 时长四档（与归档场同一张表）：快 / 中 / 慢 / 叙事 ===== */
+    --t1:140ms; --t2:300ms; --t3:560ms; --t4:1100ms;
+    /* ===== 圆角两档（与归档场同一张表）：纸面件 / 木件与大构件 ===== */
+    --r1:3px; --r2:8px;
+    /* ===== 描边三档 / 阴影三档（与归档场同一张表） ===== */
+    --s1:0 3px 10px rgba(20,13,5,.5);
+    --s2:0 9px 22px rgba(5,5,13,.5);
+    --s3:0 30px 70px rgba(5,5,13,.6);
+    /* 旧·复古未来（备份，改回用）：
+       --navy-deep:#161330; --navy:#221c44; --navy-2:#1b1838;
+       --orange:#e07a32; --orange-bright:#f0a258; --orange-pale:#f6cf94;
+       --purple:#5b4878; --purple-deep:#2e2450;
+       --paper:#ecdcb6; --paper-2:#dcc699; --cream:#f3e9cf;
+       --seal:#b03f2c; --good:#5d8a63; --shadow:#0b0820;
+       --rail:#3a4a86; --rail-hi:#6f83c4; --rail-dark:#1c2350; */
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; background:#05050d; overflow:hidden;
+    font-family:var(--fam-ui);
+    -webkit-font-smoothing:antialiased; cursor:url("assets/cursor-idle.png") 8 6,default; }
+
+  #stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#05050d; }
+  #canvas{ position:relative; width:1920px; height:1080px; flex:none; flex-shrink:0; min-width:1920px;
+    transform-origin:center center; overflow:hidden; user-select:none; touch-action:none;
+    background:#7a2d16 url("assets/desk3.png") center/cover no-repeat;   /* 与归档页同一张桌面（用户 2026-12-02：方便日后做 3D 转场） */
+    opacity:0; transition:opacity var(--t2) ease; }
+  #canvas.ready{ opacity:1; }
+  .grain{ position:absolute; inset:0; pointer-events:none; z-index:56; opacity:.09; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .vignette{ position:absolute; inset:0; pointer-events:none; z-index:55;
+    background:radial-gradient(122% 96% at 50% 40%, transparent 54%, rgba(5,5,13,.62) 100%); }
+
+  /* ---------- 顶部条 ---------- */
+  .topbar{ display:none !important; }   /* 去掉卷四顶部「卷四 铁路站务材料」与「一九〇四 列车谋杀案」（中英一并隐藏） */
+  .topbar.legacy{ position:absolute; left:0; right:0; top:0; height:36px; z-index:60;
+    display:flex; align-items:center; justify-content:space-between; padding:0 28px;
+    font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:3px; color:var(--orange-pale); opacity:.82;
+    text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .topbar .r{ color:#9fb6d6; }
+
+  /* ---------- 布局（四周留边 100　阅读区 500　间隔 50　沙盘 1170） ---------- */
+  .layout{ position:absolute; left:100px; right:100px; top:100px; bottom:100px; display:flex; gap:50px; }
+
+  /* ====================== 左栏 500×880：文件区(530) 上　道具架(余) 下 ====================== */
+  .docs-col{ flex:0 0 500px; display:flex; flex-direction:column; gap:12px; min-width:0; min-height:0; background:none; border:none; }
+  .docs-body{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }   /* 占据道具架收缩后腾出的高度：阅读器变高，长文书更易一屏看完 */
+  .docs-head{ flex:none; padding:0 2px 6px; border-bottom:none; }
+  .docs-head .dh-t{ font-size:17px; font-weight:700; letter-spacing:3px; color:var(--orange-pale); }
+  .docs-head .dh-s{ display:none; }   /* 收掉副标题，把高度让给阅读器 */
+  /* 文件区：阅读器(400) + 紧贴右缘的卷宗标签舌(作文书索引，无缝、无分隔条) */
+  .docs-main{ flex:1; display:flex; flex-direction:column; gap:0; min-height:0; }
+  /* 目录 → 顶部横排卷宗标签舌（文书上沿，作索引；固定在顶、与文书长短无关） */
+  .docs-tabs{ flex:none; display:flex; flex-direction:row; align-items:flex-end; gap:3px; padding:0; }
+  .doc-tab{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; flex:1 1 0; min-width:0; overflow:hidden; height:44px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center;
+    padding:4px 4px 5px; font-size:17px; font-weight:700; letter-spacing:0; line-height:1.1; white-space:nowrap; color:var(--ink);
+    background:#d6c199; border:none; border-radius:var(--r2) var(--r2) 0 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 1px -1px 3px rgba(0,0,0,.3);
+    transition:transform var(--t1) ease, background var(--t1); }
+  .doc-tab .dt-tag{ font-size:13px; font-weight:700; letter-spacing:1px; color:var(--seal); background:rgba(120,90,50,.15); padding:0 5px; border-radius:var(--r1); }
+  .doc-tab{ background:#dcc9a5; }                 /* 无笔的页签：略浅 */
+  .doc-tab.has-pen{ background:#cbb487; }        /* 有笔（还能速记）的页签：略深 */
+  .doc-tab:hover{ background:#e2cfa8; }
+  .doc-tab.has-pen:hover{ background:#d6c096; }
+  .doc-tab.has-pen.active{ background:#e4d3ab !important; }
+  .doc-tab.active{ background:#efe2c2; transform:translateY(-2px); z-index:2; box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 -2px 7px rgba(0,0,0,.3); }
+  .docs-reader{ flex:1; min-height:0; overflow-y:auto; padding:0; position:relative; z-index:1; scrollbar-width:none; }
+  /* 去掉所有可见滑杆：保留滚动，只隐藏滑杆本体 */
+  .docs-reader::-webkit-scrollbar, .arch-index::-webkit-scrollbar, .arch-reader::-webkit-scrollbar{ width:0 !important; height:0 !important; display:none !important; }
+  .arch-index, .arch-reader{ scrollbar-width:none !important; }
+
+  /* 标题下摘要与横线：仅家书/车票/观光手册去除（报纸公文保留标头） */
+  .paper.k-letter .p-cap,
+  .paper.k-ticket .p-cap,
+  .paper.k-guide  .p-cap{ display:none; }   /* 家书/车票/观光手册去掉副标题；p-rule 保留(高0不可见)作标题↔正文的间隔条，与报刊卷一致 */
+  /* 文书纸卡 */
+  .paper{ position:relative; background:var(--paper); color:var(--ink); border:1px solid rgba(58,44,29,.4);
+    box-shadow:5px 6px 0 rgba(5,5,13,.35); padding:22px 24px 14px; }
+  /* 速记按钮移到文章标头（右上角），文件区不再为它留底部空间 */
+  .paper .note-btn{ position:absolute; top:15px; right:16px; z-index:2; font-size:15px; letter-spacing:1px; padding:5px 13px; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+  /* 速记后原地词条（＝飞出卡片文字，一卡一枚） */
+  .paper .note-terms{ position:absolute; top:12px; right:14px; z-index:2; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px; max-width:62%; }
+  .note-term{ font-family:var(--fam-ui); font-size:12.5px; font-weight:700; letter-spacing:1px;
+    padding:3px 9px; color:#5b4a2e; background:linear-gradient(180deg,#efe2c0,#e2d2a8);
+    border:1px solid rgba(58,44,29,.4); border-radius:4px; box-shadow:2px 2px 0 rgba(5,5,13,.26); }
+  .paper .p-title{ padding-right:88px; }   /* 给右上角速记按钮让位 */
+  .paper .p-ck{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); }
+  .paper .p-title{ font-family:var(--fam-ui); margin-top:8px; font-size:30px; font-weight:400; letter-spacing:1px; color:var(--ink); line-height:1.25; }
+  .paper .p-cap{ margin-top:5px; font-size:15px; color:var(--ink-faint); letter-spacing:1px; }
+  .paper .p-rule{ margin:10px 0 0; height:0; background:none; }   /* 与其他卷一致：去掉分隔线，只留一点间距 */
+  .paper .p-body{ font-size:23px; line-height:1.8; color:var(--ink-soft); text-wrap:pretty; }
+  .paper .p-body p{ margin:0; text-indent:2em; }   /* 首行缩进分段，不留段间空行 */
+  .paper .p-body p:last-child{ margin-bottom:0; }
+  .paper .p-body em{ font-style:normal; font-weight:400; color:var(--seal); }
+  .paper .p-cap em{ font-style:normal; font-weight:400; color:var(--seal); }   /* 标题副题里的人名标红（站长/车长） */
+  .paper .doc-kicker{ font-weight:400; font-size:19px; color:var(--ink); line-height:1.42; margin-bottom:11px; text-wrap:balance; }
+  .paper.k-letter .doc-kicker{ font-family:var(--fam-ui) !important; font-size:30px; line-height:1.25; letter-spacing:1px; }   /* 信件抬头：统一用大字号（与标题同号） */
+  .paper .reg-list{ display:flex; flex-direction:column; gap:8px; }
+  .paper .reg-row{ display:flex; flex-direction:column; gap:2px; padding:8px 11px; background:rgba(58,44,29,.06); border-left:3px solid rgba(154, 51, 37,.5); }
+  .paper .reg-main{ font-size:23px; font-weight:400; color:var(--ink); }
+  .paper .reg-note{ font-size:23px; color:var(--ink-soft); font-family:var(--fam-ui-mono); }
+  .paper .reg-note em{ font-style:normal; font-weight:400; color:var(--seal); font-family:var(--fam-ui); }
+  .paper .rep-list{ margin:0; padding-left:2.3em; font-size:23px; line-height:1.7; color:var(--ink-soft); list-style-type:cjk-ideographic; }
+  .paper .rep-list li{ margin-bottom:9px; text-wrap:pretty; }
+  .paper .rep-list li::marker{ color:var(--ink-soft); font-weight:400; }
+  .paper .rep-tail{ margin-top:7px; font-size:15px; color:var(--ink-faint); }
+  .paper .p-sign{ margin-top:13px; text-align:right; font-size:15px; color:var(--ink-faint); letter-spacing:1px; }
+
+  /* ====================== 右：地图沙盘 1170×880 ====================== */
+  .map-panel{ position:relative; flex:1; min-width:0; height:100%; border:2px solid rgba(58,44,29,.6); border-radius:var(--r1);
+    background:none; overflow:hidden; touch-action:none; }
+  /* 卷面：随手卷拖开逐步裁出（与卷二同一做法） */
+  .map-face{ position:absolute; inset:0; z-index:1;
+    background:url("assets/map.jpg") center/100% 100% no-repeat;
+    clip-path:inset(0 0 0 var(--cl,100%)); box-shadow:inset 0 0 70px rgba(20,13,5,.45); }
+  /* 手卷轴 */
+  .map-panel .roll{ position:absolute; top:-8px; bottom:-8px; width:29px; left:var(--rollL,100%); z-index:14;
+    border-radius:var(--r2); cursor:url("assets/cursor-grab.png") 23 26,grab; overflow:hidden;
+    background:linear-gradient(90deg,#241708 0%,#6b4a26 26%,#d3bd93 50%,#6b4a26 74%,#1e1206 100%);
+    box-shadow:9px 0 22px rgba(0,0,0,.5), inset 0 0 8px rgba(0,0,0,.4); }
+  .map-panel .roll:active{ cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
+  .map-panel .roll.parked{ opacity:0; pointer-events:none; cursor:url("assets/cursor-idle.png") 8 6,default; transition:opacity .5s ease; }
+  .map-panel .roll-shade{ position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(90deg, rgba(18,11,4,.88) 0%, rgba(18,11,4,.38) 18%, rgba(255,250,235,.26) 44%, rgba(18,11,4,.20) 66%, rgba(18,11,4,.62) 100%),
+      repeating-linear-gradient(90deg, rgba(60,40,20,.20) 0 2px, rgba(246,236,208,.08) 2px 3px, transparent 3px 8px);
+    background-repeat:no-repeat, repeat-x; background-size:100% 100%, auto 100%; }
+  .map-panel .scroll-hint{ font-family:var(--fam-whisper); position:absolute; z-index:15; left:var(--rollL,100%); top:50%;
+    transform:translate(-100%,-50%) translateX(-18px); white-space:nowrap; pointer-events:none;
+    animation:sbspulse 1.6s ease-in-out infinite; }
+  .map-panel .scroll-hint.gone{ opacity:0 !important; animation:none; transition:opacity var(--t2) ease; }
+  @keyframes sbspulse{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+  /* 拖开前：盘面内容不现也不可点 */
+  #canvas.sb-scroll .map-panel .slot,
+  #canvas.sb-scroll .map-panel .tile,
+  #canvas.sb-scroll .map-panel .actions,
+  #canvas.sb-scroll .map-panel .train,
+  #canvas.sb-scroll .map-panel svg,
+  #canvas.sb-scroll .tile.station{ opacity:0 !important; pointer-events:none !important; }
+  /* 地图标题（原左栏区块标题，挪到地图左上·海面留白处，宋体印在图上） */
+  /* 分区提示：文书区上方一条（①读文书 ↔ ②点速记 随当前文书有无速记按钮切换）+ 地图上方一条（③）。
+     加粗提亮，压深底色，更显眼。 */
+  .page-hint{ position:absolute; z-index:60; white-space:nowrap;
+    font-family:var(--fam-whisper);
+    font-size:28px; font-weight:700; letter-spacing:2.5px; line-height:1.5;
+    color:rgba(242,229,198,.92); text-shadow:0 5px 15px rgba(8,6,14,.2); }
+  .page-hint b{ color:#ffd9a0; font-weight:700; }
+  .page-hint.ph-docs{ left:350px;  top:52px;  transform:translateX(-50%); }   /* 文书区正上方（①/②在此切换） */
+  .page-hint.ph-map{  left:1235px; top:52px;  transform:translateX(-50%); }   /* 地图正上方 */
+
+  /* 淡引导线：事件槽 ↔ 所属站/段 的竖向牵引 */
+  .leader-svg{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; transition:opacity var(--t2) ease; }
+  .leader-svg .lead{ stroke:rgba(122,48,34,.55); stroke-width:2; stroke-dasharray:4 4; }
+
+  /* 站位 / 段位 / 事件位 —— 绝对定位于地图，JS 写 left/top(%) */
+  .slot{ position:absolute; z-index:4; transform:translate(-50%,-50%);
+    cursor:url("assets/cursor-point.png") 14 4,pointer;   /* 放置框随时可点（空手点=选中该槽）→ 悬停显「指」 */
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:var(--fam-ui-mono); color:rgba(58,44,29,.55);
+    transition:box-shadow var(--t1), border-color var(--t1), background var(--t1); }
+  .slot.locked, .slot.ok{ cursor:url("assets/cursor-deny.png") 23 23,not-allowed; }   /* 已验证锁定的槽不可再动 → 禁止圈 */
+  .slot.station{ width:118px; height:56px; border:2px dashed rgba(122,48,34,.72); border-radius:var(--r1);
+    background:rgba(231,214,176,.34); font-size:13px; }
+  .slot.station .slot-no{ position:absolute; left:5px; top:3px; font-size:13px; color:var(--seal); font-weight:700; opacity:.85; }
+  .slot.segment{ width:92px; height:66px; border:2px dotted rgba(122,48,34,.5); border-radius:var(--r1); background:rgba(231,214,176,.26); font-size:13px; }
+  .slot.event{ width:118px; height:46px; border:2px dashed rgba(122,48,34,.7); border-radius:var(--r1); background:rgba(231,214,176,.34); font-size:13px; }
+  /* 经手人钉位：事件槽右上角的圆形虚线槽（与经手人贴卡落点重合）；事件卡入槽后仍保留，供经手人看得见、点得中 */
+  .slot.event::after{ content:""; position:absolute; right:-23px; top:-23px; width:46px; height:46px;
+    border:2px dashed rgba(122,48,34,.7); border-radius:50%; background:rgba(231,214,176,.3); }
+  .slot .hintlabel{ opacity:.62; font-family:var(--fam-ui); font-weight:700; letter-spacing:1px; }
+  .slot.hot{ border-color:var(--orange-bright); box-shadow:0 0 20px rgba(224,122,50,.55); background:rgba(224,122,50,.2); }
+  /* 沙盘·点卡聚光（同归档）：选中事件/地形/经手人卡时，除该卡与可落槽外，其余压暗 */
+  #canvas.spot #mapPanel::before{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:rgba(10,6,2,.6); transition:opacity var(--t2); }
+  #canvas.spot .docs-col{ filter:brightness(.42); transition:filter var(--t2); }
+  /* 卡片栏：选中卡的归属区（.armed）不压暗，其余分组压暗 */
+  #canvas.spot .tray-group:not(.armed){ transition:filter var(--t2); }
+  /* 归属区本身是深色毛毡，光"不压暗"看不出来 → 主动提亮 + 一圈暖光，与地图侧可落槽同一支橙 */
+  #canvas.spot .tray-group.armed{ transition:filter var(--t2); }
+  #canvas.spot .tile:not(.sel):not(.armed):not(.lit){ filter:brightness(.5); transition:filter var(--t2); }
+  /* .lit = 归属区内的同类卡：只保持亮度不加描光（卡片层不是 .tray-group 的子节点，只能逐张标） */
+  #canvas.spot .tile.lit{ filter:none; }
+  /* 可互换的同类卡（无论在栏里还是已在盘上）：不压暗 + 一圈橙描光（与地图侧可落槽对称） */
+  #canvas.spot .tile.armed{ box-shadow:4px 5px 0 rgba(5,5,13,.4), 0 0 0 2px rgba(224,122,50,.65), 0 0 14px rgba(224,122,50,.3); }
+  #canvas.spot .tile.terrain.armed{ box-shadow:none; filter:drop-shadow(0 0 6px rgba(240,162,88,.8)) drop-shadow(4px 6px 4px rgba(5,5,13,.55)); }
+  #canvas.spot .slot:not(.armed):not(.armed-pin):not(.sel-slot){ filter:brightness(.5); transition:filter var(--t2); }
+
+  /* 点选放置：选中卡片后，收得下它的空槽位亮起呼吸 */
+  .slot.armed{ cursor:url("assets/cursor-point.png") 14 4,pointer; border-color:var(--orange-bright); background:rgba(224,122,50,.16);
+    animation:slotarm 1.5s ease-in-out infinite; }
+  @keyframes slotarm{ 0%,100%{ box-shadow:0 0 8px rgba(224,122,50,.3); } 50%{ box-shadow:0 0 22px rgba(224,122,50,.7); } }
+  /* 选中经手人（圆牌）：只亮右上角那枚圆形钉位，方框本身不动；卡片已入槽也照亮 */
+  .slot.event.armed-pin{ cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .slot.event.armed-pin::after{ display:block; border-color:var(--orange-bright); background:rgba(224,122,50,.22);
+    animation:pinarm 1.5s ease-in-out infinite; }
+  @keyframes pinarm{ 0%,100%{ box-shadow:0 0 7px rgba(224,122,50,.35); } 50%{ box-shadow:0 0 20px rgba(224,122,50,.8); } }
+  .slot.filled{ border-color:transparent; background:transparent; }
+  .slot.filled .hintlabel, .slot.filled .slot-no{ display:none; }
+  .slot.ok{ box-shadow:inset 0 0 0 2px var(--good), 0 0 14px rgba(93,138,99,.5); }
+  /* 放错：以卷一 .file.badfile 为准——2.5px 印边 + 以卡心为中心的红墨渐深填充，不外发光 */
+  .slot.bad{ box-shadow:inset 0 0 0 2.5px var(--seal); }
+  .slot.station.bad::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:1; border-radius:var(--r1);
+    background:radial-gradient(circle at 50% 50%, rgba(154,51,37,.10) 0%, rgba(154,51,37,.24) 30%, rgba(154,51,37,.62) 62%, rgba(154,51,37,.92) 100%); }
+  @keyframes sbBadflash{ 0%{ box-shadow:inset 0 0 0 0 rgba(154, 51, 37,0); } 12%{ box-shadow:inset 0 0 0 3px var(--seal); }
+    28%{ box-shadow:inset 0 0 0 1px rgba(154, 51, 37,.25); } 46%{ box-shadow:inset 0 0 0 3px var(--seal); }
+    100%{ box-shadow:inset 0 0 0 2.5px var(--seal); } }
+  .slot.badflash{ animation:sbBadflash 1s ease; }
+  /* 验过无误且已留存：不可取回，光晕收紧一档（与归档页 .valid 同理） */
+  .slot.locked{ box-shadow:inset 0 0 0 2px var(--good), 0 0 8px rgba(93,138,99,.35); cursor:url("assets/cursor-idle.png") 8 6,default; }
+
+  /* ====================== 道具架 → 分格文具盘（左栏下半：地形｜经手人 / 事件卡）====================== */
+  .tray-shelf{ flex:0 0 auto; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto; gap:10px; padding:12px;
+    background:linear-gradient(#3d2913,#2b1c0c); border:5px solid #4d3218; border-radius:var(--r1); box-shadow:inset 0 0 34px rgba(0,0,0,.55);
+    opacity:0; pointer-events:none; transition:opacity var(--t2) ease; }   /* 木框毛毡分格盘；只淡入不位移，home 槽任何时刻测量都准 */
+  .tray-shelf.show{ opacity:1; pointer-events:auto; }
+  .tray-shelf.away{ transform:translateY(140%); opacity:0; pointer-events:none; transition:transform .6s cubic-bezier(.5,0,.7,.4), opacity .3s ease .4s; }   /* 疑点环节：道具架向下滑出收起 */
+  /* 疑点本子（占位美术，CSS 画的）：从下面滑上来，落在道具架原来的位置 */
+  .sb-note{ position:absolute; z-index:28; box-sizing:border-box; padding:14px 22px 16px 34px; border-radius:4px 10px 10px 4px; color:#342a1e;
+    background:linear-gradient(90deg,#5a2a1c 0 14px,transparent 14px), repeating-linear-gradient(#f1e6c7 0 43px,#d9c9a0 43px 44px); border:2px solid #4d3218;
+    box-shadow:0 12px 24px rgba(0,0,0,.5); transform:translateY(130%); transition:transform .65s cubic-bezier(.2,.8,.3,1) .35s; }
+  .sb-note.in{ transform:translateY(0); }
+  .sb-note-hd{ font-size:20px; font-weight:700; letter-spacing:6px; color:#7a5520; line-height:40px; border-bottom:2px solid #b89a5e; }
+  .sb-note-bd{ display:flex; flex-direction:column; gap:8px; padding-top:10px; }
+  .sb-slip-home{ min-height:38px; }
+  .sb-slip{ display:inline-block; box-sizing:border-box; max-width:100%; padding:6px 12px; font-size:19px; line-height:1.35; color:#342a1e; background:#f6ecc9; border:1px solid #b09468;
+    border-left:4px solid var(--seal); box-shadow:2px 3px 0 rgba(5,5,13,.3); cursor:grab; touch-action:none; user-select:none; }
+  .sb-slip.on-map{ position:absolute; z-index:40; max-width:260px; font-size:17px; pointer-events:auto; }
+  .sb-slip.dragging{ z-index:950; cursor:grabbing; transform:rotate(-2deg); box-shadow:6px 10px 0 rgba(5,5,13,.4); }
+  .sb-slip.bad{ border-color:var(--seal); box-shadow:0 0 0 2px var(--seal), 2px 3px 0 rgba(5,5,13,.3); }
+  .sb-slip.ok{ border-left-color:var(--good); cursor:default; }
+  .tile.slip-hot{ filter:drop-shadow(0 0 8px rgba(240,162,88,.95)) !important; }
+  .tile.dragging{ transition:none !important; z-index:950 !important; cursor:grabbing; }
+  .tile{ touch-action:none; cursor:grab; }
+  .slot.drop-hov{ border-color:var(--orange-bright) !important; box-shadow:0 0 0 2px var(--orange-bright), 0 0 22px rgba(224,122,50,.75) !important; }
+  /* 选中已在盘的卡 → 卡片栏亮起，点空白处即取回（对应归档页的阅读空位） */
+  #canvas.spot .tray-shelf.armed{ box-shadow:inset 0 0 34px rgba(0,0,0,.55), 0 0 0 2px rgba(224,122,50,.7), 0 0 22px rgba(224,122,50,.35); cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  /* 验车后放错的卡也跑红墨——以卷一 .file.badfile 为准：2.5px 印边 + 卡面红墨渐深，不外发光 */
+  .tile.badfile{ box-shadow:0 0 0 2.5px var(--seal), 4px 5px 0 rgba(5,5,13,.4) !important; }
+  .tile.event.badfile::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:6; border-radius:var(--r1);
+    background:radial-gradient(circle at 50% 50%, rgba(154,51,37,.10) 0%, rgba(154,51,37,.24) 30%, rgba(154,51,37,.62) 62%, rgba(154,51,37,.92) 100%); }
+  .tile.terrain.badfile{ box-shadow:none !important; filter:drop-shadow(0 0 7px rgba(154, 51, 37,.95)) drop-shadow(4px 7px 4px rgba(5,5,13,.55)); }   /* 透明道具图无卡面可填，保留红光晕 */
+  @keyframes tileBadflash{ 0%{ box-shadow:0 0 0 0 rgba(154, 51, 37,0), 4px 5px 0 rgba(5,5,13,.4); }
+    12%{ box-shadow:0 0 0 4px var(--seal), 4px 5px 0 rgba(5,5,13,.4); }
+    28%{ box-shadow:0 0 0 1px rgba(154, 51, 37,.3), 4px 5px 0 rgba(5,5,13,.4); }
+    46%{ box-shadow:0 0 0 4px var(--seal), 4px 5px 0 rgba(5,5,13,.4); }
+    100%{ box-shadow:0 0 0 2.5px var(--seal), 4px 5px 0 rgba(5,5,13,.4); } }
+  .tile.badflash{ animation:tileBadflash 1s ease; }
+  /* 速记按钮（文书阅读器底部） */
+  .note-wrap{ display:flex; justify-content:center; padding:14px 0 4px; }
+  .note-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:2px;
+    color:var(--navy-deep); background:var(--orange-bright); border:2px solid var(--orange); border-radius:var(--r1);
+    padding:8px 22px; box-shadow:4px 4px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
+  .note-btn:hover{ transform:translate(-1px,-1px); box-shadow:6px 6px 0 rgba(5,5,13,.5); }
+  .note-btn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
+  .note-btn.done{ cursor:url("assets/cursor-idle.png") 8 6,default; color:var(--cream); background:var(--good); border-color:#3f6646; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+  .note-btn.done:hover{ transform:none; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+  /* 速记按钮·呼吸提示：未速记时轻微放大+提亮+暖光，引导点击；悬停即停(让位 hover 反馈)，已速记不动 */
+  @keyframes noteBreath{
+    0%,100%{ transform:scale(1);     filter:brightness(1);    box-shadow:3px 3px 0 rgba(5,5,13,.35), 0 0 0 0 rgba(246,207,148,0); }
+    50%    { transform:scale(1.055); filter:brightness(1.12); box-shadow:3px 3px 0 rgba(5,5,13,.35), 0 0 12px 2px rgba(246,207,148,.72); }
+  }
+  .paper .note-btn:not(.done){ animation:noteBreath 2s ease-in-out infinite; }
+  .paper .note-btn:not(.done):hover{ animation:none; }
+  /* 速记·图标版（蘸水笔）：去按钮底色，只留图标；悬停放大 + 未速记时呼吸提示（呼吸挂在 img 上，按钮本身不动） */
+  .note-btn.ico{ background:none; border:none; box-shadow:none; padding:0; width:46px; height:46px; overflow:visible;   /* 速记图标再放大 5%(44→46)；用高清 icon-note.png 源，CSS 缩放清晰 */
+    display:flex; align-items:center; justify-content:center; }
+  .note-btn.ico img{ width:100%; height:100%; object-fit:contain; display:block;
+    transform-origin:15% 86%;   /* 以笔尖(左下)为支点：动效绕笔尖摆动，像手握笔写字 */
+    filter:drop-shadow(0 2px 5px rgba(5,5,13,.5)); transition:transform var(--t1), filter var(--t1); }
+  .note-btn.ico:hover, .note-btn.ico:active{ transform:none; box-shadow:none; background:none; }
+  .note-btn.ico:hover img{ transform-origin:50% 50%; transform:scale(1.1); filter:drop-shadow(0 3px 7px rgba(5,5,13,.55)); }
+  /* 模拟蘸水笔写字：绕笔尖小幅来回运笔 + 轻微移动(像在纸上划过)，并伴一次描金微亮以提示可点 */
+  @keyframes noteIcoWrite{   /* 晃动之外再加位移：笔尖从左往右小幅划过几笔（像在图纸上写字），写到行尾提笔回到行首 */
+    0%,100%{ transform:translate(-6px,0) rotate(-4deg); filter:drop-shadow(0 2px 5px rgba(5,5,13,.5)); }
+    10%    { transform:translate(-4px,-2px) rotate(4deg); }
+    20%    { transform:translate(-2px,1px) rotate(-6deg); }
+    30%    { transform:translate(0,-2px) rotate(4deg); }
+    40%    { transform:translate(2px,1px) rotate(-5deg); }
+    50%    { transform:translate(4px,-2px) rotate(5deg); filter:drop-shadow(0 2px 5px rgba(5,5,13,.5)) drop-shadow(0 0 7px rgba(246,207,148,.82)); }
+    60%    { transform:translate(6px,1px) rotate(-4deg); }
+    70%    { transform:translate(7px,-1px) rotate(3deg); }
+    84%    { transform:translate(1px,-5px) rotate(0deg); }
+  }
+  .paper .note-btn.ico:not(.done){ animation:none; }
+  .paper .note-btn.ico:not(.done) img{ animation:noteIcoWrite 1.9s ease-in-out infinite; }
+  .paper .note-btn.ico:not(.done):hover img{ animation:none; }
+  .tray-group{ display:flex; flex-direction:column; min-width:0; min-height:0;
+    border:1px solid rgba(0,0,0,.4); border-radius:var(--r1); background:#242c1f; padding:7px 9px 8px;
+    box-shadow:inset 0 0 18px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); }   /* 毛毡分格 */
+  .tray-group.terr{ grid-column:1; grid-row:1; }
+  .tray-group.pers{ grid-column:2; grid-row:1; }
+  .tray-group.evt{ grid-column:1 / 3; grid-row:2; padding-bottom:13px; }   /* 末卡距组底 13px；事件组按内容收缩(见 tray-shelf auto 行)，去掉的空白让给阅读器 */
+  .tray-group .tg-h{ flex:none; align-self:flex-start; font-family:var(--fam-ui-mono);
+    font-size:17px; letter-spacing:1px; font-weight:700; color:var(--ink); background:var(--cream);
+    padding:2px 8px; border-radius:var(--r1); box-shadow:1px 1px 2px rgba(0,0,0,.35); opacity:1; margin-bottom:8px; border-bottom:none; }   /* 纸签 */
+  .tray-group .tg-slots{ flex:1; min-height:0; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; overflow:auto; }
+  /* 槽位预留"装满道具"时的高度：空着也占满，道具架始终保持最高高度(不随阶段伸缩)，阅读器高度恒定 */
+  .tray-group.terr .tg-slots, .tray-group.pers .tg-slots{ min-height:72px; }   /* 1 行道具 */
+  .tray-group.evt  .tg-slots{ min-height:104px; }                              /* 2 行事件卡 */
+
+  /* ====================== 道具瓦片（点选放置） ====================== */
+  .tile{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; user-select:none; touch-action:manipulation;
+    box-shadow:4px 5px 0 rgba(5,5,13,.4); transition:transform var(--t1) ease, box-shadow var(--t1) ease, filter var(--t1) ease;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .tile:hover{ transform:translateY(-3px); box-shadow:6px 8px 0 rgba(5,5,13,.5); }
+  /* 选中：抬起 + 描金边 + 微微发光（等待落位） */
+  .tile.sel{ z-index:900; transform:translateY(-5px); box-shadow:8px 12px 0 rgba(5,5,13,.5), 0 0 0 2px var(--orange-bright), 0 0 18px rgba(224,122,50,.55); }
+  .tile.terrain.sel{ box-shadow:none; filter:drop-shadow(0 0 7px rgba(240,162,88,.95)) drop-shadow(4px 7px 4px rgba(5,5,13,.55)); }
+  .tile.placed{ position:absolute; z-index:6; }         /* 落入槽位后由 JS 定位 */
+  /* 站名：原本字体（宋体），直接印在地图上（预置·不可点·透明背景） */
+  .tile.station{ width:auto; height:auto; background:none; border:none; box-shadow:none; padding:0;
+    color:#3a2416; pointer-events:none;
+    font-family:var(--fam-ui); }
+  .tile.station .t-zh{ font-size:19px; font-weight:700; letter-spacing:1px;
+    text-shadow:0 1px 2px rgba(246,236,208,.95), 0 0 5px rgba(246,236,208,.9), 0 0 1px #f6ecd0; }
+  .tile.station .t-en{ display:none; }
+  /* 地形：真实道具图（桥 / 隧道） */
+  .tile.terrain{ width:96px; height:72px; background:center/contain no-repeat; border:none;
+    box-shadow:none; filter:drop-shadow(3px 4px 3px rgba(5,5,13,.5)); }
+  .tile.terrain:hover{ box-shadow:none; filter:drop-shadow(4px 6px 4px rgba(5,5,13,.55)); }
+  /* 事件卡：橙封条便签 */
+  .tile.event{ width:120px; height:48px; border-radius:var(--r1); padding:4px 7px;
+    background:linear-gradient(165deg,#f3e9cf,#e4d3a8); border:2px solid var(--seal); border-left:6px solid var(--seal); color:var(--ink); }
+  .tile.event .t-label{ font-size:17px; font-weight:700; letter-spacing:.5px; }
+  .tile.event .t-abbr{ display:none; }
+  /* 落到地图上：收成小图钉（只露 2 字缩写，悬停原生提示看全名） */
+  .tile.event.pinned{ width:auto; height:auto; padding:3px 9px; border-radius:var(--r1); border-width:1px; border-left-width:4px; }
+  .tile.event.pinned .t-label{ display:none; }
+  .tile.event.pinned .t-abbr{ display:block; font-size:13px; font-weight:700; letter-spacing:.5px; color:var(--seal); }
+  /* 人头：圆形铜牌，标注经手人 */
+  .tile.head{ width:58px; height:58px; border-radius:50%; padding:0;
+    background:#2f4a37;
+    border:1.5px solid rgba(233,220,184,.5); color:#e9dcb8; box-shadow:3px 4px 0 rgba(5,5,13,.4); }
+  .tile.head .t-role{ font-size:17px; font-weight:700; letter-spacing:0; }
+  .tile.head.placed{ z-index:9; box-shadow:0 3px 9px rgba(5,5,13,.55); }
+  /* 落定回弹（放入槽位瞬间弹一下·物件砸实感） */
+  @keyframes tileland{ 0%{ transform:scale(.84); } 52%{ transform:scale(1.09); } 100%{ transform:scale(1); } }
+  .tile.landed{ animation:tileland .32s cubic-bezier(.3,1.5,.5,1); }
+
+  /* ====================== 操作条 ====================== */
+  .actions{ position:absolute; right:18px; top:14px; z-index:12; display:flex; gap:12px; align-items:center; }
+  .btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-weight:700; letter-spacing:3px;
+    border:2px solid; padding:10px 26px; box-shadow:4px 4px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1); }
+  .btn:hover{ transform:translate(-1px,-1px); box-shadow:6px 6px 0 rgba(5,5,13,.5); }
+  .btn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
+  .btn.check{ font-size:20px; color:var(--navy-deep); background:var(--orange-bright); border-color:var(--orange); }
+  .btn.reset{ font-size:15px; color:var(--orange-pale); background:rgba(30,21,10,.72); border-color:rgba(246,207,148,.4); }
+
+  /* ---------- 火车（通车动画） ---------- */
+  .train{ position:absolute; z-index:20; width:78px; height:46px; transform:translate(-50%,-50%); opacity:0; pointer-events:none;
+    display:flex; align-items:center; justify-content:center; }
+  .train.run{ opacity:1; }
+  .train .loco{ position:relative; width:64px; height:34px; border-radius:6px 10px 6px 4px;
+    background:linear-gradient(165deg,#2e2450,#1a1636); border:2px solid var(--orange-bright);
+    box-shadow:0 6px 14px rgba(5,5,13,.6); }
+  .train .loco::before{ content:""; position:absolute; left:8px; top:-9px; width:14px; height:12px; border-radius:3px 3px 0 0;
+    background:#1a1636; border:2px solid var(--orange-bright); border-bottom:none; }
+  .train .loco::after{ content:""; position:absolute; right:6px; top:7px; width:16px; height:16px; border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, var(--orange-pale), var(--orange)); box-shadow:0 0 10px rgba(240,162,88,.7); }
+  .steam{ position:absolute; z-index:19; width:16px; height:16px; border-radius:50%; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(246,231,207,.75), rgba(246,231,207,0) 70%); pointer-events:none; opacity:0; }
+
+  /* ---------- toast ---------- */
+  /* ---------- 呓语（与归档页同一声音）---------- */
+  .whisper{ font-family:var(--fam-whisper);
+    font-size:28px; font-weight:700; letter-spacing:2.5px; line-height:1.5;
+    border:none; background:none; box-shadow:none; padding:0;
+    color:#3a2a16; text-shadow:0 5px 15px rgba(250,242,222,.2); }
+  .whisper b{ color:var(--seal); font-weight:700; }
+  .whisper.on-wood{ color:rgba(242,229,198,.92); text-shadow:0 5px 15px rgba(8,6,14,.2); }
+  .whisper.on-wood b{ color:#ffd9a0; }
+  @keyframes inkWrite{ from{ clip-path:inset(-25% 100% -25% -2%); opacity:.35; }
+                       to{   clip-path:inset(-25% -3% -25% -2%);  opacity:1; } }
+  .toast{ position:absolute; left:1235px; top:54px; transform:translateX(-50%); z-index:70;   /* 验证区(地图)水平居中：地图 650→1820 中心1235（旧 left:50%=画布中心960，偏离验证区275） */
+    opacity:0; transition:opacity var(--t3) ease; max-width:1000px; text-align:center; text-wrap:pretty; pointer-events:none; }
+  .toast.show{ opacity:1; animation:inkWrite .5s ease-out both; }
+  .toast.bad b, .toast.bad{ color:#f2c4b4; }
+
+  /* 通车结算覆盖层 .win/.wpanel 已移除：卷末结算改由「案卷总览」滑出承担 */
+  /* ====================== 暂停菜单 + 音量滑杆 ====================== */
+  .pause{ position:absolute; inset:0; z-index:112; display:flex; align-items:center; justify-content:center;
+    background:rgba(8,5,2,.62); opacity:0; visibility:hidden; transition:opacity var(--t1) ease; }
+  .pause.show{ opacity:1; visibility:visible; }
+  .pause-panel{ width:620px; max-width:86%;
+    background:repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.07) 37px 38px), linear-gradient(168deg,#efe2c2,#dcc699);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3);   /* 去掉暂停面板下的硬投影，只留外描边框 */
+    padding:34px 40px 28px; transform:translateY(10px) scale(.98); transition:transform var(--t1) ease; }
+  .pause.show .pause-panel{ transform:none; }
+  .pause-head{ font-size:29px; font-weight:400; letter-spacing:10px; color:var(--ink); text-align:center; padding-bottom:18px;
+    border-bottom:2px solid rgba(58,44,29,.3); }
+  .pause-head span{ display:block; margin-top:5px; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:5px; color:var(--ink-faint); font-weight:400; }
+  .pause-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 2px; border-bottom:1px solid rgba(58,44,29,.18); }
+  .pause-label{ font-size:18px; font-weight:700; letter-spacing:2px; color:var(--ink); flex:none; }
+  .pause-vol{ display:flex; align-items:center; gap:12px; flex:1; }
+  .vol-num{ flex:none; min-width:52px; text-align:right; font-family:var(--fam-ui-mono); font-size:19px; font-weight:700; color:var(--seal); }
+  .pause-btn{ display:block; width:100%; margin-top:14px; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui);
+    font-size:19px; font-weight:700; letter-spacing:3px; padding:13px; color:var(--ink);
+    background:rgba(255,250,238,.5); border:2px solid rgba(58,44,29,.4); transition:transform var(--t1), background var(--t1), border-color var(--t1), color var(--t1); }
+  .pause-btn:hover{ transform:translateY(-2px); background:rgba(255,250,238,.85); border-color:var(--seal); color:var(--seal); }
+  .pause-btn.primary{ background:linear-gradient(180deg,var(--orange-bright),var(--orange)); color:var(--navy-deep); border-color:rgba(58,44,29,.5); }
+  .pause-btn.primary:hover{ color:var(--navy-deep); filter:brightness(1.05); }
+  .pause-tip{ margin-top:16px; text-align:center; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:3px; color:var(--ink-faint); opacity:.7; }
+  /* 音量滑杆：与「设置」一致（原生 accent-color·seal 红） */
+  .vol-slider{ flex:1; accent-color:var(--seal); cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  .p-ck, .f-ck, .arch-sub, .arch-tab .at-rn, .arch-vol-h, .file .t-route i, .pause-head span{ display:none !important; }
+  /* 卷三→卷四：睁眼式眨眼过渡。初始眼睑合拢（黑场），载入后缓缓睁开 */
+  .sb-blink{ position:absolute; inset:0; z-index:130; pointer-events:none; }
+  .sb-blink{ display:none !important; }   /* 本卷转场已去掉（用户 2026-12-02） */
+  .sb-blink.done{ display:none; }
+  .sb-lid{ position:absolute; left:-2%; right:-2%; background:#000; z-index:10; pointer-events:none; }
+  .sb-lid-top{ top:0; height:64%; border-radius:0 0 50% 50% / 0 0 96px 96px; box-shadow:0 10px 30px rgba(0,0,0,.85); }
+  .sb-lid-bot{ bottom:0; height:40%; border-radius:50% 50% 0 0 / 70px 70px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.85); }
+  .sb-blink.open .sb-lid{ height:0; transition:height .46s cubic-bezier(.22,.61,.36,1); }  /* 睁眼：慢、舒展 */
+
+/* —— 四字体体系钉定 —— */
+body,#canvas{font-family:var(--fam-ui);}
+.file .file-inner{font-family:var(--fam-body);}
+.reg-note,.reg-note em{font-family:var(--fam-body);}
+.f-body,.qa-a,.qa-q{font-family:var(--fam-body);}
+/* 卷四沙盘·证物正文钉纳米老宋（.paper 优先级需 ≥ 扫描规则的 .paper .X）；标题.p-title 与代号.p-ck 除外 */
+.paper .p-body,.paper .rep-list,.paper .rep-tail,.paper .reg-main,.paper .reg-note,.paper .reg-note em,.paper .doc-kicker,.paper .p-cap{ font-family:var(--fam-body); }
+</style>
+<link rel="stylesheet" href="scripts/archive-catalog.css?v=f181">
+<link rel="stylesheet" href="scripts/dossier-dock.css?v=f321"><style>/* 案卷总览已撤：右上角入口与浮层不再显示 */#catTabs,#catOverlay{display:none !important}</style>
+</head>
+<body>
+<script>/* 预加载自定义光标 PNG：避免首次应用某光标时先闪现系统默认(兜底关键字)再换成 PNG */
+(function(){['idle','point','grab','grabbing','deny'].forEach(function(n){var i=new Image();i.src='assets/cursor-'+n+'.png';});})();</script>
+<div id="stage">
+  <div id="canvas">
+    <!-- 卷三眼神→卷四：承接上一幕闭眼，本页以「睁眼」眨眼过渡揭开 -->
+    <div class="sb-blink" id="sbBlink"><div class="sb-lid sb-lid-top"></div><div class="sb-lid sb-lid-bot"></div></div>
+    <div class="topbar">
+      <span data-i18n="sb.title">卷四　铁路站务材料</span>
+      <span class="r" data-i18n="ui.casebar">一九〇四　列车谋杀案</span>
+    </div>
+    <div class="page-hint ph-docs" id="phDocs" data-i18n="sb.hintRead">先看看这些纸上写了什么……</div>
+    <div class="page-hint ph-map" style="display:none" data-i18n="sb.hintPlace">把它放回那天该在的地方。</div>
+
+    <div class="layout">
+      <!-- 左：卷宗文书 -->
+      <div class="docs-col">
+        <div class="docs-body">
+          <div class="docs-main">
+            <div class="docs-tabs" id="docsTabs"></div>
+            <div class="docs-reader" id="docsReader"></div>
+          </div>
+        </div>
+        <!-- 道具架：分格文具盘（地形｜经手人 / 事件卡），已移出地图 -->
+        <div class="tray-shelf">
+          <div class="tray-group terr">
+            <div class="tg-h" data-i18n="sb.terrain">地形</div>
+            <div class="tg-slots" id="trayTerrain"></div>
+          </div>
+          <div class="tray-group pers">
+            <div class="tg-h" data-i18n="sb.personnel">经手人</div>
+            <div class="tg-slots" id="trayHeads"></div>
+          </div>
+          <div class="tray-group evt">
+            <div class="tg-h" data-i18n="sb.eventcard">事件卡</div>
+            <div class="tg-slots" id="trayEvents"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：地图沙盘 1170×880（道具架已移到左栏，地图整幅露出） -->
+      <div class="map-panel" id="mapPanel">
+        <div class="map-face" id="sbMapFace"></div>
+        <!-- 站位 / 段位 / 事件位 / 瓦片 由脚本注入 -->
+        <div class="train" id="train"><div class="loco"></div></div>
+        <div class="actions">
+          <div class="btn check" id="btnCheck" data-i18n="ui.startVerify" style="display:none">开始验证</div>
+          <div class="btn reset" id="btnReset" data-i18n="ui.reset">重置</div>
+        </div>
+        <div class="roll" id="sbRoll"><div class="roll-shade"></div></div>
+        <div class="scroll-hint whisper on-wood" id="sbScrollHint" data-i18n-html="sb.mapHint">把勘车图摊开来……<b>向左拖</b>。</div>
+      </div>
+    </div>
+
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div class="toast whisper on-wood" id="toast"></div>
+
+    <!-- 通车结算 .win/.wpanel 已移除：卷末结算改由「案卷总览」滑出承担 -->
+
+    <!-- 案卷总览　右上角单枚入口 -->
+    <div class="arch-tabs" id="catTabs">
+      <div class="arch-tab" id="catBtn">
+        <span class="at-rn">INDICE</span>
+        <span class="at-nm" data-i18n="ui.caseOverview">案卷总览</span>
+      </div>
+    </div>
+
+    <!-- 案卷总览浮层（只读　由 archive-catalog.js 渲染） -->
+    <div class="arch-overlay" id="catOverlay">
+      <div class="arch-dossier">
+        <div class="arch-head">
+          <div class="ah-l"><div class="arch-title" data-i18n="ui.caseOverview">案卷总览</div><div class="arch-sub">ARCHIVIO</div></div>
+          <div class="ah-r"><div class="arch-close" id="catClose">×</div></div>
+        </div>
+        <div class="arch-body">
+          <div class="arch-index" id="catIndex"></div>
+          <div class="arch-reader" id="catReader"></div>
+        </div>
+        <div class="arch-folders">
+          <div class="arch-folder active" data-i18n="overview.case1">第一宗</div>
+          <div class="arch-folder f-2" data-i18n="overview.case2">第二宗</div>
+          <div class="arch-folder f-3" data-i18n="overview.case3">第三宗</div>
+          <div class="arch-folder f-4" data-i18n="overview.case4">第四宗</div>
+        </div>
+        <div class="arch-toast" id="catToast"></div>
+      </div>
+    </div>
+
+    <!-- 暂停菜单（Esc 唤出；音量 / 继续 / 返回主菜单） -->
+    <div class="pause" id="pause">
+      <div class="pause-panel">
+        <div class="pause-head" data-i18n-html="ui.pauseHead">暂 停<span>PAUSA</span></div>
+        <div class="pause-row">
+          <div class="pause-label" data-i18n="set.volume">音量</div>
+          <div class="pause-vol">
+            <input type="range" min="0" max="100" step="1" id="pauseVol" class="vol-slider">
+            <span class="vol-num" id="pauseVolNum">50</span>
+          </div>
+        </div>
+        <div class="pause-row">
+          <div class="pause-label" data-i18n="set.sfx">音效</div>
+          <div class="pause-vol">
+            <input type="range" min="0" max="100" step="1" id="pauseSfx" class="vol-slider">
+            <span class="vol-num" id="pauseSfxNum">70</span>
+          </div>
+        </div>
+        <button class="pause-btn primary" id="pauseResume" data-i18n="ui.resumeCase">继续办案</button>
+        <button class="pause-btn" id="pauseHome" data-i18n="ui.mainmenu">返回主菜单</button>
+        <button class="pause-btn" id="pauseQuit" data-i18n="ui.quit">退出游戏</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="bgm" src="audio/archive-bgm.mp3" loop preload="auto"
+       disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"
+       crossorigin="anonymous"></audio>
+
+<script>
+/* ---------- 背景音乐（隔离，失败不影响玩法） ---------- */
+(function () {
+  var bgm = document.getElementById('bgm'); if (!bgm) return;
+  var targetVol = 0.35, fadedIn = false;
+  try {
+    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }catch(e){ return 50; } })();
+    targetVol = mv/100 * 0.7;   // 推进 ×0.7
+    bgm.volume = 0; bgm.disableRemotePlayback = true;   // 进卷四：从 0 淡入
+    bgm.addEventListener('error', function (e) { try { e.preventDefault(); } catch (x) {} }, true);
+  } catch (e) {}
+  function fadeIn(){ if(fadedIn) return; fadedIn = true; var t0=performance.now();
+    (function s(){ var k=Math.min(1,(performance.now()-t0)/1500); try{ bgm.volume = targetVol * k; }catch(e){} if(k<1) requestAnimationFrame(s); })(); }
+  var EVT = ['pointerdown','keydown','touchstart','click'];
+  function tryPlay(){ try{ var p=bgm.play(); if(p&&p.then){ p.then(function(){ fadeIn(); EVT.forEach(function(ev){ window.removeEventListener(ev,tryPlay); }); }).catch(function(){}); } else { fadeIn(); } }catch(e){} }
+  tryPlay(); EVT.forEach(function(ev){ window.addEventListener(ev,tryPlay); });
+})();
+/* ---------- 卷三→卷四：睁眼式眨眼过渡（承接上一幕闭眼） ---------- */
+(function(){
+  var b = document.getElementById('sbBlink'); if(!b) return;
+  // dev 刷新(URL 带 ?fresh) 直接睁眼、跳过开场眨眼黑幕，避免每次刷新都先黑约 0.7s；
+  // 真正的卷三→卷四过场走干净 URL(sandbox.html，无 fresh)，照常播放眨眼。
+  if(/[?&]fresh=/.test(location.search)){ b.classList.add('open'); b.classList.add('done'); return; }
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){   // 先确保闭合眼睑已绘制，避免先闪出画面
+    setTimeout(function(){ b.classList.add('open'); }, 150);            // 稍顿 → 缓缓睁眼
+    setTimeout(function(){ b.classList.add('done'); }, 150 + 560);      // 睁开后撤除覆盖层
+  }); });
+})();
+</script>
+<script src="scripts/i18n.js?v=f332"></script>
+<script src="scripts/i18n-ui.js?v=f302"></script>
+<script src="scripts/asset-resolve.js?v=f180"></script>
+<script src="scripts/archive-vols.js?v=f357"></script>
+<script src="scripts/archive-vols-case2.js?v=f58"></script>
+<script src="scripts/archive-cases.js?v=f002"></script>
+<script src="scripts/sandbox-data.js?v=f186"></script>
+<script src="scripts/sfx.js?v=f180"></script>
+<script src="scripts/sfx-samples.js?v=f182"></script>
+<script src="scripts/dossier-dock.js?v=f323"></script>
+<script src="scripts/archive-catalog.js?v=f321"></script>
+<!-- 事件簿:沙盘页也载入+挂载,使宗一卷四(沙盘)封缄走事件簿,与归档页一致 -->
+<script src="scripts/case-docs.js?v=42"></script>
+<script src="scripts/event-book.js?v=126"></script>
+<script>
+(function(){ if (!window.EventBook) return;
+  var mountIt = function(){ try { window.EventBook.mount(document.getElementById('canvas') || document.body); } catch(e){} };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', mountIt); else setTimeout(mountIt, 0);
+})();
+</script>
+<script src="scripts/sandbox.js?v=f338"></script>
+<!-- ========== 调试面板(仅本地开发可见;沙盘关也能跳宗/跳卷/速通,不必卡在沙盘里) ========== -->
+<script>
+(function(){
+  var h = location.hostname;
+  var isDev = h==='localhost' || h==='127.0.0.1' || h==='[::1]' || /\.localhost$/.test(h) || location.protocol==='file:';
+  /* 试玩链接:操作盘常开 */
+  var cur = 1;          // 沙盘(铁路勘车)固定属宗一
+  var SANDBOX_VI = (typeof window.MP_SANDBOX_VOL==='number' && window.MP_SANDBOX_VOL>=0) ? window.MP_SANDBOX_VOL : 3;   // 宗一沙盘卷下标(卷四=3)
+  var NAMES = {1:'一',2:'二',3:'三',4:'四',5:'五'};
+  var CN = ['一','二','三','四','五','六','七','八','九','十'];
+
+  function slot(){ try { var s=localStorage.getItem('missplaced_active_slot'); return (s==='1'||s==='2')?s:'1'; } catch(e){ return '1'; } }
+  function base1(){ return 'missplaced_s'+slot(); }   // 宗一无 _cN 命名空间
+
+  /* 跳到宗一第 M0 卷:前各卷记为已完成、清半成品,导航回归档页(落卷四→引擎会再路由回沙盘) */
+  function jumpVol(M0){
+    var b = base1();
+    try {
+      localStorage.setItem(b+'_curvol_v1', String(M0));
+      var done=[]; for(var i=0;i<M0;i++) done.push(i);
+      localStorage.setItem(b+'_archive_v1', JSON.stringify(done));
+      var p={}; try { p = JSON.parse(localStorage.getItem(b+'_progress_v1')||'{}')||{}; } catch(e){}
+      delete p[M0]; delete p[String(M0)];
+      localStorage.setItem(b+'_progress_v1', JSON.stringify(p));
+    } catch(e){}
+    location.href = 'archive.html?case=1';
+  }
+  /* 速通沙盘:标记本沙盘卷已完成 + 写待补过场,回归档页由引擎补播卷末过场→下一卷 */
+  function sandboxSkip(){
+    var b = base1();
+    try {
+      var done = (JSON.parse(localStorage.getItem(b+'_archive_v1')||'[]')||[]).map(Number);
+      if (done.indexOf(SANDBOX_VI)<0) done.push(SANDBOX_VI);
+      localStorage.setItem(b+'_archive_v1', JSON.stringify(done));
+      localStorage.setItem(b+'_pendinter_v1', String(SANDBOX_VI));   // 归档页 init 据此补播沙盘卷过场→下一卷
+    } catch(e){}
+    location.href = 'archive.html?case=1';
+  }
+
+  function mkBtn(txt, active, title){
+    var b = document.createElement('button');
+    b.textContent = txt; if (title) b.title = title;
+    b.style.cssText = 'cursor:pointer;border:1px solid #9a7a3e;border-radius:6px;padding:4px 9px;'
+      + "font:13px/1 'Songti SC','Noto Serif CJK SC',serif;letter-spacing:1px;"
+      + (active ? 'background:#b89450;color:#241a0c;font-weight:700;' : 'background:#3f2c17;color:#f0e0bf;');
+    if (!active){ b.onmouseenter=function(){ b.style.background='#5a3f22'; }; b.onmouseleave=function(){ b.style.background='#3f2c17'; }; }
+    return b;
+  }
+
+  var wrap = document.createElement('div');
+  wrap.id = 'devJump';
+  wrap.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:400;display:flex;flex-direction:column;gap:6px;'
+    + 'background:rgba(20,12,6,.86);border:1px solid #9a7a3e;border-radius:10px;padding:7px 10px;'
+    + "font:13px/1 'Songti SC','Noto Serif CJK SC',serif;color:#e9d6b0;box-shadow:0 6px 18px rgba(0,0,0,.5)";
+
+  /* 行一:跳宗(经归档页;宗三四五由归档页加载,从沙盘跳转一律可达) */
+  var r1 = document.createElement('div'); r1.style.cssText='display:flex;gap:6px;align-items:center;';
+  var lab1 = document.createElement('span'); lab1.textContent='跳宗'; lab1.style.cssText='opacity:.6;letter-spacing:2px;margin-right:2px'; r1.appendChild(lab1);
+  for (var n=1; n<=5; n++) (function(n){
+    var b = mkBtn('宗'+NAMES[n], n===cur, '跳转第'+NAMES[n]+'宗(接续其存档卷)');
+    b.onclick = function(){ location.href='archive.html?case='+n+'&seed=1'; };   // seed=1:到归档页后把这一宗之前的各宗记为已完成
+    r1.appendChild(b);
+  })(n);
+  wrap.appendChild(r1);
+
+  /* 行二:跳宗一的卷(当前=沙盘卷)+ 速通 */
+  var vols = window.VOLUMES || [];
+  var r2 = document.createElement('div'); r2.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:420px;';
+  var lab2 = document.createElement('span'); lab2.textContent='跳卷'; lab2.style.cssText='opacity:.6;letter-spacing:2px;margin-right:2px'; r2.appendChild(lab2);
+  for (var m=0; m<vols.length; m++) (function(m){
+    var b = mkBtn('卷'+(CN[m]||(m+1)), m===SANDBOX_VI, '跳到宗一卷'+(CN[m]||(m+1))+'(其前各卷记为已完成)');
+    b.onclick = function(){ jumpVol(m); };
+    r2.appendChild(b);
+  })(m);
+  var sp = mkBtn('⏩ 速通', false, '立即过关本沙盘卷,回归档页补播过场→下一卷');
+  sp.style.marginLeft='6px'; sp.style.background='#5a3010'; sp.style.borderColor='#c08030'; sp.style.color='#ffdca8';
+  sp.onmouseenter=function(){ sp.style.background='#7a4414'; }; sp.onmouseleave=function(){ sp.style.background='#5a3010'; };
+  sp.onclick = sandboxSkip;
+  r2.appendChild(sp);
+  wrap.appendChild(r2);
+
+  (document.body||document.documentElement).appendChild(wrap);
+})();
+</script>
+</body>
+</html>

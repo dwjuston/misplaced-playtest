@@ -1,0 +1,290 @@
+/* ===========================================================
+   archive-catalog.css — 案卷总览样式（自 archive.html 抽出，供沙盘等页复用）
+   逐字复制 .file/.f-*/doc-body/.arch-* 规则；变量(--seal 等)由所在页 :root 提供。
+   =========================================================== */
+  .file{ position:absolute; width:213px; height:288px; z-index:40; transform-origin:top left; cursor:url("../assets/cursor-point.png") 14 4,pointer;
+    transition:left .5s cubic-bezier(.34,.9,.32,1), top .5s cubic-bezier(.34,.9,.32,1),
+               transform .5s cubic-bezier(.34,.9,.32,1), opacity .35s ease;
+    will-change:left, top, transform; }
+  .file-inner{ position:absolute; inset:0; border:none; overflow:hidden; display:flex; flex-direction:column;
+    background:var(--art-card-letter) center/100% 100% no-repeat;
+    box-shadow:5px 6px 0 rgba(5,5,13,.38); transition:box-shadow .15s ease, outline-color .15s ease;
+    padding:26px 24px 22px; outline:0 solid rgba(224,122,50,0); }
+  .file.card-ticket .file-inner{ background-image:var(--art-card-ticket); }
+  /* 分类签：窄长燕尾书签——自纸卡上缘垂下的印红签条（顶端折痕 + 底端燕尾剪口 + 米字） */
+  .file .f-tag{ position:absolute; right:16px; top:0; width:20px; height:54px; border:none;
+    display:flex; align-items:center; justify-content:center; padding-bottom:9px;
+    font-family:var(--fam-ui); font-size:13px; font-weight:700; color:#f3e2c2;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.30) 0, rgba(0,0,0,.16) 3px, rgba(255,255,255,.12) 4px, transparent 6px),
+      linear-gradient(180deg, #93321f, var(--seal) 46%, #8a2d1c);
+    clip-path:polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,236,205,.22);
+    filter:drop-shadow(1.5px 2px 2.5px rgba(5,5,13,.4)); }
+  .file .f-ck{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); }
+  .file .f-title{ font-family:var(--fam-ui); margin-top:16px; font-size:23px; font-weight:400; letter-spacing:1px; color:var(--ink); line-height:1.25; }
+  .file .f-cap{ margin-top:6px; font-size:13px; color:var(--ink-faint); letter-spacing:1px; }
+  .file .f-cap em{ font-style:normal; font-weight:400; color:var(--seal); }   /* 副题里的人名标红（站长/车长） */
+  .file .f-rule{ margin:12px 0 10px; height:2px; background:rgba(58,44,29,.45); }
+  /* 正文容器：暂存区截顶只露开头；阅读区展开可滚动 */
+  .file .f-scroll{ position:relative; max-height:120px; overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 74%, transparent 100%);
+            mask-image:linear-gradient(180deg,#000 74%, transparent 100%); }
+  .file.in-read .f-scroll{ flex:1 1 auto; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; padding-right:7px;
+    -webkit-mask-image:none; mask-image:none; }
+  .file.in-read .f-scroll::-webkit-scrollbar{ width:6px; }
+  .file.in-read .f-scroll::-webkit-scrollbar-thumb{ background:rgba(58,44,29,.4); border-radius:var(--r1,3px); }
+  .file.in-read .f-scroll::-webkit-scrollbar-track{ background:rgba(58,44,29,.08); }
+  .file .f-body{ font-size:15px; line-height:1.64; color:var(--ink-soft); text-wrap:pretty; }
+  .file.in-read .f-body{ padding-bottom:8px; }
+  .file .f-body p{ margin:0 0 9px; }
+  .file .f-body p:last-child{ margin-bottom:0; }
+  .file .f-body em{ font-style:normal; font-weight:400; color:var(--seal); }
+  .file .f-sign{ margin-top:11px; text-align:right; font-size:13px; letter-spacing:1px; color:var(--ink-faint); }
+  /* 车票全文 */
+  .file .t-net{ font-size:13px; letter-spacing:2px; color:var(--ink-faint); }
+  .file .t-cls{ margin-top:3px; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); }
+  .file .t-route{ display:flex; align-items:flex-end; flex-wrap:wrap; gap:3px 8px; margin:11px 0; }
+  .file .t-route span{ font-size:22px; font-weight:400; color:var(--ink); }
+  .file .t-route i{ font-style:normal; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-faint); align-self:flex-end; padding-bottom:2px; }
+  .file .t-route b{ font-size:18px; color:var(--seal); align-self:center; }
+  .file .t-train{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-soft); }
+  .file .t-note{ margin-top:9px; font-size:13px; line-height:1.55; color:var(--ink-soft); }
+  .file .t-note b{ color:var(--seal); font-weight:400; }
+  .file .t-foot{ margin-top:9px; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-faint); }
+  .file .f-seal{ position:absolute; right:14px; bottom:12px; width:52px; height:52px; border-radius:50%; border:2px solid var(--seal); opacity:.32;
+    display:flex; align-items:center; justify-content:center; font-family:var(--fam-ui-mono); font-size:10px; letter-spacing:1px; color:var(--seal); text-align:center; transform:rotate(-11deg); }
+  /* 悬停/选中态 */
+  .file.top:hover .file-inner, .file.in-read:hover .file-inner{ box-shadow:7px 9px 0 rgba(5,5,13,.5); }
+  .file.top{ cursor:url("../assets/cursor-point.png") 14 4,pointer; }
+  .file.below{ cursor:url("../assets/cursor-point.png") 14 4,pointer; }   /* 暂存区平时一律同亮，不再默认压暗非最右（去高亮，只靠悬停时其余变暗） */
+  /* ⑥ 暂存区悬停「聚拢 + 亮暗」：过渡 350ms（位移/亮暗由 archive-multi 的 onPileHover 逐帧算，抬起不变） */
+  .file.top, .file.below{ transition:left .5s cubic-bezier(.34,.9,.32,1), top .5s cubic-bezier(.34,.9,.32,1), transform .35s cubic-bezier(.25,.9,.3,1), filter .35s ease; }
+  .file.selected .file-inner{ box-shadow:7px 9px 0 rgba(5,5,13,.5); }   /* 选中不再描橙框：靠聚光单独留亮 + 归档件抬起表达 */
+  /* ① 格上文件被选中：抬起 + 投影（材质·非发光） */
+  .file.archived.selected .file-inner{ transform:translateY(-11px); box-shadow:8px 13px 0 rgba(5,5,13,.55); }
+  /* ② 一笔画后错格：红墨闪两下 → 落定为红边（可取回） */
+  @keyframes badflash{ 0%{ box-shadow:inset 0 0 0 0 rgba(154,51,37,0); } 12%{ box-shadow:inset 0 0 0 3px var(--seal); } 28%{ box-shadow:inset 0 0 0 1px rgba(154,51,37,.25); } 46%{ box-shadow:inset 0 0 0 3px var(--seal); } 66%{ box-shadow:inset 0 0 0 1px rgba(154,51,37,.25); } 100%{ box-shadow:inset 0 0 0 2.5px var(--seal); } }
+  .node.archive.bad .ring{ box-shadow:inset 0 0 0 2.5px var(--seal); }
+  .node.archive.badflash .ring{ animation:badflash 1s ease; }
+  /* ① 错格上的文书也一起红：红边 + 红闪两下（材质·红墨） */
+  .file.badfile .file-inner{ outline:2.5px solid var(--seal); outline-offset:-3px; box-shadow:inset 0 0 42px rgba(154,51,37,.16), 7px 9px 0 rgba(5,5,13,.4); }
+  @keyframes fileredflash{ 0%{ box-shadow:inset 0 0 0 rgba(154,51,37,0), 7px 9px 0 rgba(5,5,13,.4); } 12%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), 7px 9px 0 rgba(5,5,13,.4); } 28%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), 7px 9px 0 rgba(5,5,13,.4); } 46%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), 7px 9px 0 rgba(5,5,13,.4); } 66%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), 7px 9px 0 rgba(5,5,13,.4); } 100%{ box-shadow:inset 0 0 42px rgba(154,51,37,.16), 7px 9px 0 rgba(5,5,13,.4); } }
+  .file.badflash .file-inner{ outline:2.5px solid var(--seal); outline-offset:-3px; animation:fileredflash 1s ease; }
+  /* ② 聚光·放置态（选中阅读件 / 先点空格）：亮选中件 + 所有归档格，其余（棋盘底板）压暗；
+     候选文书区（.top/.below）不压暗——点阅读区时还可以随时与案头对调 */
+  #canvas.spot-place #fileLayer .file:not(.archived):not(.top):not(.below){ filter:brightness(.55) saturate(.85); transition:filter .3s ease; }
+  #canvas.spot-place #fileLayer .file.in-read.selected{ filter:none !important; }   /* 被点那一份始终保持全亮 */
+  #canvas.spot-place .board-zone{ filter:brightness(.55); transition:filter .3s ease; }
+  #canvas.spot-place .node.slot{ filter:brightness(.55); transition:filter .3s ease; }   /* 非文件格随棋盘一并压暗 */
+  /* ② 聚光·取放态（先点空格 / 点选普通已填格）：暗暂存区+底板+slot，但阅读区全部保持亮（正要挑/取放的对象） */
+  #canvas.spot-cell #fileLayer .file:not(.archived):not(.in-read){ filter:brightness(.55) saturate(.85); transition:filter .3s ease; }
+  #canvas.spot-cell .board-zone{ filter:brightness(.55); transition:filter .3s ease; }
+  #canvas.spot-cell .node.slot{ filter:brightness(.55); transition:filter .3s ease; }
+  /* ② 聚光·纠错态（点选某个错误格）：亮所有错误格及其文书 + 阅读区剩余文件，其余压暗 */
+  #canvas.spot-wrong #fileLayer .file:not(.badfile):not(.in-read){ filter:brightness(.5) saturate(.82); transition:filter .3s ease; }
+  #canvas.spot-wrong .board-zone{ filter:brightness(.5); transition:filter .3s ease; }
+  #canvas.spot-wrong .node.archive:not(.bad){ filter:brightness(.42); transition:filter .3s ease; }
+  #canvas.spot-wrong .node.slot{ filter:brightness(.5); transition:filter .3s ease; }   /* 非文件格随棋盘一并压暗 */
+  /* 点棋盘文件格期间（取放态 / 纠错态）：候选文书区压暗且完全不吃交互——不悬停、不抬头、不可点 */
+  #canvas.spot-cell #fileLayer .file.top, #canvas.spot-cell #fileLayer .file.below,
+  #canvas.spot-wrong #fileLayer .file.top, #canvas.spot-wrong #fileLayer .file.below{
+    pointer-events:none; cursor:url("../assets/cursor-idle.png") 8 6,default; }
+  .file.in-read{ cursor:url("../assets/cursor-idle.png") 8 6,default; }   /* 阅读区预览卡＝折角翻页，非拖拽 → 笔尖（与 archive.html 一致，折角本身仍是「指」） */
+  /* 归档文书：穿透点击/按压到下方格子节点（node 已挂 onCellClick + onStrokeStart）。
+     须用 #fileLayer 提升优先级，否则被上方 #fileLayer .file{pointer-events:auto} 压回。
+     这样「文书覆盖处皆可选中该格 / 起笔」，不再只有格子边框可点。 */
+  #fileLayer .file.archived{ pointer-events:none; }
+  .file.archived .f-seal{ opacity:.5; }
+
+  .file .doc-kicker{ font-weight:400; font-size:15px; color:var(--ink); line-height:1.42; margin-bottom:9px; text-wrap:balance; }
+  .file .reg-list{ display:flex; flex-direction:column; gap:7px; }
+  .file .reg-row{ display:flex; flex-direction:column; gap:2px; padding:6px 9px; background:rgba(58,44,29,.06); border-left:3px solid rgba(154, 51, 37,.5); }
+  .file .reg-main{ font-size:15px; font-weight:400; color:var(--ink); letter-spacing:1px; }
+  .file .reg-note{ font-size:13px; color:var(--ink-soft); font-family:var(--fam-ui-mono); letter-spacing:.4px; }
+  .file .reg-note em{ font-style:normal; font-weight:400; color:var(--seal); font-family:var(--fam-ui); }
+  .file .rep-list{ margin:0; padding-left:21px; font-size:15px; line-height:1.62; color:var(--ink-soft); }
+  .file .rep-list li{ margin-bottom:8px; text-wrap:pretty; }
+  .file .rep-list li::marker{ color:var(--seal); font-weight:700; }
+  .file .rep-tail{ margin-top:6px; font-size:13px; color:var(--ink-faint); text-wrap:pretty; }
+  .file.k-regulation .doc-kicker{ letter-spacing:1px; }
+
+  /* ====================== 卷五 · 问询笔录（Q&A） ====================== */
+  .file .qa-list{ display:flex; flex-direction:column; gap:6px; }
+  .file .qa-q, .file .qa-a{ display:flex; gap:7px; font-size:15px; line-height:1.5; text-wrap:pretty; }
+  .file .qa-q b, .file .qa-a b{ flex:none; width:17px; height:17px; margin-top:2px; display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; border-radius:var(--r1,3px); font-family:var(--fam-ui); }
+  .file .qa-q b{ color:var(--ink-faint); border:1px solid rgba(107,87,59,.55); }
+  .file .qa-a b{ color:var(--cream); background:var(--seal); }
+  .file .qa-q{ color:var(--ink-soft); }
+  .file .qa-a{ color:var(--ink); margin-bottom:5px; }
+  .file .qa-q em, .file .qa-a em{ font-style:normal; font-weight:400; color:var(--seal); }
+
+  .arch-tabs{ position:absolute; top:50px; right:10px; z-index:66; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+  .arch-tab{ position:relative; width:96px; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:url("../assets/cursor-point.png") 14 4,pointer;
+    padding:8px 8px 9px; text-align:center;
+    background:linear-gradient(180deg,#f1e6c7,#dcc699); color:var(--ink);
+    border:2px solid rgba(58,44,29,.5); border-top:5px solid var(--seal);
+    box-shadow:var(--s1,0 3px 10px rgba(20,13,5,.5)); transition:transform .16s ease, box-shadow .16s ease; }
+  .arch-tab:hover{ transform:translateX(-6px); box-shadow:var(--s2,0 9px 22px rgba(5,5,13,.5)); }
+  .arch-tab .at-rn{ font-family:var(--fam-ui-mono); font-size:13px; font-weight:700; letter-spacing:2px; color:var(--seal); }
+  .arch-tab .at-nm{ font-size:15px; font-weight:700; letter-spacing:2px; }
+  .arch-tab .at-count{ margin-top:4px; padding-top:5px; width:100%; border-top:1px dashed rgba(58,44,29,.4);
+    font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-soft); }
+  .arch-tab .at-seal{ position:absolute; right:6px; top:5px; font-size:13px; color:var(--good); font-weight:700; }
+  .arch-tab.pulse{ animation:archPulse 1.3s ease-out; }
+  @keyframes archPulse{ 0%{ box-shadow:0 0 0 0 rgba(224,122,50,.65), 0 6px 16px rgba(5,5,13,.45); }
+    60%{ box-shadow:0 0 0 16px rgba(224,122,50,0), 0 6px 16px rgba(5,5,13,.45); }
+    100%{ box-shadow:0 6px 16px rgba(5,5,13,.45); } }
+
+  /* 飞入的目录页 */
+  .arch-fly{ position:absolute; z-index:92; width:150px; height:188px; pointer-events:none;
+    background:linear-gradient(180deg,#f3e9cf,#dcc699); border:2px solid rgba(58,44,29,.5);
+    box-shadow:var(--s2,0 9px 22px rgba(5,5,13,.5)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
+    transition:left .85s cubic-bezier(.5,.05,.2,1), top .85s cubic-bezier(.5,.05,.2,1),
+               transform .85s cubic-bezier(.5,.05,.2,1), opacity .35s ease .5s; }
+  .arch-fly .af-rn{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); font-weight:700; }
+  .arch-fly .af-nm{ font-size:21px; font-weight:700; letter-spacing:4px; color:var(--ink); }
+  .arch-fly .af-line{ width:48%; height:2px; background:rgba(58,44,29,.4); }
+
+  /* ====================== 档案查阅面板 ====================== */
+  .arch-overlay{ position:absolute; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding-right:44px;
+    background:rgba(8,6,24,.76); opacity:0; pointer-events:none; transition:opacity .35s ease; }
+  .arch-overlay.show{ opacity:1; pointer-events:auto; }
+  .arch-dossier{ position:relative; width:1280px; height:768px; display:flex; flex-direction:column;
+    background:linear-gradient(168deg,#f1e6c7,#ddc795); border:3px solid var(--ink-soft);
+    box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 6px rgba(58,44,29,.16);
+    transform:translateY(16px) scale(.985); transition:transform .35s cubic-bezier(.2,.9,.3,1.1); }
+  .arch-overlay.show .arch-dossier{ transform:none; }
+  /* 案宗页签：右缘竖排四枚，各 1/4 高、上下相接铺满整条边（宗一激活，宗二–四空置渐暗） */
+  .arch-folders{ position:absolute; right:-44px; top:0; height:100%; width:44px; display:flex; flex-direction:column; }
+  .arch-folder{ flex:1; display:flex; align-items:center; justify-content:center; cursor:url("../assets/cursor-point.png") 14 4,pointer;
+    writing-mode:vertical-rl; text-orientation:upright; letter-spacing:4px; font-size:16px; font-weight:700;
+    font-family:var(--fam-ui); color:#c9a869;
+    background:linear-gradient(90deg,#4a3620,#33240f); border:1px solid #6b5331; border-left:none;
+    box-shadow:5px 4px 9px rgba(5,5,13,.3); transition:color .15s, filter .15s; }
+  .arch-folder:first-child{ border-radius:0 var(--r2,8px) 0 0; }
+  .arch-folder:last-child{ border-radius:0 0 var(--r2,8px) 0; }
+  .arch-folder + .arch-folder{ border-top:none; }
+  .arch-folder.active{ background:linear-gradient(90deg,#efe4c6,#e2d0a4); color:var(--seal); }
+  .arch-folder.f-2{ filter:brightness(.9); }
+  .arch-folder.f-3{ filter:brightness(.8); }
+  .arch-folder.f-4{ filter:brightness(.7); }
+  .arch-folder:not(.active):hover{ color:#f0dcae; }
+  /* 案宗提示气泡 */
+  .arch-toast{ position:absolute; left:50%; bottom:26px; transform:translate(-50%,8px);
+    background:rgba(36,26,15,.94); color:#f0dcae; padding:9px 24px; border:1px solid #6b5331; border-radius:var(--r1,3px);
+    font-family:var(--fam-ui); font-size:15px; letter-spacing:2px; opacity:0; pointer-events:none;
+    box-shadow:var(--s2,0 9px 22px rgba(5,5,13,.5)); transition:opacity .2s, transform .2s; z-index:6; }
+  .arch-toast.show{ opacity:1; transform:translate(-50%,0); }
+  .arch-head{ display:flex; align-items:center; justify-content:flex-end; padding:14px 24px 6px; }
+  .arch-head .ah-l{ display:none; }   /* 去「案卷总览」标题字（仅留关闭键） */
+  .arch-title{ font-size:24px; font-weight:700; letter-spacing:5px; color:var(--ink); }
+  .arch-sub{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:3px; color:var(--seal); }
+  .arch-close{ cursor:url("../assets/cursor-point.png") 14 4,pointer; font-size:30px; line-height:1; color:var(--ink-faint); padding:0 6px; transition:color .15s, transform .15s; }
+  .arch-close:hover{ color:var(--seal); transform:scale(1.1); }
+  .arch-head .ah-r{ display:flex; align-items:center; gap:18px; }
+
+  /* ====================== 暂停菜单 ====================== */
+  .pause{ position:absolute; inset:0; z-index:112; display:flex; align-items:center; justify-content:center;
+    background:rgba(8,5,2,.62); opacity:0; visibility:hidden; transition:opacity .25s ease; }
+  .pause.show{ opacity:1; visibility:visible; }
+  .pause-panel{ width:620px; max-width:86%;
+    background:repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.07) 37px 38px), linear-gradient(168deg,#efe2c2,#dcc699);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3);   /* 去掉暂停面板下的硬投影，只留外描边框 */
+    padding:34px 40px 28px; transform:translateY(10px) scale(.98); transition:transform .25s ease; }
+  .pause.show .pause-panel{ transform:none; }
+  .pause-head{ font-size:29px; font-weight:400; letter-spacing:10px; color:var(--ink); text-align:center; padding-bottom:18px;
+    border-bottom:2px solid rgba(58,44,29,.3); }
+  .pause-head span{ display:block; margin-top:5px; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:5px; color:var(--ink-faint); font-weight:400; }
+  .pause-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px 2px; border-bottom:1px solid rgba(58,44,29,.18); }
+  .pause-label{ font-size:18px; font-weight:700; letter-spacing:2px; color:var(--ink); }
+  .pause-seg{ display:flex; border:2px solid rgba(58,44,29,.45); border-radius:var(--r1,3px); overflow:hidden; }
+  .pause-seg-btn{ cursor:url("../assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; letter-spacing:2px; padding:6px 20px; border:none;
+    background:transparent; color:var(--ink-soft); transition:background .15s, color .15s; }
+  .pause-seg-btn.active{ background:var(--ink-soft); color:var(--cream); }
+  .pause-btn{ display:block; width:100%; margin-top:14px; cursor:url("../assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui);
+    font-size:19px; font-weight:700; letter-spacing:3px; padding:13px; color:var(--ink);
+    background:rgba(255,250,238,.5); border:2px solid rgba(58,44,29,.4); transition:transform .12s, background .15s, border-color .15s, color .15s; }
+  .pause-btn:hover{ transform:translateY(-2px); background:rgba(255,250,238,.85); border-color:var(--seal); color:var(--seal); }
+  .pause-btn.primary{ background:linear-gradient(180deg,var(--orange-bright),var(--orange)); color:var(--navy-deep); border-color:rgba(58,44,29,.5); }
+  .pause-btn.primary:hover{ color:var(--navy-deep); filter:brightness(1.05); }
+  .pause-tip{ margin-top:16px; text-align:center; font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:3px; color:var(--ink-faint); opacity:.7; }
+  .arch-body{ flex:1; display:flex; min-height:0; }
+  .arch-index{ flex:0 0 384px; overflow-y:auto; padding:20px 14px 20px 24px; border-right:2px solid rgba(58,44,29,.28); }
+  .arch-vol{ margin-bottom:26px; }
+  .arch-vol.current{ position:relative; }
+  .arch-vol-h{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); margin-bottom:3px; }
+  /* 分级 · 一级：卷标题（朱红侧标 + 实线分隔，醒目） */
+  .arch-vol-top{ position:relative; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-bottom:9px; padding:0 0 8px 13px; border-bottom:1px solid rgba(122,48,34,.42); }
+  .arch-vol-top::before{ content:""; position:absolute; left:0; top:2px; bottom:9px; width:4px; border-radius:1px; background:var(--seal); }
+  .arch-vol.locked .arch-vol-top::before{ background:rgba(122,48,34,.32); }
+  .arch-vol-t{ font-size:19.5px; font-weight:700; letter-spacing:2px; color:var(--ink); }
+  .arch-vol.locked .arch-vol-t{ color:var(--ink-soft); }
+  .arch-go{ flex:none; cursor:url("../assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px;
+    color:var(--paper); background:var(--seal); border:2px solid #7d2b1c; padding:5px 13px; white-space:nowrap;
+    box-shadow:3px 3px 0 rgba(5,5,13,.4); transition:transform .1s, box-shadow .1s; }
+  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(5,5,13,.5); }
+  .arch-go:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(5,5,13,.4); }
+  .arch-go.done{ background:var(--purple-deep); border-color:var(--purple); }
+  .arch-go.cur{ background:var(--good); border-color:#3f6646; }
+  /* 已封缄卷：以静态标牌代替「前往」按钮，示意仅供清单页查阅、不可跳回归档界面 */
+  .arch-done-tag{ flex:none; align-self:center; white-space:nowrap;
+    font-family:var(--fam-ui-mono); font-size:13px; font-weight:700; letter-spacing:1.5px;
+    color:var(--purple); background:rgba(91,72,120,.1); border:1px solid rgba(91,72,120,.5);
+    border-radius:var(--r1,3px); padding:5px 12px; }
+  .arch-st{ font-family:var(--fam-ui-mono); font-weight:700; letter-spacing:1px; }
+  .arch-st.done{ color:var(--good); } .arch-st.prog{ color:var(--orange); } .arch-st.idle{ color:var(--ink-faint); }
+  /* 分级 · 二级：文书条目（缩进悬于卷标之下 + 细导轨，从属清晰） */
+  .arch-entry{ display:flex; align-items:baseline; gap:10px; cursor:url("../assets/cursor-point.png") 14 4,pointer; padding:7px 10px 7px 15px; margin:0 0 2px 13px;
+    border-left:2px solid rgba(58,44,29,.16); transition:background .14s, border-color .14s; }
+  .arch-entry:hover{ background:rgba(58,44,29,.07); }
+  .arch-entry.active{ background:rgba(154, 51, 37,.12); border-left-color:var(--seal); }
+  .arch-entry.locked{ cursor:url("../assets/cursor-idle.png") 8 6,default; opacity:.52; }
+  .arch-entry.locked:hover{ background:none; }
+  .arch-entry.locked .ae-t{ color:var(--ink-faint); font-weight:400; }
+  .arch-entry .ae-lock{ margin-left:auto; align-self:center; flex:none;
+    font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:1px; color:var(--ink-faint);
+    border:1px solid rgba(107,87,59,.4); border-radius:var(--r1,3px); padding:1px 7px; }
+  .arch-entry .ae-no{ font-size:15px; font-weight:700; color:var(--seal); flex:none; min-width:15px; text-align:center; }
+  .arch-entry.locked .ae-no{ color:var(--ink-faint); }
+  .arch-entry .ae-t{ font-size:15px; font-weight:600; color:var(--ink); line-height:1.3; }
+  .arch-entry .ae-n{ display:block; font-size:13px; color:var(--ink-faint); margin-top:2px; font-weight:400; letter-spacing:.5px; }
+  .arch-reader{ flex:1; overflow-y:auto; padding:24px 44px; display:flex; justify-content:center; align-items:safe center; }
+  .arch-reader .arch-empty{ margin:auto; font-family:var(--fam-ui-mono); letter-spacing:3px; color:var(--ink-faint); opacity:.6; font-size:15px; text-align:center; }
+  .arch-index::-webkit-scrollbar, .arch-reader::-webkit-scrollbar{ width:8px; }
+  .arch-index::-webkit-scrollbar-thumb, .arch-reader::-webkit-scrollbar-thumb{ background:rgba(58,44,29,.34); border-radius:var(--r1,3px); }
+
+  /* 档案阅读卡：复用 .file 正文样式，但解除绝对定位/固定尺寸 */
+  /* 文书竖版·近真实纸样（去标题下副题与横线、保留段前段后留空、尽量一屏放下）；票据例外走横版 */
+  .arch-reader .file.af{ position:static; width:520px; max-width:100%; height:auto; transform:none; cursor:url("../assets/cursor-idle.png") 8 6,default; z-index:auto; transition:none; }
+  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:6px 7px 0 rgba(5,5,13,.3); padding:40px 46px; outline:none; min-height:648px; }
+  /* 票据：横版（近真实车票副联比例，宽而矮） */
+  .arch-reader .file.af.card-ticket{ width:600px; }
+  .arch-reader .file.af.card-ticket .file-inner{ min-height:372px; padding:34px 48px; }
+  /* 标题下摘要与横线：仅家书/车票/观光手册去除；报纸(news)与公文(note/notice/regulation/register/report/transcript)保留标头 */
+  .file.k-letter .f-cap, .file.k-letter .f-rule,
+  .file.k-ticket .f-cap, .file.k-ticket .f-rule,
+  .file.k-guide  .f-cap, .file.k-guide  .f-rule{ display:none !important; }
+  .file.k-letter .f-scroll, .file.k-ticket .f-scroll, .file.k-guide .f-scroll{ margin-top:16px; }
+  /* 案卷总览专用：文件纸张换成手作纸纹理 paper1/2/3（按文书轮换，避免雷同；覆盖卡片底图） */
+  .arch-reader .file.af.af-p1 .file-inner{ background:url("../assets/paper1.png") center/cover no-repeat; }
+  .arch-reader .file.af.af-p2 .file-inner{ background:url("../assets/paper2.png") center/cover no-repeat; }
+  .arch-reader .file.af.af-p3 .file-inner{ background:url("../assets/paper3.png") center/cover no-repeat; }
+  .arch-reader .file.af .f-scroll{ max-height:none; overflow:visible; flex:none; -webkit-mask-image:none; mask-image:none; }
+  .arch-reader .file.af .f-title{ font-size:30px; }
+  /* 卷二地图卷：总览右栏地图预览 + 站名（宋体·印在地图上，与卷四一致） */
+  .arch-reader .arch-map{ position:relative; width:100%; max-width:680px; margin:auto; }
+  .arch-reader .arch-map img{ display:block; width:100%; height:auto; border:2px solid rgba(58,44,29,.55); border-radius:var(--r1,3px); box-shadow:var(--s2,0 9px 22px rgba(5,5,13,.5)); }
+  .arch-reader .am-station{ position:absolute; transform:translate(-50%,6px); white-space:nowrap; pointer-events:none;
+    font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px; color:#3a2416;
+    text-shadow:0 1px 2px rgba(246,236,208,.95), 0 0 5px rgba(246,236,208,.9), 0 0 1px #f6ecd0; }
+  .arch-reader .file.af .f-body{ font-size:16px; line-height:1.7; }
+  .arch-reader .file.af .f-seal{ width:62px; height:62px; }
+
+/* —— 四字体体系钉定 —— */
+body,#canvas{font-family:var(--fam-ui);}
+.file .file-inner{font-family:var(--fam-body);}
+.reg-note,.reg-note em{font-family:var(--fam-body);}
+.f-body,.qa-a,.qa-q{font-family:var(--fam-body);}
