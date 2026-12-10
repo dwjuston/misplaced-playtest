@@ -741,7 +741,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .file .f-body em{ font-style:normal; font-weight:400; color:var(--seal); }
   .f-inl-sign{ display:block; text-align:right; margin-top:.35em; }
   .f-big{ display:block; text-align:center; font-size:1.9em; line-height:1.3; letter-spacing:.12em; font-weight:700; margin:.25em 0; text-indent:0; }   /* 告示上单独占一行的大字(悬赏通告的年纪) */   /* 登记表某一栏里的落款：单独一行、靠右，不和正文同行 */
-  .f-pgbreak{ height:0; }   /* 从这里另起一页（pager.js） */
+  .f-pgbreak{ height:0; }
+  .f-encl .f-encl-k{ display:inline-block; margin:0 0 .5em; padding:1px 8px; border:1px solid #9a2f22; color:#9a2f22; border-radius:3px; font-size:.8em; letter-spacing:.2em; }   /* 随信附页(线人回信里夹的抄件) */
+  .f-encl p{ text-indent:0 !important; }   /* 从这里另起一页（pager.js） */
   .file .f-sign{ margin-top:10px; text-align:right; font-size:13px; letter-spacing:1px; color:var(--ink-faint); }   /* 落款段前 10 */
   .f-letterdate{ margin-top:3px; text-align:right; letter-spacing:1px; color:var(--ink-faint); }   /* 信件：日期在落款之下（中式书信） */
   .file .f-letterdate{ font-size:13px; }   /* 阅读区（非大字版）：日期字号与落款(f-sign 13px)统一，避免同封书信大小不一 */
@@ -894,6 +896,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.qb-on #qBook{ opacity:1; pointer-events:auto; transform:none; }
   #qBook .qb-cov{ position:absolute; inset:0; border-radius:10px; background:linear-gradient(180deg,#4d2d1b,#391f11); box-shadow:0 18px 40px rgba(0,0,0,.55); }
   #qBook .qb-cov::after{ content:''; position:absolute; left:616px; top:6px; bottom:6px; width:12px; background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08),rgba(0,0,0,.45)); }
+  #qBook::after{ content:''; position:absolute; left:582px; top:14px; width:80px; height:796px; z-index:6; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='796'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='286' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='286' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='398' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='398' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='510' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='510' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 线人本订口上的三只活页环,两边纸上各打一个孔 */
   #qBook .qb-pg{ position:absolute; top:14px; width:600px; height:796px; background:linear-gradient(180deg,#f3ead0,#e7dab8); color:#342a1e; overflow:hidden; }
   #qBook .qb-pg.l{ left:16px; border-radius:6px 2px 2px 6px; box-shadow:inset -22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
   #qBook .qb-pg.r{ left:628px; border-radius:2px 6px 6px 2px; box-shadow:inset 22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
@@ -955,16 +958,22 @@ body,#canvas{font-family:var(--fam-ui);}
   #sBook .sb-nav{ flex:none; width:42px; height:84px; line-height:84px; text-align:center; font-size:18px; color:#7a5520; visibility:hidden; cursor:url("assets/cursor-point.png") 14 4,pointer; }
   #sBook .sb-nav.show{ visibility:visible; }
   #sBook .sb-nav.show:hover{ background:rgba(122,85,32,.14); }
-  #sBook .sb-page{ position:absolute; left:37px; top:94px; width:546px; height:704px; background:#eadfc6; border-radius:3px 9px 9px 3px; box-shadow:0 14px 30px rgba(0,0,0,.55), inset 12px 0 16px -9px rgba(90,60,30,.45), inset 0 0 50px rgba(120,90,50,.18); }
+  #sBook .sb-page{ position:absolute; left:37px; top:94px; width:546px; height:704px; background:#eadfc6; border-radius:3px 3px 9px 9px; box-shadow:0 14px 30px rgba(0,0,0,.55), inset 0 12px 16px -9px rgba(90,60,30,.45), inset 0 0 50px rgba(120,90,50,.18); }
   #sBook .sb-ttl{ position:absolute; left:0; right:0; top:18px; text-align:center; font-size:22px; letter-spacing:.3em; color:#4a3a26; pointer-events:none; }   /* 画本页顶的题字(用户 2026-12-10) */
-  #sBook .sb-page::before{ content:''; position:absolute; left:-9px; top:0; bottom:0; width:11px; background:#3a2415; border-radius:4px 0 0 4px; }
+  #sBook .sb-page::before{ content:''; position:absolute; left:0; right:0; top:-12px; height:15px; background:#3a2415; border-radius:5px 5px 0 0; z-index:4; }   /* 装订在上边:画本是上翻的(用户 2026-12-11) */
+  #sBook .sb-page::after{ content:''; position:absolute; left:0; top:-26px; width:546px; height:44px; z-index:5; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='546' height='44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='109' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='273' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='437' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 三只活页环(环扣式活页夹 1886 年已有;线圈本要到 1920 年代,不用) */
   #sBook .sb-page canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  #sBook .sb-over{ display:none; position:absolute; left:0; right:96px; top:-44px; height:36px; z-index:3; box-sizing:border-box; padding:0 16px; line-height:34px; font-size:15px; letter-spacing:.1em; color:#5a4830; background:linear-gradient(180deg,#d6c9a8,#e4d8ba); border-radius:8px 8px 0 0; border:1px solid rgba(70,48,24,.45); border-bottom:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }   /* 翻上去的那几张:背面朝外搭在线圈上面,页码写在上头(用户 2026-12-11:上翻页要画出来,别和别的叠在一起) */
+  #sBook .sb-over.show{ display:block; }
+  #sBook .sb-over.none{ background:none; border-color:transparent; color:#e6d5ae; cursor:default; pointer-events:none; }   /* 还没有翻上去的:只剩页码 */
+  #sBook .sb-sheet{ position:absolute; inset:0; z-index:3; background:#eadfc6; border-radius:3px 3px 9px 9px; transform-origin:50% 0; pointer-events:none; box-shadow:0 10px 22px rgba(0,0,0,.4), inset 0 0 50px rgba(120,90,50,.18); }   /* 翻页时掀起来/落下去的那一张(画本上翻,用户 2026-12-11) */
   #sBook .sb-tray{ position:absolute; left:10px; top:804px; width:600px; height:48px; border-radius:6px; background:rgba(0,0,0,.28); box-shadow:inset 0 2px 6px rgba(0,0,0,.5); }
   #sBook .sb-msg{ position:absolute; left:336px; right:10px; top:0; height:48px; display:flex; align-items:center; font-size:15px; line-height:1.3; color:#e6d5ae; }
   #sBook .sb-shut{ position:absolute; right:14px; top:-30px; height:34px; padding:0 16px; line-height:32px; border-radius:8px 8px 0 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #sBook .sb-pgs{ display:none; position:absolute; left:38px; top:-30px; height:34px; padding:0 6px; line-height:32px; border-radius:8px 8px 0 0; background:#3a2415; color:#f0e0bf; font-size:15px; letter-spacing:.1em; font-family:var(--fam-ui); }
+  #sBook .sb-pgs{ display:none; position:absolute; left:38px; top:-34px; height:38px; padding:0 14px; line-height:36px; white-space:nowrap; border-radius:8px 8px 0 0; background:#3a2415; color:#f0e0bf; font-size:15px; letter-spacing:.1em; font-family:var(--fam-ui); }
   #sBook .sb-pgs.show{ display:block; }
-  #sBook .sb-pp{ display:inline-block; width:34px; text-align:center; cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  #sBook .sb-pp{ display:inline-block; padding:0 12px; text-align:center; border-radius:6px; cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  #sBook .sb-pp:hover{ background:rgba(240,224,191,.18); }
   #sBook .sb-pp.off{ opacity:.25; pointer-events:none; }
   #sbPen, #sbRub{ display:none; position:fixed; left:0; top:0; pointer-events:none; transform-origin:0 0; will-change:transform; }
   #sbPen{ width:300px; height:200px; z-index:76; filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
@@ -2473,9 +2482,9 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f358"></script>
-<script src="scripts/archive-vols-case2.js?v=f88"></script>
-<script src="scripts/archive-vols-case3.js?v=f129"></script>
-<script src="scripts/archive-vols-case4.js?v=f124"></script>
+<script src="scripts/archive-vols-case2.js?v=f89"></script>
+<script src="scripts/archive-vols-case3.js?v=f130"></script>
+<script src="scripts/archive-vols-case4.js?v=f125"></script>
 <script src="scripts/archive-vols-case5.js?v=f88"></script>
 <script src="scripts/trial.js?v=f28"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=15"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
@@ -2489,9 +2498,9 @@ body,#canvas{font-family:var(--fam-ui);}
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=42"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
 <script src="scripts/event-book.js?v=126"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
-<script src="scripts/sketchbook.js?v=19"></script>
+<script src="scripts/sketchbook.js?v=20"></script>
 <script src="scripts/hunt-print.js?v=2"></script>
-<script src="scripts/archive-multi.js?v=f570"></script>
+<script src="scripts/archive-multi.js?v=f575"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

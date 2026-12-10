@@ -204,6 +204,20 @@
     ctx.beginPath(); ctx.moveTo(46, 790); ctx.bezierCurveTo(52, 600, 120, 520, 244, 484); ctx.moveTo(574, 790); ctx.bezierCurveTo(568, 600, 500, 520, 376, 484); ctx.stroke();
     ctx.restore();
   }
+  var blank = false, turnT = 0;                      // blank=眼下这一页是画完上一页后自动翻出来的新页,还没有哪一句落在它上面
+  function grp(s) { var i = STEPS.indexOf(s), a = i, b = i + 1; while (a > 0 && !STEPS[a].newPage) a--; while (b < STEPS.length && !STEPS[b].newPage) b++; return STEPS.slice(a, b).filter(function (x) { return x.at; }); }   // 画在同一页上的那几句
+  function pgOf(s) { var st = ST[s.id]; if (st.pg != null) return Math.min(st.pg, pages.length); var g = 0; STEPS.slice(0, STEPS.indexOf(s) + 1).forEach(function (x, i) { if (i && x.newPage) g++; }); return Math.min(g, pages.length); }   // 这一句画在第几页(旧存档没记:照顺序估)
+  /* 一页的内容画完了,自己翻到新的一页(用户 2026-12-11):人带过去,装束不带。后面再没有要另起一页的话就不翻。 */
+  function turn() {
+    clearTimeout(turnT); turnT = 0;
+    if (blank || !LAYERS.some(function (d) { return L[d.id].shown; })) return false;
+    var here = STEPS.filter(function (x) { return x.at && ST[x.id].done && pgOf(x) === pages.length; }); if (!here.length) return false;
+    if (!here.every(function (x) { return grp(x).every(function (k) { return ST[k.id].done; }); })) return false;
+    if (!STEPS.some(function (x) { return x.at && x.newPage && !ST[x.id].done && !ST[x.id].paged; })) return false;
+    if (o.onTurn) o.onTurn();
+    pages.push(flags()); WEAR.forEach(function (id) { var l = L[id]; if (l.shown) { fresh(l); l.shown = false; } });
+    blank = true; view = null; dirty = true; say('这一页画完了，翻到新的一页。前面的随时可以翻回去看。'); renderSteps(); return true;
+  }
   var pages = [], view = null;                       // pages=前面各页(只记每层画完/擦掉);view=正在翻看的那一页(null=眼下这一页)
   function eff(id) {                                 // 这一层眼下该怎么画:翻看旧页时照那一页的记录,整层画出或不画
     var l = L[id]; if (!view) return l; var f = view[id] || '';
@@ -281,7 +295,7 @@
   }
   function finish(s) {
     if (!s) { begun().forEach(finish); return; }
-    if (!sPend(s).length && s.draw.every(function (id) { return L[id].done && !L[id].gone; })) { ST[s.id].done = true; act = act.filter(function (id) { return id !== s.id; }); say(s.ok); renderSteps(); }
+    if (!sPend(s).length && s.draw.every(function (id) { return L[id].done && !L[id].gone; })) { ST[s.id].done = true; ST[s.id].pg = pages.length; act = act.filter(function (id) { return id !== s.id; }); say(s.ok); renderSteps(); clearTimeout(turnT); turnT = setTimeout(turn, 1600); }
   }
   function erase(x0, y0, x1, y1) {
     var n = 0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
@@ -371,6 +385,8 @@
     var st = ST[s.id], np = false; if (st.begun) return true;
     var busy = STEPS.filter(function (k) { return k.newPage && k.id !== s.id && ST[k.id].paged && !ST[k.id].done; })[0];
     if (s.newPage && busy) { say('前面那一页还没改完，先把它画完。'); return false; }   // 新的一页还没改完,不再往后抄
+    if (s.newPage && !st.paged && turnT) turn();     // 上一页刚画完、还没来得及翻:先翻过去
+    if (s.newPage && !st.paged && blank) { st.paged = true; blank = false; np = true; }   // 已经自动翻出了新的一页:就画在它上面
     if (s.newPage && !st.paged) { st.paged = true; if (LAYERS.some(function (d) { return L[d.id].shown; })) { pages.push(flags()); np = true; WEAR.forEach(function (id) { var l = L[id]; if (l.shown) { fresh(l); l.shown = false; } }); } }   // 另起一页:只把人带过去(身形、脸、眼罩、年纪),上一个人看见的帽子衣裳不带——各人眼里的装束各是各的
     s.draw.forEach(function (lid) { var l = L[lid]; if (!l.shown || (s.redraw && l.gone)) fresh(l); });   // 擦掉过的那一层可以重新画(宗五把斗篷画回来)
     st.begun = true; renderSteps(); dirty = true;
@@ -385,20 +401,21 @@
   }
   function read(id) { var st = ST[id]; if (!st || st.done) return; focus([id], true); if (!st.begun && !st.done) return false; }
   function flags() { var f = {}; LAYERS.forEach(function (d) { var l = L[d.id]; if (l.shown) f[d.id] = (l.done ? 'd' : '') + (l.gone ? 'g' : '') || 's'; }); return f; }
-  function snapshot() { var out = { L: flags(), S: {}, P: pages.slice() }; STEPS.forEach(function (s) { if (ST[s.id].done) out.S[s.id] = 1; else if (ST[s.id].paged) out.S[s.id] = 2; }); return out; }
+  function snapshot() { var out = { L: flags(), S: {}, P: pages.slice(), G: {}, B: blank ? 1 : 0 }; STEPS.forEach(function (s) { if (ST[s.id].done) out.S[s.id] = 1; else if (ST[s.id].paged) out.S[s.id] = 2; if (ST[s.id].pg != null) out.G[s.id] = ST[s.id].pg; }); return out; }
   function save() { if (o.onSave && L.body) o.onSave(snapshot()); }
   function restore(sv) {
     if (!sv) return;
     LAYERS.forEach(function (d) { var f = (sv.L || {})[d.id], l = L[d.id]; if (!f) return; l.shown = true; if (f.indexOf('d') >= 0) { l.done = true; l.fade = 1; l.cov = 1; } if (f.indexOf('g') >= 0) { l.gone = true; l.alpha = 0; } });
     STEPS.forEach(function (s) { var v = (sv.S || {})[s.id]; if (v === 1) ST[s.id].done = true; if (v) ST[s.id].paged = true; });
-    pages = (sv.P || []).slice();
+    pages = (sv.P || []).slice(); blank = !!sv.B;
+    STEPS.forEach(function (s) { var g = (sv.G || {})[s.id]; if (g != null) ST[s.id].pg = g; });
   }
   /* 头相对身体的大小:头上各层按 HK 缩小,以下巴(HAX,HAY)为不动点;落笔区域跟着缩 */
   var HK = 0.8, HAX = 310, HAY = 456, HEAD = { hair: 1, face: 1, beard: 1, eyes: 1, patch: 1, mark: 1, hat: 1, cap: 1, age: 1 };   // 皱纹长在脸上,跟着头一起缩
   LAYERS.forEach(function (d) { if (!HEAD[d.id]) return;
     var wrap = function (z) { return function (x, y) { return z(HAX + (x - HAX) / HK, HAY + (y - HAY) / HK); }; };
     d.zone = wrap(d.zone); if (d.rubZone) d.rubZone = wrap(d.rubZone); if (d.rub) d.rub *= HK; });
-  function start(sv) { build(); wipe(scratch); act = []; pages = []; view = null; restore(sv); dirty = true; if (o.onSteps) o.onSteps(); }
+  function start(sv) { build(); wipe(scratch); act = []; pages = []; view = null; blank = false; clearTimeout(turnT); turnT = 0; restore(sv); dirty = true; if (o.onSteps) o.onSteps(); }
   function loop() { if (!live) return; tick1(); raf = requestAnimationFrame(loop); }
   start(o.saved);
   var api = {
@@ -407,10 +424,11 @@
     pages: function () { return { n: pages.length + 1, at: view ? pages.indexOf(view) : pages.length }; },
     /* 这几句(ids)眼下该拿哪样工具:有要先擦掉的=橡皮,否则有要画的=笔。给外面做提示用(工具自己立起来晃)。 */
     need: function (ids) { var r = { pen: false, eraser: false }; (ids || act).forEach(function (id) { var s = STEPS.filter(function (x) { return x.id === id; })[0]; if (!s || !ST[id] || ST[id].done) return; if (sPend(s).length) r.eraser = true; else if ([].concat(s.draw || []).length) r.pen = true; }); return r; },
+    pageOf: function (id) { var st = ST[id]; return st && st.done ? pgOf(st.s) : pages.length; },   // 这一句画在第几页;还没画的算眼下这一页
     page: function (i) { i = Math.max(0, Math.min(pages.length, i)); view = i < pages.length ? pages[i] : null; if (o.onSteps) o.onSteps(); dirty = true; return i; },
     setAvail: function (fn) { avail = fn || function () { return true; }; },
     open: function () { if (live) return; live = true; dirty = true; putBack(); loop(); },
-    close: function () { if (!live) return; putBack(); live = false; act = []; view = null; cancelAnimationFrame(raf); },
+    close: function () { if (!live) return; if (turnT) turn(); putBack(); live = false; act = []; view = null; cancelAnimationFrame(raf); },
     reset: function () { start(null); save(); if (live) putBack(); },
     zones: function (on) { showZones = !!on; dirty = true; },
     still: function (f) { var keep = view, c = document.createElement('canvas'); view = f; paint(); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); view = keep; dirty = true; paint(); return c; },   // 照给定的几层画一张定稿(秋猎图里那张年轻的脸)
