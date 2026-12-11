@@ -62,7 +62,7 @@ const VOL2_1 = {
     ]
   },
   correct: { d1: 'e1', d2: 'e2', d3: 'e3', d4: 'e4', d5: 'e5', d6: 'e6', d7: 'e7' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd1', text: { zh: '检票员为什么笃定说出“死人了”，而不是“出事了”？', en: 'Why was the inspector so sure it was “a death”, and not just “something wrong”?' } },
       { id: 'p2', doc: 'd3', text: { zh: '刀伤、假钞，或和假钞团伙有关。', en: 'A knife wound, a forged note — perhaps tied to a forgers’ ring.' } },
@@ -232,7 +232,7 @@ const VOL2_2 = {
     ]
   },
   correct: { d1: 'e1', d2: 'e2', d3: 'reject', d4: 'e3', d5: 'e4', d6: 'e5', d7: 'e6', d8: 'reject', d9: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd2', text: { zh: 'A. M. 是谁？', en: 'Who is A. M.?' } },
       { id: 'p2', doc: 'd5', text: { zh: '这烧伤是怎么来的？', en: 'How did he come by that burn?' } },
@@ -556,7 +556,7 @@ const VOL2_4 = {
     ]
   },
   correct: { d1: 'e1', d2: 'e2', d3: 'e3', d4: 'e4', d5: 'reject', d6: 'reject', d7: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd2', text: { zh: '看来还不能断定折叠刀是凶器之一。', en: 'So the folding knife cannot yet be named as one of the weapons.' } },
       { id: 'p2', doc: 'd3', text: { zh: '拖了四个月，还是不准搜？', en: 'Four months’ delay — and still no warrant?' } },

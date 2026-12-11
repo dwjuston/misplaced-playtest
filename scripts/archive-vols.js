@@ -173,7 +173,7 @@ const VOL_2 = {
     map: { img: 'assets/map.jpg', w: 1170, h: 880 },   // 原生地图像素；引擎折算到 880 板坐标
     slotArt: 'station',   // 槽位占位=车站;文书放进去,站名印在车站的空牌子上(用户 2026-12-04)
     /* 册子版(用户 2026-12-02):没有卷宗包/暂存区/阅读区。五页装订成一本可翻的册子,用裁信刀裁下来,拖到地图的槽位上。order=册内页序(故意不按沿线顺序)。 */
-    book: { kicker: { zh: '西西里铁路', en: 'Sicilian Railways' }, title: { zh: '沿线观光手册', en: 'A Guide to the Line' }, sub: { zh: '夏拉 — 巴勒莫', en: 'Sciara — Palermo' }, order: ['g6', 'g1', 'g7', 'g4', 'g2'] },
+    book: { kicker: { zh: '西西里铁路', en: 'Sicilian Railways' }, title: { zh: '沿线观光手册', en: 'A Guide to the Line' }, sub: { zh: '夏拉 — 巴勒莫', en: 'Sciara — Palermo' }, order: ['g6', 'g1', 'g7', 'g4', 'g2'], fine: true },
     points: [
       { id: 'p1', doc: 'g1', entry: 'e1', x: 917, y: 660, order: 0, role: 'start', no: '①', station: { zh: '夏拉', en: 'SCIARA' },       tag: { zh: '起始站', en: 'Origin' } },
       { id: 'p2', doc: 'g2', entry: 'e2', x: 772, y: 441, order: 1, role: 'mid',   no: '②', station: { zh: '特尔米尼', en: 'TERMINI' },   tag: { zh: '途经站一', en: 'Stop 1' } },
@@ -255,7 +255,7 @@ const VOL_3 = {
     ]
   },
   correct: { r1: 'reject', r2: 'e1', r3: 'e2', r4: 'e3', r5: 'e4', r6: 'e5', r7: 'reject', r8: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'r2', text: { zh: '还没到桥，检票员为什么急着赶人？', en: 'Not yet at the bridge — why was the ticket inspector in such a hurry to move him on?' } },
       { id: 'p2', doc: 'r3', text: { zh: '嗯，不应该有乘客在此站进入一等车厢。', en: 'Hm. No passenger should have entered first class at this station.' } },
@@ -372,7 +372,7 @@ const VOL_4 = {
     ]
   },
   correct: { m1: 'e1', m2: 'e2', m3: 'e3', m4: 'e4', m5: 'reject', m6: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'm2', text: { zh: '钱和烟盒都在——图的不是财？', en: 'Cash and cigarette case untouched — not a robbery, then?' } },
       { id: 'p2', doc: 'm3', text: { zh: '两种刃口——动手的不止一个？', en: 'Two kinds of blade — more than one hand?' } },
@@ -492,7 +492,7 @@ const VOL_5 = {
     ]
   },
   correct: { w1: 'e1', w2: 'e2', w3: 'e3', w4: 'e4', w5: 'e5', w6: 'e6', w7: 'e7' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'w2', text: { zh: '平常不管，为什么偏偏这天管？', en: 'He never minded before — why that day?' } },
       { id: 'p2', doc: 'w3', text: { zh: '门推不开，他为什么不查？', en: 'The door would not open — why didn’t he look into it?' } },

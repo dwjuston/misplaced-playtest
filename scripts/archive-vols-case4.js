@@ -210,7 +210,7 @@ const VOL4_2 = {
     slotArt: 'estate',   // 槽位占位=庄园;文书放进去变成它那样作物(docs 的 mark),印在庄园右上角、压在建筑后面
     /* 册子版,版式同宗一卷二(用户 2026-12-04):五份报案口供装订成一本,用裁信刀裁下来,拖到地图的地块上。order=册内页序(故意打乱)。 */
     book: { kicker: { zh: '巴勒莫警务处', en: '' }, title: { zh: '报案口供', en: '' }, sub: { zh: '近郊庄园　五处', en: '' }, order: ['d3', 'd5', 'd1', 'd4', 'd2'],
-      hintOpen: { zh: '一本装订起来的报案口供……<b>按住封面向左拖</b>，把它翻开。', en: '' }, hintPlace: { zh: '把裁下的那一页，<b>拖到地图上它说的那块地</b>。', en: '' } },
+      hintOpen: { zh: '一本装订起来的报案口供……<b>点边上的分页签</b>，把它翻开。', en: '' }, hintPlace: { zh: '把裁下的那一页，<b>拖到地图上它说的那块地</b>。', en: '' } },
     points: [
       { id: 'A', doc: 'd1', entry: 'e1', x: 250, y: 300, order: 0, no: '①', station: { zh: '葡萄园', en: 'Vineyard' }, tag: { zh: '一号地', en: 'Plot 1' } },
       { id: 'B', doc: 'd2', entry: 'e2', x: 585, y: 300, order: 1, no: '②', station: { zh: '橄榄园', en: 'Olive' },    tag: { zh: '二号地', en: 'Plot 2' } },
@@ -348,7 +348,7 @@ const VOL4_3 = {
     ]
   },
   correct: { d1: 'e1', d2: 'e2', d3: 'e3', d4: 'e4', d5: 'e5', d6: 'e6', d7: 'e7' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd2', text: { zh: '死人怎么借的钱？' } },
       { id: 'p2', doc: 'd3', text: { zh: '安福西为什么肯替他作保？' } },
@@ -480,7 +480,7 @@ const VOL4_4 = {
     ]
   },
   correct: { d1: 'e1', d4: 'reject', d6: 'reject', d7: 'reject', d8: 'reject', d9: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd1', text: { zh: '这份不在场证明很有力，该从哪里驳倒它？' } },
       { id: 'p2', doc: null, text: { zh: '这批柑橘最后又卖到了哪里？' } }

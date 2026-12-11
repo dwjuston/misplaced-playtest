@@ -207,7 +207,7 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
   function buildTiles(){
     tileLayer=document.createElement('div');
     tileLayer.style.cssText='position:absolute;inset:0;z-index:30;pointer-events:none;';
-    canvas.appendChild(tileLayer);
+    ($('sbPlane')||canvas).appendChild(tileLayer);   // 桌上的东西都放在立体场景的桌面上(抬头时跟着桌子一起转走)
     var gT=$('trayTerrain'), gE=$('trayEvents'), gH=$('trayHeads');
     // 站名：直接印在地图上（预置在正确站位·不可点·不入托盘）。站序天然正确，玩法重心落到桥隧/事件/经手人。
     D.stations.forEach(function(s){
@@ -300,8 +300,7 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
   function placeTileVisual(id){
     var t=tiles[id], sk=tileSlot[id], el=t.el;
     if(t.kind==='station') el.classList.toggle('onmap', !!sk);  // 落到地图上→透明手写；在托盘→浅纸小牌（暗架上可读）
-    var cr=canvas.getBoundingClientRect(), sc=cr.width/1920, r=el.getBoundingClientRect();
-    var w=r.width/sc, h=r.height/sc, cx, cy;
+    var w=el.offsetWidth, h=el.offsetHeight, cx, cy;   // 用排版尺寸,不用屏上量到的:落定回弹(tileland 从 .84 起)那一瞬量出来的宽会小 16%,卡片就偏右约 10 像素(2026-12-11 查槽位对应时发现)
     if(sk && pos[sk]){
       var p=pos[sk];
       if(t.kind==='head'){ cx=p.x + p.w/2; cy=p.y - p.h/2; }   // 圆心贴事件卡右上直角
@@ -628,7 +627,7 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
     else setTimeout(function(){ rollUpMap(handoff); }, 1000);
   }
   /* ===========================================================
-     疑点环节（用户 2026-12-02）：复原通车之后，道具架向下滑出收起，判官的本子从下面滑上来；
+     疑点环节（用户 2026-12-02）：复原通车之后，道具架向下滑出收起，法官的本子从下面滑上来；
      把本子里的疑点纸条拖到地图上对应的道具（事件卡 / 桥隧 / 站名）旁边。target 为空的是扰乱纸条，应留在本子里。
      该贴的都贴上即自动判：全对 → 交回归档页；有错 → 第一次只说「有哪里不对」，之后把错的那几条标红。
      =========================================================== */
@@ -642,8 +641,8 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
     var h=Math.max(sr.h, 300);
     noteEl=document.createElement('div'); noteEl.className='sb-note';
     noteEl.style.left=(sr.x-sr.w/2)+'px'; noteEl.style.top=(sr.y+sr.h/2-h)+'px'; noteEl.style.width=sr.w+'px'; noteEl.style.height=h+'px';
-    noteEl.innerHTML='<div class="sb-note-hd">'+MP.L({zh:'疑点', en:'Doubts'})+'</div><div class="sb-note-bd" id="sbNoteBd"></div>';
-    canvas.appendChild(noteEl);
+    noteEl.innerHTML='<div class="sb-note-hd">'+MP.L({zh:'手记', en:'Notes'})+'</div><div class="sb-note-bd" id="sbNoteBd"></div>';
+    ($('sbPlane')||canvas).appendChild(noteEl);
     var bd=noteEl.querySelector('#sbNoteBd');
     D.doubts.forEach(function(dd){
       var home=document.createElement('div'); home.className='sb-slip-home'; home.dataset.id=dd.id; bd.appendChild(home);

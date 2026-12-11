@@ -1547,7 +1547,7 @@ function relTime(t){
 
 function activeN(){ const v=lget(SLOT_K); return (v==='2')?2:1; }
 function progressSlot(){ const a=activeN(); if(readSlot(a).occupied) return a; for(const n of [1,2]){ if(readSlot(n).occupied) return n; } return 0; }
-function startNewInSlot(n){ clearSlot(n); seedSlot(n); lset(SLOT_K,String(n)); ldel(INTRO_K); try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){} $('slotscreen').classList.remove('show'); showStory(); }
+function startNewInSlot(n){ clearSlot(n); seedSlot(n); lset(SLOT_K,String(n)); ldel(INTRO_K); try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){} $('slotscreen').classList.remove('show'); beginStory(); }
 /* 新游戏　单张卡·双档位：当前进度（可续玩/覆盖）+ 另一（新）存档位（在此新建，不动当前档） */
 let pendingSlot = 1;
 function continueSlot(n){ lset(SLOT_K,String(n)); $('slotscreen').classList.remove('show'); fadeOutIntro(2200); enterDoor(()=>{ __mpNav('archive','archive.html'); }); }
@@ -2318,9 +2318,17 @@ function enterDoor(after, ms){
 }
 function hasProgress(){ const s=readSlot(1); return !!(s.occupied && (s.cur>0 || s.completed>0)); }
 /* 新游戏：起新档 → 前情提要（开门之前）→ 展卷推门 → 开场对话 */
+/* 2026-12-11 用户定:旧版开场(前情提要 → 展卷推门 → 病房对话与水杯下的纸条)是老版本的残留,入口关闭——
+   新游戏起档后直接推门进归档。纸条和邮管里那张打招呼的纸条功能重复,而且人都能进病房放纸条了,就不必再走邮管。
+   旧开场的代码原样留着(showStory 及其后的一串),只是没有入口;要恢复,把 OLD_INTRO_OFF 改回 false。 */
+const OLD_INTRO_OFF = true;
+function beginStory(){
+  if(!OLD_INTRO_OFF){ showStory(); return; }
+  markIntroSeen(); fadeOutIntro(2200); enterDoor(()=>{ __mpNav('archive','archive.html'); });
+}
 function startNewGame(){
   seedSlot(1); lset(SLOT_K,'1'); ldel(INTRO_K); try{ localStorage.removeItem('missplaced_tutorial_v1_seen'); }catch(e){}   // 起新档：新手引导也重放
-  showStory();
+  beginStory();
 }
 /* 标题菜单：开始/继续游戏（有档→开门直达上次进度；无档→开门进入场）/ 存档位 / 设置 */
 function syncStartLabel(){
@@ -2335,7 +2343,7 @@ $('btnStart').addEventListener('click', ()=>{
   if(!n){ startNewGame(); return; }                 // 无任何进度 → 直接建档，开门进入场
   lset(SLOT_K,String(n));
   // 有档但没看过双人对话（建了档就退了）→ 重新入场；按钮文案仍为「继续游戏」
-  if(!introSeen()){ showStory(); return; }
+  if(!introSeen()){ beginStory(); return; }
   fadeOutIntro(2200); enterDoor(()=>{ __mpNav('archive','archive.html'); });
 });
 $('btnNew').addEventListener('click', function(){

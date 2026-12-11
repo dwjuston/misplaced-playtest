@@ -544,7 +544,7 @@ const VOL3_4 = {
     ]
   },
   correct: { d1: 'e1', d2: 'e2', d3: 'e3', d7: 'reject', d8: 'reject', d9: 'reject', d10: 'reject', d11: 'reject' },
-  /* desk2·疑点阶段（判官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
+  /* desk2·疑点阶段（法官本子里的纸条）：doc＝这条疑点该贴的文书；doc 为空＝扰乱纸条，应留在本子里。【草稿，待审调】 */
   doubts: { slips: [
       { id: 'p1', doc: 'd2', text: { zh: '欠债还钱？诺塔欠药行的货款也是一万里拉。' } },
       { id: 'p2', doc: 'd3', text: { zh: '疑犯特征！' } },

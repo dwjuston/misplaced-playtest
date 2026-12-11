@@ -163,6 +163,8 @@
   .eb-wall.casel{position:absolute;left:0;top:0;right:0;bottom:0}
   .eb-wall.casel .eb-wall-in{width:100%;height:100%;padding:0;transform:none}
   .eb-wall.casel .eb-faces{position:absolute;left:8%;right:1%;top:0;height:var(--casel-top,5.3%);padding:0;display:flex;align-items:center;z-index:2}
+  .eb-wall.casel.casel-split .eb-mx{right:0}
+  .eb-wall.casel.casel-split .eb-faces{left:6.5%;right:37.5%}
   .eb-wall.casel .eb-faces-lb{font-size:13px;color:#f0dcae}
   .eb-wall.casel .eb-fchip{font-size:13px}
   .eb-wall.casel .eb-cell.eb-mid .eb-chip{width:62px;height:52px}
@@ -725,7 +727,7 @@
     /* #5 定高增列·避免剧透:只显示「已有揭示内容」的大类列;空列(未到的案情主题,如档案室命案/审判·终审)先不长出,
        待对应内容出现才长出该列(新列 eb-col-grow 淡入)。年份行(高度)仍是固定全貌骨架,不受影响。 */
     var activeThreads=THREADS.filter(function(th){ return rows.some(function(row){ return (MX[th.k+'|'+row.k]||[]).length; }); });
-    if(!activeThreads.length){ g.style.gridTemplateColumns='1fr'; g.innerHTML='<div class="eb-empty-note">暂无可收录的文书。</div>'; return; }
+    if(!activeThreads.length && !(_wallHost && _wallBox)){ g.style.gridTemplateColumns='1fr'; g.innerHTML='<div class="eb-empty-note">暂无可收录的文书。</div>'; return; }   // 墙上那只格架一开始就在(空的):还没有文书也照样画出来(用户 2026-12-11)
     var cols=[{t:'rail'}].concat(activeThreads.map(function(th){return {t:'th',th:th};}));
     g.style.gridTemplateColumns=_mini ? ('42px repeat('+activeThreads.length+',minmax(0,1fr))') : ('60px repeat('+activeThreads.length+',1fr)');
     g.classList.toggle('eb-dense', _mini && activeThreads.length>=6);
@@ -735,12 +737,14 @@
     }
     var casel = !!_wallHost && !!_wallBox && activeThreads.length<=8 && rows.length<=9;
     var cN = Math.max(7, rows.length), cabH = 850 + 104*(cN-7);   // 格架图:7 层原图,8/9 层是多接了一两层的图(casellario_8/9.png);cabH=柜体在图上的高
-    if(_wallBox){ _wallBox.classList.toggle('casel',casel); var bd=_wallHost&&_wallHost.parentNode; if(bd){ bd.classList.toggle('casel',casel); bd.classList.toggle('casel8',casel&&cN===8); bd.classList.toggle('casel9',casel&&cN===9); bd.style.backgroundSize = casel ? ('103.72% '+((91+cabH)/cabH*100).toFixed(2)+'%') : ''; } }
+    if(_wallBox){ _wallBox.classList.toggle('casel',casel); var bd=_wallHost&&_wallHost.parentNode; if(bd){ bd.classList.toggle('casel',casel); bd.classList.toggle('casel8',casel&&cN===8); bd.classList.toggle('casel9',casel&&cN===9); bd.style.backgroundSize = casel ? ('103.72% '+((91+cabH)/cabH*100).toFixed(2)+'%') : ''; bd.style.setProperty('--casel-bgh', ((91+cabH)/cabH*100).toFixed(2)+'%'); } }
+    var split = casel && !!_wallHost.parentNode && _wallHost.parentNode.classList.contains('eb-split');   // 气送柜夹在格架中间(canon G45):左 6 列 | 气送柜 | 右 2 列(档案室命案、审判·终审固定在右)
+    if(_wallBox) _wallBox.classList.toggle('casel-split', split);
     g.style.gridTemplateRows = casel ? ((55/(cabH-75)*100).toFixed(2)+'% repeat('+cN+',minmax(0,1fr))') : '';
     g.style.top = casel ? ((45/cabH*100).toFixed(2)+'%') : ''; g.style.bottom = casel ? ((30/cabH*100).toFixed(2)+'%') : '';
     if(_wallBox) _wallBox.style.setProperty('--casel-top', (45/cabH*100).toFixed(2)+'%');
     if(_wallBox) _wallBox.classList.toggle('casel-tight', casel && cN>7);
-    if(casel) g.style.gridTemplateColumns='7.37% repeat(8,minmax(0,1fr))';
+    if(casel) g.style.gridTemplateColumns = split ? '6.062% repeat(6,9.524%) 11.671% repeat(2,12.234%) .659%' : '7.37% repeat(8,minmax(0,1fr))';
     g.innerHTML='';
     cols.forEach(function(col,cix){
       var isNewCol = col.t!=='rail' && !_lastCols.has(col.th.k);   // 上次没有、这次才出现的列→长出动画
@@ -806,7 +810,8 @@
       });
     });
     if(_lastCellKey){ var oc=g.querySelector('.eb-cell[data-cell="'+_lastCellKey+'"]'); if(oc) oc.classList.add('eb-open'); }   // 重绘后保留"看过"高亮
-    if(casel){ var nC=cols.length; Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=(i%nC+1); ch.style.gridRow=(Math.floor(i/nC)+1); }); }   // 格架:每格钉到图上的格口
+    if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='verdict') return 10; return ++lf; });
+      Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1); }); }   // 格架:每格钉到图上的格口
     wallFit();
   }
 
@@ -833,10 +838,16 @@
   /* 板子的高是定的:内容(行多、格里标识折行)超出时整体等比缩一点,保证不出滚动条(墙上滚轮是留给抬头/低头的)。 */
   /* 年表按 1288 宽排版(与夹子里同一套尺寸),再整体放大到板子的实际宽度——板子在墙上本来就做得大(镜头不用再推近放大,
      所以抬头/低头时浏览器不必把整个场景重画一遍)。静态的缩放,字是按放大后的尺寸画的,不糊。 */
-  var WALL_W=1288;
+  var WALL_W=1288, CASEL_W=1583, CASEL_SPLIT_W=1927;
   function wallFit(){
     if(!_wallHost||!_wallIn) return;
-    if(_wallBox&&_wallBox.classList.contains('casel')){ _wallScale=1; _wallIn.style.transform='none'; _wallIn.style.left='0px'; return; }
+    if(_wallBox&&_wallBox.classList.contains('casel')){   // 格架:板子做大了(镜头拉远着看,2026-12-11),格子里的标识按 1583 宽的版面排、再整体放大到板子的实际宽度
+      var cw=_wallHost.clientWidth, cs=cw>0 ? cw/(_wallBox.classList.contains('casel-split') ? CASEL_SPLIT_W : CASEL_W) : 1; if(cs<1.02) cs=1;
+      _wallScale=cs; _wallIn.style.left='0px';
+      if(cs===1){ _wallIn.style.transform='none'; _wallIn.style.width=''; _wallIn.style.height=''; }
+      else { _wallIn.style.width=(100/cs).toFixed(3)+'%'; _wallIn.style.height=(100/cs).toFixed(3)+'%'; _wallIn.style.transform='scale('+cs.toFixed(4)+')'; }
+      return; }
+    _wallIn.style.width=''; _wallIn.style.height='';
     var W=_wallHost.clientWidth, H=_wallHost.clientHeight, h=_wallIn.offsetHeight;
     _wallScale = W>0 ? W/WALL_W : 1;
     if(H>0 && h*_wallScale>H) _wallScale=H/h;
