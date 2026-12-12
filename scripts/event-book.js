@@ -49,6 +49,10 @@
   @keyframes eb-cnt-bump{0%,100%{transform:none}35%{transform:scale(1.7) translateY(-1px)}}
   @keyframes eb-col-grow-in{0%{opacity:0;transform:translateY(-7px)}100%{opacity:1;transform:none}}   /* #5 新列淡入 */
   #eb-root .eb-chip.eb-grow{animation:eb-grow-in .55s cubic-bezier(.2,.9,.3,1.3) both}
+  #eb-root .eb-th.eb-th-blank{background:none !important;box-shadow:none !important;border-bottom-color:var(--line2);visibility:hidden}
+  #eb-root .eb-rail.eb-rail-blank b{visibility:hidden}
+  @keyframes eb-rail-flip{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-12deg);opacity:1}100%{transform:none}}
+  #eb-root .eb-rail.eb-rail-flip b{display:inline-block;animation:eb-rail-flip .6s ease-out .3s both}
   #eb-root .eb-chip.eb-pulse{animation:eb-pulse-glow 1.05s ease both}
   #eb-root .eb-chip.eb-pulse .eb-cnt{animation:eb-cnt-bump 1.05s ease both;background:#8a5a1e}
   #eb-root .eb-th.eb-col-grow{animation:eb-col-grow-in .5s cubic-bezier(.2,.9,.3,1.1) both}
@@ -567,11 +571,19 @@
   /* 事件簿卷序→玩法卷序:现全宗 1:1。(旧宗四曾把末卷拆「维拉巴特帮」「目击与金戒」两卷·玩法一卷→min(vi,3);v5 宗四改五卷后恢复 1:1。) */
   function gameplayVol(no, vi){ return vi; }
   var MX=null, presentMode=null, _lastChip=null;
+  /* 暂存(用户 2026-12-12,canon G53):正在办的这一宗,五卷没封完之前文书不归类——一宗扎成一捆,摆在一处空格子里(这格的行、列都还没有东西);
+     卷五封完,这一宗的年份牌、事件标签才翻出来,五卷文书拆开按原来的规矩各归各格。之前各宗归好的不动。举证(质证)时不暂存。
+     _hold=卷五刚封、文书正飞进那一捆的那一小段:先还按暂存画(sortOut() 再拆)。 */
+  var _hold=null;
+  function volCount(no){ var n=CN.indexOf(no)+1, e=w.MP_CASES&&w.MP_CASES[n]; if(e&&e.volumes) return e.volumes.length; var c=getCases().filter(function(x){return x.no===no;})[0]; return c&&c.vols?c.vols.length:0; }
+  function caseOpen(no){ var t=volCount(no), a=readArchiveSet(no); for(var i=0;i<t;i++) if(!a.has(i)) return true; return false; }
+  function stagedCase(){ if(presentMode) return null; var an=w.MP_ACTIVE_CASE||1, no=CN[an-1]; if(!no || an>4) return null;   /* 宗四以后事件簿就固定了(用户 2026-12-12):宗五不暂存,文书照旧一卷一卷各归各格,庭审时看到的始终是分好类的 */ return (_hold===no || caseOpen(no)) ? no : null; }
+  function fresh(d){ return !!_reveal && d.no===_reveal.no && (_reveal.all || gameplayVol(d.no,d.vi)===_reveal.vol); }
   /* 点开的文书没有关闭钮:点文书以外的任何地方就收起(点到别的纸捆,则由那一捆接着打开)。 */
   document.addEventListener('click', function(e){ var m=els&&els.modal; if(m && m.classList.contains('show') && !(e.target.closest && e.target.closest('.eb-dv'))) m.classList.remove('show'); }, true);
   function buildMatrix(){
     var cells={}, CASES=getCases();
-    var gate=!presentMode, arch={};
+    var gate=!presentMode, arch={}, stNo=stagedCase();
     /* 门控:已封缄卷一律收录。举证(质证)模式额外放行「当前宗·当前卷(含正在玩的质证卷)及更早」——
        质证需要本卷文书可举(如卷四中断的电报),但不再泄露未来卷(卷五判决等)。#21/#22 */
     function volDone(no,vi){
@@ -593,6 +605,7 @@
       var th=threadOf(c.no,v.no,d.head), fy=rowOf(c.no,v.no,d.head), p=personOf(c.no,v.no,d.head);
       if(d.head==='337次列车轮班排定表') p = /朱塞佩/.test(d.cell||'') ? 'giu' : 'luigi';   // 两份同名的班表各归各人名下(谁持有的归谁);举证时只有路易吉那份算数
       var base={ci:ci,vi:vi,di:di,head:d.head,text:d.text,cell:d.cell,no:c.no,fy:fy,problem:!!PROBLEMS[d.head]};
+      if(c.no===stNo){ add('_stage', Object.assign({kind:'doc'},base)); return; }   // 本宗还没办完:先进那一捆,不归类
       if(p) add(th+'|'+eventYearOf(c.no,v.no,d.head), Object.assign({kind:'face',person:p},base));
       else  add(th+'|'+fy, Object.assign({kind:'doc'},base));
      }catch(err){ try{console.warn('[EventBook] 跳过畸形文书',c.no,d&&d.head,err);}catch(e){} }
@@ -603,6 +616,7 @@
       if(isExcluded(d.no,d.head,d.text)) return;
       var th=threadOf(d.no,d.vol,d.head), fy=rowOf(d.no,d.vol,d.head), p=personOf(d.no,d.vol,d.head);
       var base={ci:90,vi:90,di:90,head:d.head,text:d.text,cell:d.cell,no:d.no,fy:fy,problem:!!PROBLEMS[d.head],delivered:true};
+      if(d.no===stNo){ add('_stage', Object.assign({kind:'doc'},base)); return; }
       if(p) add(th+'|'+eventYearOf(d.no,d.vol,d.head), Object.assign({kind:'face',person:p},base));
       else  add(th+'|'+fy, Object.assign({kind:'doc'},base));
      }catch(err){ try{console.warn('[EventBook] 跳过畸形送证件',d&&d.head,err);}catch(e){} }
@@ -727,7 +741,8 @@
     /* #5 定高增列·避免剧透:只显示「已有揭示内容」的大类列;空列(未到的案情主题,如档案室命案/审判·终审)先不长出,
        待对应内容出现才长出该列(新列 eb-col-grow 淡入)。年份行(高度)仍是固定全貌骨架,不受影响。 */
     var activeThreads=THREADS.filter(function(th){ return rows.some(function(row){ return (MX[th.k+'|'+row.k]||[]).length; }); });
-    if(!activeThreads.length && !(_wallHost && _wallBox)){ g.style.gridTemplateColumns='1fr'; g.innerHTML='<div class="eb-empty-note">暂无可收录的文书。</div>'; return; }   // 墙上那只格架一开始就在(空的):还没有文书也照样画出来(用户 2026-12-11)
+    var stage=MX['_stage']||[];
+    if(!activeThreads.length && !stage.length && !(_wallHost && _wallBox)){ g.style.gridTemplateColumns='1fr'; g.innerHTML='<div class="eb-empty-note">暂无可收录的文书。</div>'; return; }   // 墙上那只格架一开始就在(空的):还没有文书也照样画出来(用户 2026-12-11)
     var cols=[{t:'rail'}].concat(activeThreads.map(function(th){return {t:'th',th:th};}));
     g.style.gridTemplateColumns=_mini ? ('42px repeat('+activeThreads.length+',minmax(0,1fr))') : ('60px repeat('+activeThreads.length+',1fr)');
     g.classList.toggle('eb-dense', _mini && activeThreads.length>=6);
@@ -735,7 +750,29 @@
       var used=rows.filter(function(r){ return activeThreads.some(function(th){ return (MX[th.k+'|'+r.k]||[]).length; }); });
       if(used.length<=9) rows=used;
     }
-    var casel = !!_wallHost && !!_wallBox && activeThreads.length<=8 && rows.length<=9;
+    var rowHas=function(r){ return activeThreads.some(function(th){ return (MX[th.k+'|'+r.k]||[]).length; }); };
+    /* 那一捆摆哪:最好是一格「行、列都还空着」的——多开一列(没有牌子的空列)、挑第一行还没翻牌的年份;
+       格架上已经没有空列时退一步,只要这一格自己是空的(先挑还没翻牌的那几行)。 */
+    var stKey=null;
+    if(stage.length){
+      var onWall=!!_wallHost && !!_wallBox, sp0=onWall && !!_wallHost.parentNode && _wallHost.parentNode.classList.contains('eb-split');
+      var leftN=activeThreads.filter(function(th){ return !(sp0 && (th.k==='archive'||th.k==='verdict')); }).length;
+      var hasTh=function(k){ return activeThreads.some(function(th){ return th.k===k; }); };
+      var stPos = (sp0 && leftN>=6) ? (!hasTh('archive') ? 9 : !hasTh('verdict') ? 10 : 0) : 0;   // 左边六列占满了:右边柜子里还空着的那一列也算空列
+      var roomCol = !onWall || (sp0 ? (leftN<6 || !!stPos) : activeThreads.length<8);
+      var freeRows=rows.filter(function(r){ return !rowHas(r); });
+      if(roomCol){
+        if(!freeRows.length && (!onWall || rows.length<9)){ var blank={k:'_blank',lab:''}; rows=rows.concat([blank]); freeRows=[blank]; }
+        cols.push({t:'th',th:{k:'_st',name:'',c:'transparent',stage:true,pos:stPos}});
+        stKey='_st|'+(freeRows[0]||rows[0]).k;
+      } else {
+        var pick=null;
+        (freeRows.concat(rows)).some(function(r){ return activeThreads.some(function(th){ if(!(MX[th.k+'|'+r.k]||[]).length){ pick=th.k+'|'+r.k; return true; } return false; }); });
+        stKey=pick||(activeThreads[0].k+'|'+rows[0].k);
+      }
+      if(!_mini) g.style.gridTemplateColumns='60px repeat('+(cols.length-1)+',1fr)'; else g.style.gridTemplateColumns='42px repeat('+(cols.length-1)+',minmax(0,1fr))';
+    }
+    var casel = !!_wallHost && !!_wallBox && cols.length-1<=8 && rows.length<=9;
     var cN = Math.max(7, rows.length), cabH = 850 + 104*(cN-7);   // 格架图:7 层原图,8/9 层是多接了一两层的图(casellario_8/9.png);cabH=柜体在图上的高
     if(_wallBox){ _wallBox.classList.toggle('casel',casel); var bd=_wallHost&&_wallHost.parentNode; if(bd){ bd.classList.toggle('casel',casel); bd.classList.toggle('casel8',casel&&cN===8); bd.classList.toggle('casel9',casel&&cN===9); bd.style.backgroundSize = casel ? ('103.72% '+((91+cabH)/cabH*100).toFixed(2)+'%') : ''; bd.style.setProperty('--casel-bgh', ((91+cabH)/cabH*100).toFixed(2)+'%'); } }
     var split = casel && !!_wallHost.parentNode && _wallHost.parentNode.classList.contains('eb-split');   // 气送柜夹在格架中间(canon G45):左 6 列 | 气送柜 | 右 2 列(档案室命案、审判·终审固定在右)
@@ -748,14 +785,16 @@
     g.innerHTML='';
     cols.forEach(function(col,cix){
       var isNewCol = col.t!=='rail' && !_lastCols.has(col.th.k);   // 上次没有、这次才出现的列→长出动画
-      var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+'">'+esc(col.th.name)+'</div>');
+      var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):col.th.stage?el('<div class="eb-th eb-th-blank"></div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+'">'+esc(col.th.name)+'</div>');
       if(cix===0)node.classList.add('eb-first'); g.appendChild(node);
     });
     _lastCols=new Set(activeThreads.map(function(th){return th.k;}));
+    var shownRows=new Set();
     rows.forEach(function(row){
+      var rowOn=rowHas(row); if(rowOn) shownRows.add(row.k);   // 年份牌:这一行有了归好类的文书才翻出来,之前是块空牌
       cols.forEach(function(col,cix){
         var node;
-        if(col.t==='rail'){ node=el('<div class="eb-rail"><b>'+row.lab+'</b>'+(row.sub?'<span>'+esc(row.sub)+'</span>':'')+'</div>'); }
+        if(col.t==='rail'){ node=rowOn ? el('<div class="eb-rail'+((_reveal&&!_lastRows.has(row.k))?' eb-rail-flip':'')+'"><b>'+row.lab+'</b>'+(row.sub?'<span>'+esc(row.sub)+'</span>':'')+'</div>') : el('<div class="eb-rail eb-rail-blank"><b>&nbsp;</b></div>'); }
         else{
           var key=col.th.k+'|'+row.k, entries=MX[key]||[];
           var dimd=false;   // #16 质证不再按 focus 弱化/灰显任何格——全部保持全亮,不提示正确答案范围(玩家自行判断该举哪份)
@@ -776,7 +815,7 @@
           groups.forEach(function(gp){ if(gp.face)gp.docs.sort(function(a,b){return yr(a)-yr(b)||a.ci-b.ci||a.vi-b.vi||a.di-b.di;}); });
           /* 逐卷揭示:标记本卷新文书为「新」(未读·A)。新件直接并入所属头像/合订(不拆成同人第二枚),
              全新的组整组长出(eb-grow);已有头像新增一份→脉冲(eb-pulse)+留「新」点,直到玩家点开。 */
-          var isFresh=function(d){ return _reveal && d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol; };
+          var isFresh=fresh;
           if(_reveal){ entries.forEach(function(en){ if(isFresh(en)) _newHeads.add(en.head); }); }
           /* 整格的「分组」列表:每个人头一组、每份散件/合订一组——弹窗表头照此并排,点标识即进对应分组。 */
           if(groups.length>3) node.classList.add('eb-many'); else if(groups.length===3) node.classList.add('eb-mid');   // 格架:一格里捆数多就缩小些,不顶到上一层
@@ -786,9 +825,9 @@
           groups.forEach(function(gp, gi){   // 全摊开:不再按 CAP 截断,格子里每份文书都显示
             var cnt=gp.docs.length;
             /* 揭示态:本卷(刚封缄的卷)新文书。全新分组→长出来(eb-grow);已有分组新增一份→脉冲(eb-pulse)。 */
-            var freshN=0; if(_reveal) gp.docs.forEach(function(d){ if(d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol) freshN++; });
+            var freshN=0; if(_reveal) gp.docs.forEach(function(d){ if(fresh(d)) freshN++; });
             var revCls='', revStyle='';
-            if(freshN){ revCls=(freshN===cnt)?' eb-grow':' eb-pulse'; revStyle=' style="animation-delay:'+(450+_freshIdx*140)+'ms"'; _freshIdx++; }
+            if(freshN){ revCls=(freshN===cnt)?' eb-grow':' eb-pulse'; revStyle=' style="animation-delay:'+(450+_freshIdx*(_reveal.all?90:140))+'ms"'; _freshIdx++; }
             var hasNew=gp.docs.some(function(d){return _newHeads.has(d.head);});   // A:含未读新件→留「新」点,直到点开
             var face, title, isFile;
             if(gp.face){ var info=pget(gp.person), hidden=info&&info.hidden; face=portrait(info.c);
@@ -806,15 +845,42 @@
             node.appendChild(chip);
           });
         }
+        if(col.t!=='rail' && stKey && (col.th.k+'|'+row.k)===stKey) stageChip(node, stage, stKey);
         if(cix===0)node.classList.add('eb-first'); g.appendChild(node);
       });
     });
+    _lastRows=shownRows;
     if(_lastCellKey){ var oc=g.querySelector('.eb-cell[data-cell="'+_lastCellKey+'"]'); if(oc) oc.classList.add('eb-open'); }   // 重绘后保留"看过"高亮
-    if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='verdict') return 10; return ++lf; });
+    if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(col.th.stage && col.th.pos) return col.th.pos; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='verdict') return 10; return ++lf; });
       Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1); }); }   // 格架:每格钉到图上的格口
     wallFit();
   }
 
+  /* 暂存的那一捆:一宗一捆,点开按卷翻(卷一、卷二……各一组;地图、合订的报告照原样各算一件)。 */
+  var _lastRows=new Set();
+  function stageChip(node, stage, key){
+    var docs=stage.slice().sort(function(a,b){return a.vi-b.vi||a.di-b.di;}), cnt=docs.length, no=docs[0].no;
+    var groups=[], byK={};
+    docs.forEach(function(d){
+      var b=bundleOf(d.no,d.head), vl=d.vi>=90?'随信收到':('卷'+(CN[d.vi]||(d.vi+1))), k=d.vi+'|'+(b||'');
+      if(!byK[k]){ byK[k]={person:null,label:b?(vl+' · '+(BUNDLE_NAME[b]||'合订文件')):vl,bundle:b||null,docs:[]}; groups.push(byK[k]); }
+      byK[k].docs.push(d);
+    });
+    groups.forEach(function(gp){ if(!gp.bundle||!MERGE_BUNDLE[gp.bundle]||gp.docs.length<2) return;
+      gp.docs=[Object.assign({},gp.docs[0],{ text: gp.docs.map(function(d,i){ return (i?d.head+'\n':'')+d.text; }).join('\n\n') })]; });
+    var freshN=0; if(_reveal) docs.forEach(function(d){ if(fresh(d)){ freshN++; _newHeads.add(d.head); } });
+    var revCls='', revStyle='';
+    if(freshN){ revCls=(freshN===cnt)?' eb-grow':' eb-pulse'; revStyle=' style="animation-delay:'+(450+_freshIdx*140)+'ms"'; _freshIdx++; }
+    var hasNew=docs.some(function(d){return _newHeads.has(d.head);});
+    var chip=el('<div class="eb-chip eb-b3 file eb-stage'+revCls+(hasNew?' eb-hasnew':'')+'"'+revStyle+' title="'+esc('宗'+no+'　·　还没归类　·　'+cnt+' 份')+'">'+docIcon()+'<span class="eb-cnt">'+cnt+'</span>'+(hasNew?'<span class="eb-new-dot"></span>':'')+'</div>');
+    chip._heads=docs.map(function(d){return d.head;});
+    if(_collect && collectNeed(chip).length) chip.classList.add('eb-want');
+    chip.onclick=function(e){ e.stopPropagation();
+      if(_collect){ var need=collectNeed(chip); if(need.length){ need.forEach(function(t){ _collect.got.push(t); }); chip.classList.remove('eb-want'); chip.classList.add('eb-took'); if(_collect.onPick) _collect.onPick(need, chip); } return; }
+      _lastChip=chip; var g0=0; groups.forEach(function(gp,i){ if(gp.docs.some(function(d){return _newHeads.has(d.head);})) g0=i; });   // 点开先落在刚收进来的那一卷
+      showDocs(groups, g0, key); };
+    node.classList.remove('empty'); node.appendChild(chip);
+  }
   /* ---------- 开合手势（顶部悬吊，与 DossierDock 同向） ---------- */
   var _mini=false;   /* 小面板：归档新桌面里事件簿挂在右栏（见样式 .eb-mini），由 setMini 切换 */
   var pendingClose=null, _openedAt=0, _lastCellKey=null, _reveal=null, _freshIdx=0, _newHeads=new Set(), _revealSession=null, _lastCols=new Set(), _personFilter=null;
@@ -959,7 +1025,15 @@
     /* setMini(on):切到/切出右栏小面板。只在事件簿收着的时候切（开着时切会让面板横跳）。 */
     setMini:function(on){ on=!!on; if(on===_mini) return; _mini=on; if(els.root){ els.root.classList.toggle('eb-mini', _mini); if(els.mx) rebuild(); } },
     /* open(onClose, reveal?):reveal={case:宗号, vol:刚封缄卷序} → 该卷新文书长出来;无 reveal 则正常开。 */
-    open:function(onClose, reveal){ if(els.dock){ _reveal = (reveal&&reveal.case) ? {no:CN[reveal.case-1], vol:reveal.vol} : null; _revealSession = _reveal; openDock(onClose); _reveal=null; } },
+    open:function(onClose, reveal){ if(els.dock){ _reveal = (reveal&&reveal.case) ? {no:CN[reveal.case-1], vol:reveal.vol} : null;
+      if(_reveal && !presentMode && (w.MP_ACTIVE_CASE||1)<=4 && _reveal.no===CN[(w.MP_ACTIVE_CASE||1)-1] && !caseOpen(_reveal.no)){   // 这一宗刚好封完最后一卷
+        if(reveal.twoStep) _hold=_reveal.no;          // 两段走:文书先飞进那一捆,调用方随后 sortOut() 拆捆归类
+        else _reveal.all=true;                        // 一段走:整宗文书直接各归各格,一起长出来
+      }
+      _revealSession = _reveal; openDock(onClose); _reveal=null; } },
+    /* 卷五的文书也进了那一捆以后:拆捆——这一宗的年份牌、事件标签翻出来,五卷文书各归各格。返回新长出来的标识有几枚(给调用方估动画多长)。 */
+    holding:function(){ return !!_hold; },
+    sortOut:function(){ if(!_hold||!els.mx) return 0; var no=_hold; _hold=null; _reveal={no:no,all:true}; _revealSession=_reveal; MX=null; render(); _reveal=null; return _freshIdx; },
     /* peek/unpeek:只探头不展开(供宗一教学介绍事件簿探头牌)。 */
     peek:function(){ if(els.dock && els.dock.dataset.state!=='open') els.dock.dataset.state='peek'; },
     unpeek:function(){ if(els.dock && els.dock.dataset.state==='peek') els.dock.dataset.state='hidden'; },

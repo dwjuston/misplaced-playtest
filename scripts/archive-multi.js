@@ -3846,7 +3846,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const alive = () => D2 && d2Fin === F && state.vol === vol0;
     canvas.classList.add('d2-lock'); d2Say('');                                // 这一段镜头由流程带着走
     d2Look(true, true);
-    EB.open(null, { case: window.MP_ACTIVE_CASE, vol: archIdx });              // 重绘：本卷文书的标识已经在板上了，先按住（等各自的文书飞到再长出来）
+    EB.open(null, { case: window.MP_ACTIVE_CASE, vol: archIdx, twoStep: true });   // 重绘：本卷文书的标识已经在板上了，先按住（等各自的文书飞到再长出来）;twoStep=封的是这一宗最后一卷时,文书先飞进那一捆,随后再拆捆归类(canon G53)
     const host = $('d2BoardBd');
     const held = Array.from(host.querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
     held.forEach(c => { c.style.animationDelay = '0ms'; c.style.animationPlayState = 'paused'; });
@@ -3858,9 +3858,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       if (!alive()) return;
       held.forEach(release);
       d2FlyEnd(); capsKeep(); resetDesk();
-      F.ready = true; canvas.classList.remove('d2-lock');
-      const dn = $('d2LookDown'); if (dn) dn.textContent = MP.L({ zh: '继续', en: 'Continue' }) + ' ▶';
-      d2Say(MP.L({ zh: '本卷文书已入簿——点方块可以重读', en: 'Filed in the event book — click a tile to reread' }));
+      const fin = msg => { if (!alive()) return;
+        F.ready = true; canvas.classList.remove('d2-lock');
+        const dn = $('d2LookDown'); if (dn) dn.textContent = MP.L({ zh: '继续', en: 'Continue' }) + ' ▶';
+        d2Say(msg); };
+      if (EB.holding && EB.holding()) {                                       // 这一宗五卷都进了那一捆:停一下,拆捆——年份牌、事件标签翻出来,文书各归各格
+        setTimeout(() => { if (!alive()) return; const n = EB.sortOut(); sfx('riffle');
+          setTimeout(() => fin(MP.L({ zh: '这一宗的文书都归了类——点方块可以重读', en: 'This case is sorted — click a tile to reread' })), 1100 + n * 90); }, 1700);
+      } else fin(MP.L({ zh: '本卷文书已入簿——点方块可以重读', en: 'Filed in the event book — click a tile to reread' }));
     }, T0 + F.ids.length * GAP + 1000);
   }
   /* 非标准卷(地图卷/沙盘回归档页)的封缄收尾：也切进新桌面场景、抬头看墙上的事件簿，本卷新件在板上长出来；
@@ -6098,6 +6103,16 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           if (state.vol !== vol0 || state.phase !== 'spread' || state.stage !== stage0) { devStepBusy = false; return; }
           if (i >= jobs.length) { devStepBusy = false; if (done) done(); return; }
           jobs[i++](); setTimeout(next, gap); })(); };
+        if (sbVolLeft() > 0 && d2Cam === 'desk' && !askBusy) {   // 画本:本卷还有没画的,一次画一句(要先擦的那句:先点一次擦掉,再点一次画上)
+          const s1 = sb.api.steps().find(s => sbHere(s) && !s.done); if (!s1) return 'wait';
+          if (s1.doc) { sb.doc = s1.doc; sb.popped[s1.doc] = true; }
+          if (!sb.on) sbOpen(); if (!sb.on) return 'wait';
+          sb.api.focus([s1.id]); const nd = sb.api.need([s1.id]);
+          let r; if (nd.eraser) { sb.api.rub(); r = 'erase'; } else { sb.api.scrub(); r = 'draw'; }
+          sfx('penMark'); sbFocus();
+          if (!sbVolLeft()) setTimeout(() => { if (!sbVolLeft()) sbClose(); }, 900);   // 都画完了:本子合上,镜头回桌面
+          return r;
+        }
         if (state.stage === 'tag') {
           for (let g = 0; g < 40 && (state.tube.next < state.pileOrder.length || state.tube.at.some(Boolean)); g++)
             for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) tubeDock(k); }

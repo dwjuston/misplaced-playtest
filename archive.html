@@ -2559,11 +2559,11 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=42"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=129"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/event-book.js?v=132"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=20b"></script>
 <script src="scripts/hunt-print.js?v=2"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f620"></script>
+<script src="scripts/archive-multi.js?v=f623"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2893,7 +2893,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 跳步:只把当前这一步做完(标签一张张挂上/疑点一张张贴上),然后走原来的验证,不直接过关 */
   var st = mkBtn('⏭ 跳步', false, '把当前这一步替你做完:标签逐张对位、无关文书逐只发走、疑点逐张贴上,然后接原来的验证;格子戏里=自动填入一步');
   st.style.marginLeft='6px';
-  st.onclick = function(){ var r = window.__mpDev && window.__mpDev.step && window.__mpDev.step(); if (!r || r==='roll') alert('这一步还不能跳步(目前管:挂标签、发走无关文书、贴疑点、贴回信、写信寄出、格子戏)'); };
+  st.onclick = function(){ var r = window.__mpDev && window.__mpDev.step && window.__mpDev.step(); if (!r || r==='roll') alert('这一步还不能跳步(目前管:画本、挂标签、发走无关文书、贴疑点、贴回信、写信寄出、格子戏)'); };
   r2.appendChild(st);
   r2.appendChild(sp);
   var cb = mkBtn('暗语信', false, '试玩宗五的暗语信(尚未接进卷四流程)');
