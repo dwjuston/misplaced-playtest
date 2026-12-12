@@ -2881,6 +2881,24 @@ body,#canvas{font-family:var(--fam-ui);}
     b.onclick = function(){ jumpVol(m); };
     r2.appendChild(b);
   })(m);
+  /* 格子戏:跳到本宗卷五后面那出格子戏(之前五卷都算做完)。做法=跳到卷五→替你封卷→点墙上的「继续」,所以要等十来秒才到 */
+  var wpD = window.MP_CASE && window.MP_CASE.windowPlay;
+  if (wpD && !wpD.draft && vols.length) {
+    var wb = mkBtn('格子戏', !!(window.MP_WINPLAY && window.MP_WINPLAY.busy && window.MP_WINPLAY.busy()), '跳到本宗卷五后面的格子戏(五卷都记为已完成;自动封卷、点「继续」,约十来秒)');
+    wb.onclick = function(){ try{ sessionStorage.setItem('mp_dev_wp','1'); }catch(e){} jumpVol(vols.length-1); };
+    r2.appendChild(wb);
+  }
+  try {
+    if (sessionStorage.getItem('mp_dev_wp')==='1') {
+      sessionStorage.removeItem('mp_dev_wp');
+      var wpN=0, wpSk=false, wpT=setInterval(function(){
+        var d=window.__mpDev, W=window.MP_WINPLAY;
+        if (++wpN>120 || !d || (W && W.busy && W.busy())) { clearInterval(wpT); return; }
+        if (!wpSk) { if (/^spread/.test(d.stage()) && d.curVol()===vols.length-1) wpSk = !!d.skip(); return; }
+        if (/^(done|closed)/.test(d.stage())) d.step();      // 文书上墙以后:点「继续」→ 格子戏开场
+      }, 500);
+    }
+  } catch(e){}
   /* 速通:当前卷直接封缄→过场→下一卷,不必解谜 */
   var sp = mkBtn('⏩ 速通本卷', false, '立即将当前卷过关,进入其过关场景(封缄→过场→下一卷);格子戏里=整出跳过,接换宗转场');
   sp.style.marginLeft='6px'; sp.style.background='#5a3010'; sp.style.borderColor='#c08030'; sp.style.color='#ffdca8';
@@ -2896,9 +2914,6 @@ body,#canvas{font-family:var(--fam-ui);}
   st.onclick = function(){ var r = window.__mpDev && window.__mpDev.step && window.__mpDev.step(); if (!r || r==='roll') alert('这一步还不能跳步(目前管:画本、挂标签、发走无关文书、贴疑点、贴回信、写信寄出、格子戏)'); };
   r2.appendChild(st);
   r2.appendChild(sp);
-  var cb = mkBtn('暗语信', false, '试玩宗五的暗语信(尚未接进卷四流程)');
-  cb.onclick = function(){ if (window.MP_CIPHER) window.__cipher = window.MP_CIPHER.open({}); };
-  r2.appendChild(cb);
   wrap.appendChild(r2);
 
   (document.body||document.documentElement).appendChild(wrap);

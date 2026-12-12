@@ -781,6 +781,8 @@ body,#canvas{font-family:var(--fam-ui);}
     b.onclick = function(){ jumpVol(m); };
     r2.appendChild(b);
   })(m);
+  if (vols.length) { var wb = mkBtn('格子戏', false, '跳到宗一卷五后面的格子戏(五卷都记为已完成;自动封卷、点「继续」,约十来秒)');
+    wb.onclick = function(){ try{ sessionStorage.setItem('mp_dev_wp','1'); }catch(e){} jumpVol(vols.length-1); }; r2.appendChild(wb); }
   var sp = mkBtn('⏩ 速通本卷', false, '立即过关本沙盘卷,回归档页补播过场→下一卷');
   sp.style.marginLeft='6px'; sp.style.background='#5a3010'; sp.style.borderColor='#c08030'; sp.style.color='#ffdca8';
   sp.onmouseenter=function(){ sp.style.background='#7a4414'; }; sp.onmouseleave=function(){ sp.style.background='#5a3010'; };
