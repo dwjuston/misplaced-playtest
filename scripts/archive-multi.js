@@ -6113,13 +6113,29 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           if (!sbVolLeft()) setTimeout(() => { if (!sbVolLeft()) sbClose(); }, 900);   // 都画完了:本子合上,镜头回桌面
           return r;
         }
+        const pasteReply = () => {                         // 线人的回信还没贴进本子:翻到它那一页(占了就找空着的一页)贴上;没有要贴的返回 null
+          if (!(D2 && state.phase === 'spread' && !askBusy && qbPending() && d2Cam === 'desk')) return null;
+   // 线人的回信还没贴进本子:翻到它那一页(占了就找空着的一页)贴上
+          askEnsureDocked(); if (state.cap[ASK_DOC]) { delete state.cap[ASK_DOC]; deskToTop(ASK_DOC); render(); return 'unroll'; }   // 回信还卷在筒里:先取出来
+          const ref = qbCurRef(), sp = qbSpreads(), st = qbLoad(), free = x => sp[x] && !st[sp[x].key] && !sp[x].pic && !sp[x].encl;
+          let at = qbHomeIdx(ref); if (!free(at)) at = sp.findIndex((x, n) => free(n));
+          if (at < 0) return false;
+          qbOpen(at, true); return qbPaste() ? 'reply' : false;
+                };
         if (state.stage === 'tag') {
           for (let g = 0; g < 40 && (state.tube.next < state.pileOrder.length || state.tube.at.some(Boolean)); g++)
             for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) tubeDock(k); }
           const jobs = [];
           ARCHIVE_NODES.forEach(n => { const id = (DOCS.find(d => CORRECT[d.id] === n.entry) || {}).id;
             if (id && state.cellFill[n.id] !== id) jobs.push(() => stringAttach(n.id, id)); });
-          if (!jobs.length) { gate1.sig = ''; gate1Schedule(); return 'check'; }
+          if (!jobs.length) {
+            if (window.MP_RESTORE && MP_RESTORE.active && !askBusy && document.querySelector('.rs-blank')) {   // 复原信卷:一次填一个空;填满了点「提交复核」
+              const rr = MP_RESTORE.step(); if (rr === 'blank') return 'blank';
+              const ck = document.getElementById('rsCheck'); if (ck && !ck.disabled && ck.offsetParent) { ck.click(); return 'submit'; }
+              return 'wait';
+            }
+            const pr = pasteReply(); if (pr !== null) return pr;
+            gate1.sig = ''; gate1Schedule(); return 'check'; }
           run(jobs, 420, () => { gate1Schedule(); });
           return 'tags';
         }
@@ -6141,13 +6157,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           })();
           return 'levers';
         }
-        if (D2 && state.phase === 'spread' && !askBusy && qbPending() && d2Cam === 'desk') {   // 线人的回信还没贴进本子:翻到它那一页(占了就找空着的一页)贴上
-          askEnsureDocked(); if (state.cap[ASK_DOC]) { delete state.cap[ASK_DOC]; deskToTop(ASK_DOC); render(); return 'unroll'; }   // 回信还卷在筒里:先取出来
-          const ref = qbCurRef(), sp = qbSpreads(), st = qbLoad(), free = x => sp[x] && !st[sp[x].key] && !sp[x].pic && !sp[x].encl;
-          let at = qbHomeIdx(ref); if (!free(at)) at = sp.findIndex((x, n) => free(n));
-          if (at < 0) return false;
-          qbOpen(at, true); return qbPaste() ? 'reply' : false;
-        }
+        { const pr = pasteReply(); if (pr !== null) return pr; }
         if (D2 && state.phase === 'spread' && state.stage === 'lock') return 'wait';   // 两步之间(筒在路上、判词在出):没到能跳的时候,不报错
         return false;
       },
