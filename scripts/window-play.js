@@ -827,6 +827,9 @@
         }, 1700 + n * gap));
       });
       H.timer = setTimeout(function () { ui.classList.remove('in'); setTimeout(function () { var cb = opts.onDone; hearthStop(); if (cb) cb(out); }, 500); }, 1700 + ps.length * gap + 760 + 5600);   // 最后一份烧完,等它的字也飘出画面
+      H.now = function () {                              // 跳步:梦里烧文书这一段不等了,该升上来的东西直接算齐
+        ps.forEach(function (pp) { if (!pp.id) return; data.picks.filter(function (p) { return p.doc === pp.id; }).forEach(function (p) { if (out.indexOf(p.piece) < 0) out.push(p.piece); }); });
+        var cb = opts.onDone; hearthStop(); if (cb) cb(out); };
       void ui.offsetWidth; ui.classList.add('in'); return;
     }
     (opts.slips || []).forEach(function (d) { var e = document.createElement('div'); e.className = 'wh-slip'; e.dataset.d = d.id; e.innerHTML = '<b>' + L(d.no) + '</b><span>' + L(d.who) + '</span>'; row.appendChild(e); left++; });
@@ -922,7 +925,30 @@
     for (var i = 0; i < Math.max(1, (s.data.panes || []).length); i++) { var sc = w.MP_WINDOW && w.MP_WINDOW.scene(i); if (sc) { sc.innerHTML = ''; sc.parentNode.classList.remove('wp-live', 'wp-dim'); } }
     if (s.tab && w.MP_WINDOW) w.MP_WINDOW.layout(3, 2);
   }
-  w.MP_WINPLAY = { smoke: smoke, hearth: hearth, start: start, stop: function () { hearthStop(); stop(); }, active: function () { return !!S; },
+  /* 跳步(调试面板):替玩家填一步。壁炉前=这一段直接过完;窗前=取一件凭据放到它该在的地方(大图:丢到图上那一处;窗格:补一个钟点或一个人/物);
+     都摆对以后=点一下「继续/合上窗」。返回做了什么,没事可做返回 false。 */
+  function devStep() {
+    if (H && H.now) { H.now(); return 'dream'; }
+    if (H) { var hb = H.ui.querySelector('.wh-all'); if (hb && hb.style.display !== 'none' && !hb.disabled) { hb.click(); return 'burn'; } return 'wait'; }
+    if (!S) return false;
+    if (S.fin) { var nb = S.ui.querySelector('.wp-next'); if (nb && nb.classList.contains('on')) { nb.click(); return 'next'; } return 'wait'; }
+    closeDoc(); tabFit(); paneFit();
+    var take = function (id) { if (S.have.indexOf(id) < 0) { S.have.push(id); sfx('penMark'); } };
+    if (S.tab) {
+      var st = liveSteps().filter(function (x) { return !S.flags[x.flag]; })[0]; if (!st) return 'wait';
+      take(st.piece); toss(st.spot, st.piece); return 'toss';
+    }
+    for (var i = 0; i < S.data.panes.length; i++) {
+      var p = S.panes[i], def = S.data.panes[i]; if (p.done) continue;
+      if (def.time && p.time !== def.time) { take(def.time); place(i, def.time, 0); drawTray(); return 'time'; }
+      for (var k = 0; k < p.items.length; k++) if (p.items[k] && def.items.indexOf(p.items[k]) < 0) { takeOut(i, k); return 'out'; }   // 摆错的先拿下来
+      var miss = def.items.filter(function (id) { return p.items.indexOf(id) < 0; })[0];
+      if (miss) { take(miss); place(i, miss, p.items.indexOf(null)); drawTray(); return 'item'; }
+      check(i); return 'check';
+    }
+    return 'wait';
+  }
+  w.MP_WINPLAY = { smoke: smoke, hearth: hearth, start: start, stop: function () { hearthStop(); stop(); }, active: function () { return !!S; }, busy: function () { return !!(S || H); }, step: devStep,
     /* 调试用:把所有东西直接取齐并摆对 */
     solve: function () { if (!S) return; if (S.tab) { liveSteps().forEach(function (st) { if (!S.flags[st.flag]) { if (S.have.indexOf(st.piece) < 0) S.have.push(st.piece); S.fin = false; toss(st.spot, st.piece); } }); return; } S.data.panes.forEach(function (d, i) { if (S.panes[i].done) return; S.panes[i].time = d.time; S.panes[i].items = d.items.slice(); drawPane(i); check(i); }); } };
 })(window);

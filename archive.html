@@ -999,6 +999,8 @@ body,#canvas{font-family:var(--fam-ui);}
   #sBook .sb-ttl{ position:absolute; left:0; right:0; top:18px; text-align:center; font-size:22px; letter-spacing:.3em; color:#4a3a26; pointer-events:none; }   /* 画本页顶的题字(用户 2026-12-10) */
   #sBook .sb-page::before{ content:''; position:absolute; left:0; right:0; top:-12px; height:15px; background:#3a2415; border-radius:5px 5px 0 0; z-index:4; }   /* 装订在上边:画本是上翻的(用户 2026-12-11) */
   #sBook .sb-page::after{ content:''; position:absolute; left:0; top:-26px; width:546px; height:44px; z-index:5; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='546' height='44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='109' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='273' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='437' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 三只活页环(环扣式活页夹 1886 年已有;线圈本要到 1920 年代,不用) */
+  /* 说相貌的那几句:在原文里描红,画到几成描到几成(范围由 archive-multi.js 的 sbTrace 给) */
+  ::highlight(sb-trace){ color:#a3261a; background-color:rgba(190,60,40,.16); text-decoration:underline; text-decoration-color:#b3301f; }
   #sBook .sb-page canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
   #sBook .sb-over{ display:none; position:absolute; left:0; right:0; top:-254px; height:242px; z-index:3; box-sizing:border-box; padding:0 20px 14px; align-items:flex-end; font-size:15px; letter-spacing:.1em; color:#6a573a; background:linear-gradient(180deg,#d9cdae,#e6dbbe 70%,#ddd1b2); box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 50px rgba(120,90,50,.18); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }   /* 翻上去的那几张:整张纸背面朝上摊在线环上方,和纸一样宽,一直伸出画面上沿(纸没撕、没短,只是画面装不下整张)。页码写在靠环的一头 */
   #sBook .sb-over.show{ display:flex; }
@@ -2547,9 +2549,9 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/archive-vols-case4.js?v=f127"></script>
 <script src="scripts/archive-vols-case5.js?v=f88"></script>
 <script src="scripts/trial.js?v=f28"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
-<script src="scripts/restore.js?v=15"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
+<script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=7"></script>
-<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=73"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
+<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=75"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
 <script src="scripts/sfx.js?v=f182"></script>
@@ -2558,10 +2560,10 @@ body,#canvas{font-family:var(--fam-ui);}
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=42"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
 <script src="scripts/event-book.js?v=129"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
-<script src="scripts/sketchbook.js?v=20"></script>
+<script src="scripts/sketchbook.js?v=20b"></script>
 <script src="scripts/hunt-print.js?v=2"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f608"></script>
+<script src="scripts/archive-multi.js?v=f620"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2880,7 +2882,7 @@ body,#canvas{font-family:var(--fam-ui);}
     r2.appendChild(b);
   })(m);
   /* 速通:当前卷直接封缄→过场→下一卷,不必解谜 */
-  var sp = mkBtn('⏩ 速通', false, '立即将当前卷过关,进入其过关场景(封缄→过场→下一卷)');
+  var sp = mkBtn('⏩ 速通本卷', false, '立即将当前卷过关,进入其过关场景(封缄→过场→下一卷);格子戏里=整出跳过,接换宗转场');
   sp.style.marginLeft='6px'; sp.style.background='#5a3010'; sp.style.borderColor='#c08030'; sp.style.color='#ffdca8';
   sp.onmouseenter=function(){ sp.style.background='#7a4414'; }; sp.onmouseleave=function(){ sp.style.background='#5a3010'; };
   sp.onclick = function(){
@@ -2888,6 +2890,11 @@ body,#canvas{font-family:var(--fam-ui);}
     var ok = window.__mpDev.skip();
     if (!ok) alert('当前不在可过关的卷面(可能已在过场/结算中)');
   };
+  /* 跳步:只把当前这一步做完(标签一张张挂上/疑点一张张贴上),然后走原来的验证,不直接过关 */
+  var st = mkBtn('⏭ 跳步', false, '把当前这一步替你做完:标签逐张对位、无关文书逐只发走、疑点逐张贴上,然后接原来的验证;格子戏里=自动填入一步');
+  st.style.marginLeft='6px';
+  st.onclick = function(){ var r = window.__mpDev && window.__mpDev.step && window.__mpDev.step(); if (!r || r==='roll') alert('这一步还不能跳步(目前管:挂标签、发走无关文书、贴疑点、贴回信、写信寄出、格子戏)'); };
+  r2.appendChild(st);
   r2.appendChild(sp);
   var cb = mkBtn('暗语信', false, '试玩宗五的暗语信(尚未接进卷四流程)');
   cb.onclick = function(){ if (window.MP_CIPHER) window.__cipher = window.MP_CIPHER.open({}); };

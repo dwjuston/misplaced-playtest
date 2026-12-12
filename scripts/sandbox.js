@@ -1061,5 +1061,55 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
       else { var ev=evById(h.target.id); tileSlot[h.id]= ev.anchor.kind==='segment' ? ('eg'+ev.anchor.seg) : ('ev'+D.order.indexOf(ev.anchor.id)); }
     });
     clearMarks(); clearAllTileMarks(); syncSlotFilled(); Object.keys(tiles).forEach(placeTileVisual); return 'solved';
-  }, state:function(){ return tileSlot; } };
+  }, state:function(){ return tileSlot; },
+  /* 跳步(调试面板):把当前这一步替玩家做完,一件一件放上去,再接原来的验证——不直接过关(用户 2026-12-12)。
+     图还没复原 → 地名牌/事件卡/人头逐个落位,摆齐后照常自动校验;疑点环节 → 纸条逐张贴上,贴完照常判。 */
+  step:function(){
+    if(stepBusy) return 'busy';
+    if(!rollOpen) return 'roll';
+    var todo=[], i=0;
+    if(!sealed){
+      if(!trayShown){ trayShown=true; var sh=document.querySelector('.tray-shelf'); if(sh) sh.classList.add('show'); }
+      Object.keys(tiles).forEach(function(id){ if(tiles[id].kind!=='station' && !tiles[id].active) activateItem(id); });
+      measureAll();
+      var want={};
+      D.order.forEach(function(id,k){ want[id]='st'+k; });
+      D.terrain.forEach(function(t){ want[t.id]='sg'+t.seg; });
+      D.events.forEach(function(ev){ want[ev.id]= !ev.anchor ? null : ev.anchor.kind==='station' ? ('ev'+D.order.indexOf(ev.anchor.id)) : ('eg'+ev.anchor.seg); });
+      D.heads.forEach(function(h){
+        if(h.target.kind==='station') want[h.id]='st'+D.order.indexOf(h.target.id);
+        else { var ev=evById(h.target.id); want[h.id]= ev.anchor.kind==='segment' ? ('eg'+ev.anchor.seg) : ('ev'+D.order.indexOf(ev.anchor.id)); }
+      });
+      clearMarks(); clearAllTileMarks();
+      Object.keys(want).forEach(function(id){ if((tileSlot[id]||null)!==want[id] && !want[id]) todo.unshift(id); else if((tileSlot[id]||null)!==want[id]) todo.push(id); });   // 放错的无关件先撤下来
+      if(!todo.length){ lastCheckSig=null; maybeAutoCheck(); return 'check'; }
+      stepBusy=true;
+      (function next(){
+        if(sealed){ stepBusy=false; return; }
+        if(i>=todo.length){ stepBusy=false; syncSlotFilled(); lastCheckSig=null; maybeAutoCheck(); return; }
+        var id=todo[i++]; tileSlot[id]=want[id]; var el=tiles[id].el;
+        el.style.transition='left .32s cubic-bezier(.3,.85,.3,1), top .32s cubic-bezier(.3,.85,.3,1)';
+        placeTileVisual(id); syncSlotFilled(); sfx(want[id]?'drop':'lift');
+        setTimeout(function(){ el.style.transition=''; }, 360);
+        setTimeout(next, 240);
+      })();
+      return 'tiles';
+    }
+    if(noteEl && !doubtFin){
+      D.doubts.forEach(function(dd){ if((doubtAt[dd.id]||null)!==(dd.target||null)){ if(dd.target) todo.push(dd); else todo.unshift(dd); } });
+      if(!todo.length){ doubtSig=null; doubtSchedule(); return 'check'; }
+      stepBusy=true; clearTimeout(doubtT);
+      (function next(){
+        if(doubtFin){ stepBusy=false; return; }
+        if(i>=todo.length){ stepBusy=false; doubtSig=null; doubtSchedule(); return; }
+        var dd=todo[i++], tid=dd.target||null;
+        if(tid) Object.keys(doubtAt).forEach(function(k){ if(k!==dd.id && doubtAt[k]===tid){ doubtAt[k]=null; slipPlace(k); } });
+        doubtAt[dd.id]=tid; slipPlace(dd.id); sfx(tid?'drop':'lift');
+        setTimeout(next, 520);
+      })();
+      return 'doubts';
+    }
+    return false;
+  } };
+  var stepBusy=false;
 })();

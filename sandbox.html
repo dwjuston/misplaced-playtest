@@ -706,7 +706,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script>(function(){ var T=window.MP_TUBE_STATIC, w=document.getElementById('sbWorld'); if(!T||!w) return;   // 邮管站(出口柜+三个管口+托槽+扳手):立体摆设,造型和位置由归档页那一份生成,不能用
   var st=document.createElement('style'); st.textContent=T.css; document.head.appendChild(st);
   var box=document.createElement('div'); box.innerHTML=T.html; while(box.firstChild){ box.firstChild.setAttribute('aria-hidden','true'); w.appendChild(box.firstChild); } })();</script>
-<script src="scripts/sandbox.js?v=f348"></script>
+<script src="scripts/sandbox.js?v=f349"></script>
 <!-- ========== 调试面板(仅本地开发可见;沙盘关也能跳宗/跳卷/速通,不必卡在沙盘里) ========== -->
 <script>
 (function(){
@@ -781,10 +781,15 @@ body,#canvas{font-family:var(--fam-ui);}
     b.onclick = function(){ jumpVol(m); };
     r2.appendChild(b);
   })(m);
-  var sp = mkBtn('⏩ 速通', false, '立即过关本沙盘卷,回归档页补播过场→下一卷');
+  var sp = mkBtn('⏩ 速通本卷', false, '立即过关本沙盘卷,回归档页补播过场→下一卷');
   sp.style.marginLeft='6px'; sp.style.background='#5a3010'; sp.style.borderColor='#c08030'; sp.style.color='#ffdca8';
   sp.onmouseenter=function(){ sp.style.background='#7a4414'; }; sp.onmouseleave=function(){ sp.style.background='#5a3010'; };
   sp.onclick = sandboxSkip;
+  /* 跳步:只把当前这一步做完(标签一张张挂上/疑点一张张贴上),然后走原来的验证,不直接过关 */
+  var st = mkBtn('⏭ 跳步', false, '把当前这一步替你做完:标签逐张对位、疑点逐张贴上,然后接原来的验证');
+  st.style.marginLeft='6px';
+  st.onclick = function(){ var r = window.SANDBOX && SANDBOX.step && SANDBOX.step(); if (!r || r==='roll') alert('这一步还不能跳步(先把图拉开;目前只管复原地图和贴疑点)'); };
+  r2.appendChild(st);
   r2.appendChild(sp);
   wrap.appendChild(r2);
 

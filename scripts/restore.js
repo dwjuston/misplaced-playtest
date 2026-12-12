@@ -256,6 +256,18 @@
       build(host, data, function () { window.MP_RESTORE.active = false; if (opts.onDone) opts.onDone(); }, opts);
     },
     addTerm: function (v, type) { addTerm(v, type); },
+    /* 跳步(调试面板):替玩家贴一个空。挑第一个没贴或贴错的空,把该贴的词取来贴上;都贴对了就等它自己核对、化字。 */
+    step: function () {
+      if (!S) return false; if (S.locked) return 'wait';
+      var bl = $all('.rs-blank').sort(function (a, b) { return (+a.dataset.b) - (+b.dataset.b); });
+      for (var i = 0; i < bl.length; i++) {
+        var b = bl[i], d = S.data.blanks[b.dataset.b], c = S.chips[b.dataset.fill]; if (!d || (c && c.v === d.ans)) continue;
+        if (S.paged) { var pg = pageOfBlank(b.dataset.b); if (pg >= 0 && pg !== S.pg) showPage(pg); }
+        addTerm(d.ans, b.dataset.type); var ch = S.chips[termId(d.ans)]; if (!ch) return false;
+        ch.t = b.dataset.type; return place(b, ch) ? 'blank' : false;
+      }
+      return 'wait';
+    },
     page: function (i) { if (S && S.pages) showPage(i); },                       // 翻到信纸的第 i 页(外面的本子翻页用)
     pageInfo: function () { return S && S.pages ? { i: S.pg, n: S.pages.length } : { i: 0, n: 1 }; },
     isExtracted: function (v) { return !!(S && S.chips[termId(v)]); },   // 文书重渲时据此给已拾取词条补 -got

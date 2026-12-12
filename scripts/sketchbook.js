@@ -424,6 +424,12 @@
     pages: function () { return { n: pages.length + 1, at: view ? pages.indexOf(view) : pages.length }; },
     /* 这几句(ids)眼下该拿哪样工具:有要先擦掉的=橡皮,否则有要画的=笔。给外面做提示用(工具自己立起来晃)。 */
     need: function (ids) { var r = { pen: false, eraser: false }; (ids || act).forEach(function (id) { var s = STEPS.filter(function (x) { return x.id === id; })[0]; if (!s || !ST[id] || ST[id].done) return; if (sPend(s).length) r.eraser = true; else if ([].concat(s.draw || []).length) r.pen = true; }); return r; },
+    /* 这一句画到几成了(0–1):要擦的层按擦掉了多少、要画的层按描到了多少,合起来算。给外面把这句话一个字一个字描实用(用户 2026-12-12:像进度条一样)。 */
+    progress: function (id) { var st = ST[id]; if (!st) return 0; if (st.done) return 1; var s = st.s, ps = [];
+      if (!st.begun) return 0;
+      [].concat(s.erase || []).forEach(function (lid) { var l = L[lid]; if (!l || !l.shown) return; ps.push(l.gone ? 1 : Math.min(1, covered(l, l.rubbed) / RUBNEED)); });
+      [].concat(s.draw || []).forEach(function (lid) { var l = L[lid]; if (!l) return; ps.push(l.done ? 1 : !l.shown ? 0 : Math.min(1, covered(l, l.mask) / (l.d.need || NEED))); });
+      if (!ps.length) return 0; var t = 0; ps.forEach(function (v) { t += v; }); return Math.min(.97, t / ps.length); },
     pageOf: function (id) { var st = ST[id]; return st && st.done ? pgOf(st.s) : pages.length; },   // 这一句画在第几页;还没画的算眼下这一页
     page: function (i) { i = Math.max(0, Math.min(pages.length, i)); view = i < pages.length ? pages[i] : null; if (o.onSteps) o.onSteps(); dirty = true; return i; },
     setAvail: function (fn) { avail = fn || function () { return true; }; },
