@@ -524,6 +524,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.map-rollup #fileLayer{ opacity:0; transition:opacity .45s ease .75s; pointer-events:none; }   /* 卷起(1200ms)时文件先撑住、临近末尾再快速淡出：既不在卷轴卷起前提前消失，也不留半透明残影 */
   .board-wrap.map-mode .node.point.filled:not(.locked) .ring,
   .board-wrap.map-mode .node.point.filled:not(.locked) .pt-label{ display:none; }
+  #canvas.map-art .board-wrap.map-mode .node.point.filled.bad .ring{ display:block; }   /* 画在图上的槽位:放错的那一块也要看得见红框(纸页是隐形的,不亮框就什么都看不出) */
   .file.archived.sealed .file-inner{ box-shadow:0 0 0 2px var(--good), 0 0 14px rgba(93,138,99,.45), var(--sh-lift); }
   /* 禁用（不可交互）光标＝禁止圈：已验证留存/封缄的格与其文书，点了也只会提示「已归位」 */
   /* 已验证留存(封缄)的格/件：点它本就无反应，但一笔画尚未整局完成，不该显示「禁用」符号 → 用中性 idle 指针(与地图锁定点、桌面默认一致) */
@@ -2623,7 +2624,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/archive-vols.js?v=f362"></script>
 <script src="scripts/archive-vols-case2.js?v=f92"></script>
 <script src="scripts/archive-vols-case3.js?v=f139"></script>
-<script src="scripts/archive-vols-case4.js?v=f131"></script>
+<script src="scripts/archive-vols-case4.js?v=f132"></script>
 <script src="scripts/archive-vols-case5.js?v=f91"></script>
 <script src="scripts/trial.js?v=f29"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
@@ -2641,7 +2642,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/sketch-map.js?v=26"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f663"></script>
+<script src="scripts/archive-multi.js?v=f667"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

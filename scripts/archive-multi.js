@@ -2557,7 +2557,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (state.phase === 'done') { clearHintNow(); if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; } return; }   // 封缄态不再出呓语
     if (isBook()) {   // 册子版地图卷：呓语落在左边桌面下沿
       const cut = DOCS.filter(d => state.loc[d.id] !== 'bundle').length, free = DOCS.some(d => state.loc[d.id] === 'pile');
-      if (Object.keys(state.badCells).length) { clearHintNow(); if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; } setHint(MP.t('hint.boardWrong'), 'hintBoard'); return; }
+      if (Object.keys(state.badCells).length) { clearHintNow(); if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }   // 这一卷 hintBoard 是收起来的(mute-board),放错的话要落在册子这条呓语上才看得见
+        setHint(MP.L((VOL.board.book || {}).hintWrong || { zh: '或许应该放其他站名……', en: 'Perhaps a different station belongs here…' }), 'hintBook'); return; }   // 各卷可自己写 hintWrong
       if (!mb || state.phase === 'stroke') { scheduleHint('', 'hintBook'); return; }
       const bkc = VOL.board.book;   // 册子是什么、页要放到图上哪里,各卷自己写(hintOpen/hintPlace);不写就用宗一卷二那两句
       if (!mb.open) scheduleHint(MP.L(bkc.hintOpen || { zh: '一本沿线的观光手册……<b>点边上的分页签</b>，把它翻开。', en: 'A travellers’ guide to the line… <b>click a tab on its edge</b> to open it.' }), 'hintBook');
@@ -3688,6 +3689,13 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     afterCellChange();
   }
 
+  /* 地图卷「摆齐」：该摆的几页都已经落在图上(不管落在哪一块)就算摆齐,交给验证去标红。
+     原先按「每个有答案的地块都填上」算:图上有空点(宗四卷二的六号地)时,一页放到空点上、
+     它本来的地块就一直空着,永远不算摆齐,不验证也不提示,人就卡住(用户 2026-12-15 报)。 */
+  function mapFull() {
+    const need = ARCHIVE_NODES.filter(n => n.doc).length;
+    return need > 0 && ARCHIVE_NODES.filter(n => state.cellFill[n.id]).length >= need;
+  }
   /* 任一格内容变化后：重算阶段（各格皆满→可起笔；地图卷则一笔自走） */
   function afterCellChange() {
     if (D2) {                               // desk2：无一笔画——夹子全满即由配对门自动判（延迟批量确认）
@@ -3698,7 +3706,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     }
     if (isRestore()) { render(); return; }   // 七格复原：无棋盘格,文书不落格→不走摆齐/起笔逻辑
     if (state.phase === 'done') { render(); return; }
-    const full = ARCHIVE_NODES.every(n => (isMap() && !n.doc) || state.cellFill[n.id]);   // 地图卷「空点」(doc 未定义=未报案块)不要求填，不挡「摆齐」
+    const full = isMap() ? mapFull() : ARCHIVE_NODES.every(n => state.cellFill[n.id]);
     if (full) {
       if (state.phase !== 'stroke') { state.phase = 'stroke'; emitTut('stroke'); }
       render();
@@ -6102,7 +6110,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       mapRestoreRoute();            // 补回已锁定段的路线
       render();                     // mapReady 变更后必须重渲：否则站点留着 gated、提示停在“拖开地图”
       // 续档已摆满五站 → 转起笔态并显示「开始验证？」按钮（点击才校验，不再自动）
-      if (opened && state.phase !== 'done' && ARCHIVE_NODES.every(n => state.cellFill[n.id])) {
+      if (opened && state.phase !== 'done' && mapFull()) {
         state.phase = 'stroke';
         if (isBook()) mbAutoVerify(); else setTimeout(showMapCheck, 600);
       }
