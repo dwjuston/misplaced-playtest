@@ -1506,10 +1506,10 @@ body,#canvas{font-family:var(--fam-ui);}
     transform var(--t3) cubic-bezier(.34,.9,.32,1), opacity var(--t2) ease, translate var(--t1) ease, scale var(--t1) ease, filter var(--t1) ease; }
   #canvas.desk2 #fileLayer .file.desk:hover, #canvas.desk2 #fileLayer .file.desk.selected, #canvas.desk2 #fileLayer .file.desk.cap-hl,
   #canvas.desk2 #fileLayer .file.desk.slip-over, #canvas.desk2 #fileLayer .file.desk.str-over{ translate:-5px -8px; scale:1.02; }
-  /* 放错被点名时，整份文书也红一下（用户 2026-12-14 晚:「把整份文书都加上闪红」）：整张（连公文纸、抬头）蒙一层红、.7s 褪掉；不描边、不留红框 */
+  /* 放错被点名时，整份文书也红一下（用户 2026-12-14 晚:「把整份文书都加上闪红」）：整张（连公文纸、抬头）蒙一层红，节奏同标签（闪 3 下共 1.3s）；不描边、不留红框 */
   #canvas.desk2 #fileLayer .file.desk.badflash .file-inner, #canvas.desk2 #fileLayer .file.desk.badfile .file-inner{ outline:none; animation:none; }
   #canvas.desk2 #fileLayer .file.desk.badflash::after{ content:""; position:absolute; inset:0; z-index:12; border-radius:inherit; background:var(--seal); opacity:0;
-    pointer-events:none; mix-blend-mode:multiply; animation:d2Red .7s ease-out 1; }
+    pointer-events:none; mix-blend-mode:multiply; animation:d2Red 1.3s linear 1; }
   #canvas.desk2 #fileLayer .file.desk:hover .file-inner, #canvas.desk2 #fileLayer .file.desk.selected .file-inner, #canvas.desk2 #fileLayer .file.desk.cap-hl .file-inner,
   #canvas.desk2 #fileLayer .file.desk.slip-over .file-inner, #canvas.desk2 #fileLayer .file.desk.str-over .file-inner{ box-shadow:var(--thick), var(--sh-lift); }
   /* —— 窄栏 —— */
@@ -1552,15 +1552,18 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-label:hover, .d2-label.hot{ box-shadow:var(--sh-lift), inset 0 0 0 1px rgba(122,48,34,.28); translate:-2px -4px; scale:1.035; }
   .d2-label{ transition-property:left, top, opacity, transform, box-shadow, translate, scale, filter; }
   /* 放错（错够次数才具体提示的那一件）：整件红一下，不抖；红褪了右下角翘起来。
-     翘角的出现和起伏照搬文书翻页的折角：.4s 淡入，之后绕右下角放大到 1.075、1.5s 一个来回 */
+     翘角出来以后的起伏照搬文书翻页的折角：绕右下角放大到 1.075、1.5s 一个来回 */
   .d2-label::before, .d2-slipon::before{ content:""; position:absolute; inset:0; border-radius:inherit; background:var(--seal); opacity:0; pointer-events:none; mix-blend-mode:multiply; }
-  .d2-label.bad::before, .d2-slipon.bad::before{ animation:d2Red .7s ease-out 1; }
-  @keyframes d2Red{ 0%{ opacity:0; } 25%{ opacity:.6; } 100%{ opacity:0; } }
+  /* 闪红的节奏(用户 2026-12-14 在小样里调定):闪 3 下,每下 300ms(前一半变红、后一半褪),最红 60%,两下之间停 200ms,一共 1300ms;红一褪完就翘角,翘角 900ms 淡入 */
+  .d2-label.bad::before, .d2-slipon.bad::before{ animation:d2Red 1.3s linear 1; }
+  @keyframes d2Red{ 0%{ opacity:0; } 11.54%{ opacity:.6; animation-timing-function:ease-out; } 23.08%{ opacity:0; }
+    38.46%{ opacity:0; } 50%{ opacity:.6; animation-timing-function:ease-out; } 61.54%{ opacity:0; }
+    76.92%{ opacity:0; } 88.46%{ opacity:.6; animation-timing-function:ease-out; } 100%{ opacity:0; } }
   .d2-label::after, .d2-slipon::after{ content:""; position:absolute; right:0; bottom:0; width:20px; height:20px; opacity:0; pointer-events:none; transform-origin:100% 100%;
     border-top-left-radius:3px; border-bottom-right-radius:inherit;
     background:linear-gradient(135deg,#f6ecd2 0%,#cdb988 47%,rgba(20,10,2,.75) 50%,rgba(28,16,6,.92) 100%); }
   .d2-slipon::after{ width:17px; height:17px; background:linear-gradient(135deg,#eef3f7 0%,#b4c3ce 47%,rgba(20,10,2,.75) 50%,rgba(28,16,6,.92) 100%); }
-  .d2-label.bad::after, .d2-slipon.bad::after{ opacity:1; animation:d2CurlIn .4s ease .7s both, fdogR 1.5s ease-in-out 1.1s infinite; }
+  .d2-label.bad::after, .d2-slipon.bad::after{ opacity:1; animation:d2CurlIn .9s ease 1.3s both, fdogR 1.5s ease-in-out 2.2s infinite; }
   @keyframes d2CurlIn{ 0%{ opacity:0; } 100%{ opacity:1; } }
   .d2-rack.armed .d2-label:not(.used):hover{ translate:-6px -4px; }
   @keyframes d2Nudge{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 70%{ transform:translateX(5px); } }
@@ -2575,26 +2578,26 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f360"></script>
-<script src="scripts/archive-vols-case2.js?v=f90"></script>
-<script src="scripts/archive-vols-case3.js?v=f133"></script>
-<script src="scripts/archive-vols-case4.js?v=f127"></script>
-<script src="scripts/archive-vols-case5.js?v=f88"></script>
+<script src="scripts/archive-vols-case2.js?v=f92"></script>
+<script src="scripts/archive-vols-case3.js?v=f135"></script>
+<script src="scripts/archive-vols-case4.js?v=f130"></script>
+<script src="scripts/archive-vols-case5.js?v=f90"></script>
 <script src="scripts/trial.js?v=f29"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=7"></script>
-<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=75"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
+<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=76"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
 <script src="scripts/sfx.js?v=f182"></script>
 <script src="scripts/sfx-samples.js?v=f182"></script>
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
-<script src="scripts/case-docs.js?v=42"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=133"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/case-docs.js?v=44"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
+<script src="scripts/event-book.js?v=134"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=20b"></script>
-<script src="scripts/hunt-print.js?v=2"></script>
+<script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f631"></script>
+<script src="scripts/archive-multi.js?v=f635"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

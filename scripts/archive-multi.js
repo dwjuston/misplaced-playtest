@@ -1544,6 +1544,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     OUT.forEach((o, k) => o.lvh.querySelector('u').addEventListener('click', e => { e.stopPropagation(); leverThrow(k); }));
     const rack = document.createElement('div'); rack.className = 'rack'; world.appendChild(rack); let seats = [];
     function rackBuild(n) {                                    // 置物架：一份文书一个座（每卷份数不同，换卷时重建）
+      X3 && (X3.seatN = n);
       rack.innerHTML = '<div class="sh2"></div><div class="f lf"></div><div class="f rt"></div><div class="f fr"></div><div class="top"></div>';
       seats = []; for (let k = 0; k < n; k++) { const e = document.createElement('div'); e.className = 'seat'; e.style.top = (58 + k * DOCK.pitch) + 'px'; rack.querySelector('.top').appendChild(e); seats.push(e); }
       rack.style.top = (DOCK.top - 58) + 'px'; rack.style.height = ((n - 1) * DOCK.pitch + 116) + 'px';
@@ -1559,7 +1560,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         { transform: T3(dx, REST - y, 0), offset: 1 }], { duration: D, fill: 'forwards' });
       return D;
     }
-    X3 = { OUT: OUT, REST: REST, build3d: build3d, along: along, pulse: pulse, rackBuild: rackBuild, seatLit: seatLit, placeBack: placeBack };
+    X3 = { OUT: OUT, REST: REST, build3d: build3d, along: along, pulse: pulse, rackBuild: rackBuild, seatLit: seatLit, placeBack: placeBack, seatN: seats.length };
   }
   let d2WorldEl = null, d2PlaneEl = null, d2Cam = 'desk';
   function ensureWorld() {
@@ -2630,7 +2631,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     });
   }
 
-  function render() { relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
+  function render() { if (D2) rackFit(); relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
     var spotRead = !D2 && !!state.selected;                                             // 选中文书 → 放置态聚光（棋盘变暗、空格提亮）；desk2 不压暗桌面，命中靠卡自身高亮 + 夹子待收光
     var spotWrong = !spotRead && state.selCell != null && !!state.badCells[state.selCell];   // 点选验证后的错误格 → 纠错态
     var spotEmpty = !spotRead && !spotWrong && state.selEmptyCell != null;               // 武装空格作起始 → 压暗棋盘、亮出武装格，但暂存/阅读保持明亮可点（好挑一份文件落入）
@@ -3737,12 +3738,12 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const wrong = ARCHIVE_NODES.filter(n => !cellOK(n.id));
     if (!wrong.length) { gate1Pass(); return; }
     gate1.fullWrong++;
-    if (gate1.fullWrong < 3) {                           // 软顶：不点名。每挂出一种新的错法都再说一遍(原先只说第一次,第二次挂错就什么动静也没有;用户 2026-12-10)
+    /* 提示分三档(用户 2026-12-14):第 1、2 次只说「似乎有哪里不对。」;第 3、4 次指出是哪一份,只说「问题出在这里……」,不报文书的名字
+       (「厨娘的来信这种细节可以不用说」);第 5 次起直接给答案「这一份应该对应「标签名」」。 */
+    if (gate1.fullWrong < 3) {
       sfx('miss');
-      judgeSay(ARCHIVE_NODES.length > 1
-        ? MP.L({ zh: '标签都挂上了，可是——<b>有哪里不对</b>。', en: 'Every label is on, and yet — <b>something is off</b>.' })
-        : MP.L({ zh: '标签挂上了，可是——<b>有哪里不对</b>。', en: 'The label is on, and yet — <b>something is off</b>.' }));   // 单标签卷：措辞不说「都」
-    } else if (gate1.fullWrong >= 3) {                   // 软顶后再满 2 次仍错 → 点名一份
+      judgeSay(MP.L({ zh: '似乎<b>有哪里不对</b>。', en: '<b>Something seems off</b>.' }));
+    } else {
       const w = wrong[0], d = DOCS.find(x => x.id === state.cellFill[w.id]);
       state.selected = null;
       if (d) { delete state.cap[d.id]; deskToTop(d.id); }   // 被点名的那份：从壳里取出、翻到最上，让玩家看得见
@@ -3750,9 +3751,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       render();
       [nodeEls[w.id], fileEls[state.cellFill[w.id]]].forEach(x => { if (!x) return;
         x.classList.remove('badflash'); void x.offsetWidth; x.classList.add('badflash');
-        setTimeout(() => x.classList.remove('badflash'), 1000); });
+        clearTimeout(x._bfT); x._bfT = setTimeout(() => x.classList.remove('badflash'), 1400); });   // 闪红一共 1300ms(见样式 d2Red)
       sfx('wrong');
-      judgeSay(MP.L({ zh: '再看看「<b>' + docName(d) + '</b>」这一份……', en: 'Look again at <b>' + docName(d) + '</b>…' }));
+      if (gate1.fullWrong < 5) judgeSay(MP.L({ zh: '<b>问题出在这里</b>……', en: '<b>The trouble is here</b>…' }));
+      else {
+        const ent = d && CORRECT[d.id] ? entryById(CORRECT[d.id]) : null, nm = ent ? (MP.L(ent.title) || '') : '';
+        judgeSay(nm ? MP.L({ zh: '这一份应该对应「<b>' + nm + '</b>」', en: 'This one belongs under <b>' + nm + '</b>' })
+                    : MP.L({ zh: '这一份<b>不该挂标签</b>', en: 'This one <b>takes no label</b>' }));   // 这份文书本来就不归任何标签(弃置件)
+      }
     }
   }
   /* 配对门开：标签逐张点绿并锁定 → 有疑点数据就进疑点阶段（弃置件扫出、本子滑入），否则直接收尾。 */
@@ -3812,14 +3818,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     gate2.fullWrong++;
     if (gate2.fullWrong < 3) {                           // 同上:每种新的错法都再说一遍
       sfx('miss');
-      judgeSay(MP.L({ zh: '疑点贴上了，可是——<b>有哪里不对</b>。', en: 'The doubts are pinned, and yet — <b>something is off</b>.' }));
+      judgeSay(MP.L({ zh: '似乎<b>有哪里不对</b>。', en: '<b>Something seems off</b>.' }));   // 措辞跟挂标签那一关统一(用户 2026-12-14)
     } else if (gate2.fullWrong >= 3) {
       const docId = st.wrongDocs[0] || st.missing[0];
       gate2.bad = docId; state.selected = null; delete state.cap[docId]; deskToTop(docId);
       render();
-      { const x = fileEls[docId]; if (x) { x.classList.remove('badflash'); void x.offsetWidth; x.classList.add('badflash'); setTimeout(() => x.classList.remove('badflash'), 1000); } }   // 整份文书红一下(用户 2026-12-14)
+      { const x = fileEls[docId]; if (x) { x.classList.remove('badflash'); void x.offsetWidth; x.classList.add('badflash'); clearTimeout(x._bfT); x._bfT = setTimeout(() => x.classList.remove('badflash'), 1400); } }   // 整份文书红(用户 2026-12-14;闪红一共 1300ms)
       sfx('wrong');
-      judgeSay(MP.L({ zh: '再看看「<b>' + docName(DOCS.find(x => x.id === docId)) + '</b>」这一份……', en: 'Look again at <b>' + docName(DOCS.find(x => x.id === docId)) + '</b>…' }));
+      judgeSay(MP.L({ zh: '<b>问题出在这里</b>……', en: '<b>The trouble is here</b>…' }));   // 不报文书的名字(用户 2026-12-14)
     }
   }
   /* desk2·收尾：没有卷宗包、也不封缄。镜头抬起来看墙上的事件簿，挂好标签的文书一份份从桌上飞起、立直、缩成小方块落进各自的格子；
@@ -4671,7 +4677,9 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const qi = state.pileOrder.indexOf(ASK_DOC);
     if (qi >= state.tube.next) { state.pileOrder.splice(qi, 1); state.pileOrder.splice(state.tube.next, 0, ASK_DOC); state.tube.next++; }
     if (state.dock.indexOf(ASK_DOC) === -1) { state.dock.push(ASK_DOC); state.loc[ASK_DOC] = 'pile'; state.desk[ASK_DOC] = tubeSpot(state.dock.length - 1); state.cap[ASK_DOC] = true; }
+    rackFit();
   }
+  function rackFit() { if (D2 && X3 && state.dock && state.dock.length > (X3.seatN || 0)) X3.rackBuild(state.dock.length); }   // 架上的筒比座多(开头没送的那只后来上架了):补座
   /* 写信:疑点全贴对之后 → 文书上该问的词划出线来 → 右栏摊开信纸 → 点划线的词取到词条区、再点空格填进去 → 封好装进专用筒。 */
   let askCtl = null;                                     // 写信那一页开着时的调试把手(跳步:贴空/裁信)
   function askCompose(i, then) {
@@ -5960,8 +5968,12 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (D2) {
       /* 置物架在桌垫(y 100–980,中线 540)里上下居中(用户 2026-12-04:原先筒多的卷整条架子偏下)。
          架子总高=(份数-1)×格距+116,不超过 872(桌垫上下各留 4);筒多就收格距,不再往下挪。 */
-      DOCK.pitch = Math.min(92, 756 / Math.max(1, DOCS.length - 1)); DOCK.top = Math.round(540 - (DOCS.length - 1) * DOCK.pitch / 2);
-      X3.rackBuild(DOCS.length);
+      /* 开头不送的那只筒(late:宗三卷一没有回信,线人筒到写信时才上架)先不占座,否则架上平白空着一格(用户 2026-12-14)。
+         格距仍按全部份数算(写信时多出一座也放得下);居中按眼下要摆的份数算;写信时 rackFit() 在最下面补一座,已经摆好的筒不挪。 */
+      const _vis = Math.max(1, DOCS.filter(d => !d.late).length);
+      DOCK.pitch = Math.min(92, 756 / Math.max(1, DOCS.length - 1));
+      DOCK.top = Math.round(Math.min(540 - (_vis - 1) * DOCK.pitch / 2, 918 - (DOCS.length - 1) * DOCK.pitch));
+      X3.rackBuild(_vis);
     }
     // 统一格子尺寸 + 居中坐标
     GEO = computeGeo(VOL);
@@ -6086,6 +6098,12 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         if (!D2 || state.phase !== 'spread' || state.stage !== 'tag') return false;
         ARCHIVE_NODES.forEach(n => { const id = (DOCS.find(d => CORRECT[d.id] === n.entry) || {}).id; if (id) { state.cellFill[n.id] = id; state.cellOf[id] = n.id; } });
         render(); gate1Schedule(); return gate1Full();
+      },
+      wrongTags: function (k) {                                  // 调试:把标签故意挂错(k 不同=错法不同),好测「有哪里不对→问题出在这里→给答案」三档
+        if (!D2 || state.phase !== 'spread' || state.stage !== 'tag') return false;
+        const ids = DOCS.filter(d => d.id !== ASK_DOC).map(d => d.id); state.cellFill = {}; state.cellOf = {};
+        ARCHIVE_NODES.forEach((n, i) => { const id = Array.isArray(k) ? k[i] : ids[(i + 1 + (k || 0)) % ids.length]; if (!id) return; state.cellFill[n.id] = id; state.cellOf[id] = n.id; });   // k 也可以直接给一串文书 id,按标签顺序挂
+        render(); gate1Schedule(); return gate1.fullWrong;
       },
       dockAll: function () {                                     // 调试:管口到了的筒全部上架(走的就是拖到架上松手那一步)
         let n = 0; for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) { tubeDock(k); n++; } }
