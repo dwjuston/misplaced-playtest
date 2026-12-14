@@ -1713,9 +1713,23 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   }
   /* ----- 来人(迪·普莱西进屋):本卷文书都上架后,留一阵给玩家读信 → 门外脚步声预告 → 进屋问话。
      线人的信只有烧掉(火柴拖到信上)才算处理了(用户 2026-12-04:没烧就该被带走)。摊在桌上的他一眼看见;卷回筒里的,他认得那只颜色深的筒,照样带走。空白信纸不算。
-     没处理:他把信带走,下一卷的回信变成空白信纸(宗五的回信是剧情必需,不受影响)。数据:VOL.visit / prelude.visit = { wait?, lines[], caughtAt? } ----- */
-  const VISIT_KEY = 'missplaced_s' + SL + CASE_NS + '_visit_v1', ASK_LOST_KEY = 'missplaced_s' + SL + CASE_NS + '_ask_lost_v1';
+     没处理:他把信带走,那封回信没贴进本子,它那一页就空着(2026-12-14 起不再罚下一卷一张白纸,见下面 SEIZE_*)。数据:VOL.visit / prelude.visit = { wait?, lines[], caughtAt? } ----- */
+  const VISIT_KEY = 'missplaced_s' + SL + CASE_NS + '_visit_v1';
   const visitList = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  /* 信被来人收走以后(用户 2026-12-14,canon G54):被收走的那封回信没贴进本子,它那一页就空着、以后也不补;下一卷照常发信、照常回信。
+     整份存档里头一回被收走:下一封去信末尾多一句 SEIZE_ASK,那封信的回信开头多一句 SEIZE_REP;只说这一次。
+     存档(跨宗,按存档位):{ st:'due' } 等着写进下一封信;{ st:'asked', ref:'c3v2' } 已写进这一封,回信和本子里都照这个 ref 显示。 */
+  const SEIZE_KEY = 'missplaced_s' + SL + '_ask_seized_v1';
+  const SEIZE_ASK = '上回的信被收去了，请再次说明。', SEIZE_REP = '眼下，你名义上是疗养，只要将信尽快收起不摊在案头，他们不敢硬来搜你的屋子。';
+  const seizeGet = () => { try { return JSON.parse(localStorage.getItem(SEIZE_KEY) || 'null'); } catch (e) { return null; } };
+  const seizeSet = v => { try { localStorage.setItem(SEIZE_KEY, JSON.stringify(v)); } catch (e) {} };
+  function seizeWrap(a, c, i, writing) {                     // a=某一卷的 ask;该带那两句的就返回带上的副本,别的原样返回
+    if (!a || !a.cloze || !a.reply) return a;
+    const z = seizeGet(); if (!z) return a;
+    if (!(z.ref === 'c' + c + 'v' + i || (writing && z.st === 'due'))) return a;
+    return Object.assign({}, a, { cloze: Object.assign({}, a.cloze, { report: (a.cloze.report || []).concat([SEIZE_ASK]) }),
+      reply: Object.assign({}, a.reply, { body: SEIZE_REP + '\n' + (typeof a.reply.body === 'string' ? a.reply.body : MP.L(a.reply.body)) }) });
+  }
   const visitPush = (k, v) => { try { const a = visitList(k); if (a.indexOf(v) < 0) { a.push(v); localStorage.setItem(k, JSON.stringify(a)); } } catch (e) {} };
   let visitRun = false, visitT = [], matchArmed = false, visitLock = false;   // visitLock:他在屋里说话的那一段,镜头钉在门上,不许自己转走
   const visitData = () => { const V = VOLUMES[state.vol]; return V && (preludeOn ? (V.prelude && V.prelude.visit) : V.visit); };
@@ -1791,7 +1805,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
             { who: 'v', name: nm, text: '那不必麻烦，我替您带出去。' },
             { who: 'n', text: '（他把那张纸折起来，收进了衣袋。）' }
           ]));
-          open.forEach(secretGone); if (!preludeOn) visitPush(ASK_LOST_KEY, vol0 + 1);
+          open.forEach(secretGone); if (!preludeOn && !seizeGet()) seizeSet({ st: 'due' });   // 头一回被收走:记下,下一封去信和它的回信各多一句
           render();
         }
         const wasRight = d2Cam === 'right';
@@ -3846,7 +3860,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const alive = () => D2 && d2Fin === F && state.vol === vol0;
     canvas.classList.add('d2-lock'); d2Say('');                                // 这一段镜头由流程带着走
     d2Look(true, true);
-    EB.open(null, { case: window.MP_ACTIVE_CASE, vol: archIdx, twoStep: true });   // 重绘：本卷文书的标识已经在板上了，先按住（等各自的文书飞到再长出来）;twoStep=封的是这一宗最后一卷时,文书先飞进那一捆,随后再拆捆归类(canon G53)
+    EB.open(null, { case: window.MP_ACTIVE_CASE, vol: archIdx });              // 重绘：本卷文书的标识已经在板上了，先按住（等各自的文书飞到再长出来）
     const host = $('d2BoardBd');
     const held = Array.from(host.querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
     held.forEach(c => { c.style.animationDelay = '0ms'; c.style.animationPlayState = 'paused'; });
@@ -3858,14 +3872,9 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       if (!alive()) return;
       held.forEach(release);
       d2FlyEnd(); capsKeep(); resetDesk();
-      const fin = msg => { if (!alive()) return;
-        F.ready = true; canvas.classList.remove('d2-lock');
-        const dn = $('d2LookDown'); if (dn) dn.textContent = MP.L({ zh: '继续', en: 'Continue' }) + ' ▶';
-        d2Say(msg); };
-      if (EB.holding && EB.holding()) {                                       // 这一宗五卷都进了那一捆:停一下,拆捆——年份牌、事件标签翻出来,文书各归各格
-        setTimeout(() => { if (!alive()) return; const n = EB.sortOut(); sfx('riffle');
-          setTimeout(() => fin(MP.L({ zh: '这一宗的文书都归了类——点方块可以重读', en: 'This case is sorted — click a tile to reread' })), 1100 + n * 90); }, 1700);
-      } else fin(MP.L({ zh: '本卷文书已入簿——点方块可以重读', en: 'Filed in the event book — click a tile to reread' }));
+      F.ready = true; canvas.classList.remove('d2-lock');
+      const dn = $('d2LookDown'); if (dn) dn.textContent = MP.L({ zh: '继续', en: 'Continue' }) + ' ▶';
+      d2Say(MP.L({ zh: '本卷文书已入簿——点方块可以重读', en: 'Filed in the event book — click a tile to reread' }));
     }, T0 + F.ids.length * GAP + 1000);
   }
   /* 非标准卷(地图卷/沙盘回归档页)的封缄收尾：也切进新桌面场景、抬头看墙上的事件簿，本卷新件在板上长出来；
@@ -4579,7 +4588,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       else if (loadNext) loadNext();
     };
     let runFirst = runInter;
-    const _ask = VOL && VOL.ask;
+    const _ask = seizeWrap(VOL && VOL.ask, window.MP_ACTIVE_CASE || 1, archIdx, true);
     if (_ask && _ask.cloze && _ask.cloze.pool && loadNext && askSent().indexOf(archIdx) < 0) {   // 词条预置的信(cloze.pool,地图卷用):卷内没有写信那一步,封缄之后在这里写——词条摆在信纸下面,拖进空格
       const _lnA = loadNext; loadNext = () => playOutroCloze(_ask.cloze, _lnA);
     }
@@ -4600,7 +4609,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   const ASK_NS = 'missplaced_s' + SL + CASE_NS;
   const ASK_SENT_KEY = ASK_NS + '_ask_sent_v1', ASK_PEND_KEY = ASK_NS + '_ask_pending_v1';
   const askSent = () => { try { return JSON.parse(localStorage.getItem(ASK_SENT_KEY) || '[]') || []; } catch (e) { return []; } };
-  function askMarkSent(i) { try { const a = askSent(); if (a.indexOf(i) < 0) { a.push(i); localStorage.setItem(ASK_SENT_KEY, JSON.stringify(a)); } localStorage.setItem(ASK_PEND_KEY, String(i)); } catch (e) {} }
+  function askMarkSent(i) { try { const a = askSent(); if (a.indexOf(i) < 0) { a.push(i); localStorage.setItem(ASK_SENT_KEY, JSON.stringify(a)); } localStorage.setItem(ASK_PEND_KEY, String(i)); } catch (e) {}
+    const z = seizeGet(), av = VOLUMES[i] && VOLUMES[i].ask; if (z && z.st === 'due' && av && av.cloze && av.reply) seizeSet({ st: 'asked', ref: 'c' + (window.MP_ACTIVE_CASE || 1) + 'v' + i }); }
   function askPending() { try { const v = localStorage.getItem(ASK_PEND_KEY); return (v == null || v === '') ? -1 : +v; } catch (e) { return -1; } }
   function askClearPending() { try { localStorage.removeItem(ASK_PEND_KEY); } catch (e) {} }
   /* 线人的信＝每卷多出来的一份普通邮件(从宗二起):跟别的文书一样从邮管送到、一样拖上置物架、一样摊在桌上读。
@@ -4620,19 +4630,18 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     let sent = []; try { sent = JSON.parse(localStorage.getItem('missplaced_s' + SL + (pc !== 1 ? '_c' + pc : '') + '_ask_sent_v1') || '[]') || []; } catch (e) {}
     return sent.indexOf(k) >= 0 ? k : -1;
   }
-  const askSrc = src => typeof src === 'number' ? (VOLUMES[src] && VOLUMES[src].ask) : ((askPrevVols()[+String(src).split(':')[1]] || {}).ask);
+  const askSrc = src => { const AC = window.MP_ACTIVE_CASE || 1; return typeof src === 'number' ? seizeWrap(VOLUMES[src] && VOLUMES[src].ask, AC, src) : seizeWrap((askPrevVols()[+String(src).split(':')[1]] || {}).ask, AC - 1, +String(src).split(':')[1]); };
   /* 复原卷(桌面布局没变的特殊卷)只收不发:上一卷有回信在路上才挂线人那只筒,没有就不挂,不摆一张白纸。 */
   function askRestOn(i) {
     try { const c = JSON.parse(localStorage.getItem(ASK_CUR_KEY) || 'null'); if (c && c.vol === i) return typeof c.src === 'number'; } catch (e) {}
-    const f = askPending(); return f >= 0 && f !== i && !((VOLUMES[f] || {}).ask || {}).replyNext && visitList(ASK_LOST_KEY).indexOf(i) < 0;
+    const f = askPending(); return f >= 0 && f !== i && !((VOLUMES[f] || {}).ask || {}).replyNext;
   }
   function askMailFor(i) {                                   // 本卷那只筒里装的是什么(定下来就记住,中途退出再进还是它)
     let cur = null; try { cur = JSON.parse(localStorage.getItem(ASK_CUR_KEY) || 'null'); } catch (e) {}
     if (!cur || cur.vol !== i) {
       const C = (window.MP_CASES || {})[window.MP_ACTIVE_CASE || 1] || {};
       const from = askPending();
-      const lost = visitList(ASK_LOST_KEY).indexOf(i) >= 0;   // 上一卷的信被来人带走了:这一卷线人不敢回信
-      cur = { vol: i, src: (C.informantIntro && i === 0 && !completedSet.has(0)) ? 'intro' : (from >= 0 && from !== i && !lost && !((VOLUMES[from] || {}).ask || {}).replyNext ? from : 'blank') };   // replyNext 的信本宗不回,留给下一宗卷一
+      cur = { vol: i, src: (C.informantIntro && i === 0 && !completedSet.has(0)) ? 'intro' : (from >= 0 && from !== i && !((VOLUMES[from] || {}).ask || {}).replyNext ? from : 'blank') };   // replyNext 的信本宗不回,留给下一宗卷一
       if (cur.src === 'blank' && i === 0) { const cv = askCarry(); if (cv >= 0) cur.src = 'carry:' + cv; }   // 上一宗末卷寄的信,回信跟到这一宗卷一
       try { localStorage.setItem(ASK_CUR_KEY, JSON.stringify(cur)); } catch (e) {}
       if (typeof cur.src === 'number' || /^carry:/.test(cur.src)) {                     // 回信到了:附件进事件簿,待回信清掉
@@ -4676,7 +4685,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         return;
       }
     }
-    const a = VOLUMES[i] && VOLUMES[i].ask;
+    const a = seizeWrap(VOLUMES[i] && VOLUMES[i].ask, window.MP_ACTIVE_CASE || 1, i, true);
     if (!a || !a.cloze || askSent().indexOf(i) >= 0 || !window.MP_RESTORE) { askBusy = false; then(); return; }
     askBusy = true; askEnsureDocked(); render(); qbWrite(true);
     const cap = capObj[ASK_DOC]; if (cap) { cap._lidKeep = Date.now() + 36e5; cap.classList.add('open'); }   // 那只深色的筒打开,等着装信
@@ -4764,13 +4773,13 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const out = [{ key: 'front' }], AC = window.MP_ACTIVE_CASE || 1, CS = window.MP_CASES || {}, st = qbLoad();
     Object.keys(CS).map(Number).sort((a, b) => a - b).forEach(c => {
       if (c > AC) return; const sent = qbSentOf(c);
-      ((CS[c] || {}).volumes || []).forEach((v, i) => { if (v && v.ask && v.ask.cloze && sent.indexOf(i) >= 0) { const k = 'c' + c + 'v' + i; out.push({ key: k, c: c, v: i, ask: v.ask }); if (v.ask.reply && v.ask.reply.pic && Object.keys(st).some(x => st[x] === k)) out.push({ key: k + 'p', c: c, v: i, pic: v.ask.reply.pic }); if (v.ask.reply && Object.keys(st).some(x => st[x] === k)) askEncl(v.ask).forEach((t, n) => out.push({ key: k + 'e' + n, c: c, v: i, encl: t })); } });   // 回信里夹着图的:贴好以后,图自己占后面一页
+      ((CS[c] || {}).volumes || []).forEach((v, i) => { if (v && v.ask && v.ask.cloze && sent.indexOf(i) >= 0) { const k = 'c' + c + 'v' + i; out.push({ key: k, c: c, v: i, ask: seizeWrap(v.ask, c, i) }); if (v.ask.reply && v.ask.reply.pic && Object.keys(st).some(x => st[x] === k)) out.push({ key: k + 'p', c: c, v: i, pic: v.ask.reply.pic }); if (v.ask.reply && Object.keys(st).some(x => st[x] === k)) askEncl(v.ask).forEach((t, n) => out.push({ key: k + 'e' + n, c: c, v: i, encl: t })); } });   // 回信里夹着图的:贴好以后,图自己占后面一页
     });
     return out;
   }
   function qbReplyOf(ref) {
     const CS = window.MP_CASES || {}; let m;
-    if ((m = /^c(\d+)v(\d+)$/.exec(ref || ''))) { const a = (((CS[+m[1]] || {}).volumes || [])[+m[2]] || {}).ask; return a && a.reply; }
+    if ((m = /^c(\d+)v(\d+)$/.exec(ref || ''))) { const a = seizeWrap((((CS[+m[1]] || {}).volumes || [])[+m[2]] || {}).ask, +m[1], +m[2]); return a && a.reply; }
     if ((m = /^c(\d+)i$/.exec(ref || ''))) return (CS[+m[1]] || {}).informantIntro;
     return null;
   }
@@ -5076,7 +5085,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   }
   /* 回信到:把 from 卷的回信摆出来,清掉待回信。 */
   function askReplyShow(from, onDone) {
-    const a = VOLUMES[from] && VOLUMES[from].ask;
+    const a = seizeWrap(VOLUMES[from] && VOLUMES[from].ask, window.MP_ACTIVE_CASE || 1, from);
     askClearPending();
     if (!a || !a.reply) { if (onDone) onDone(); return; }
     qbAutoFile('c' + (window.MP_ACTIVE_CASE || 1) + 'v' + from);
@@ -5996,8 +6005,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     // 尝试恢复本卷半成品存档（已封缄卷则重玩，返回 false）
     const restored = restoreProgress(i);
     if (!restored && completedSet.has(i)) {                // 重玩一卷已封缄的卷:来人那场戏也跟着重来(不然上回来过就再也不来)
-      try { localStorage.setItem(VISIT_KEY, JSON.stringify(visitList(VISIT_KEY).filter(v => v !== i)));
-            localStorage.setItem(ASK_LOST_KEY, JSON.stringify(visitList(ASK_LOST_KEY).filter(v => v !== i + 1))); } catch (e) {}
+      try { localStorage.setItem(VISIT_KEY, JSON.stringify(visitList(VISIT_KEY).filter(v => v !== i))); } catch (e) {}
     }
     if (isBook()) { if (!restored) { state.phase = 'spread'; DOCS.forEach(d => { state.loc[d.id] = 'bundle'; }); } mbMount(); }
     map3dMount();   // 册子版地图卷：没有「拆封」，进卷即可翻册子
