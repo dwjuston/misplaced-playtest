@@ -924,7 +924,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2.ask-on .rs-term:hover{ background:rgba(154,47,34,.14); }
   #canvas.desk2.ask-on .rs-term.rs-term-got{ border-bottom-color:#b9a47a; opacity:.75; }
   /* 信纸：占右栏本子的位置；写信时本子让开 */
-  #d2Letter{ position:absolute; left:1320px; top:184px; width:600px; height:796px; z-index:60; border-radius:8px;
+  #d2Letter{ position:absolute; left:1380px; top:184px; width:540px; height:796px; z-index:60; border-radius:8px;
     background:linear-gradient(180deg,#f6ecd2,#eadbb6); box-shadow:0 18px 44px rgba(0,0,0,.5); color:#2e241a; }
   /* 疑点本(标签本)、线人信本、词条区是三样东西：写信时疑点本滑出去收起，信寄走再回来 */
   #canvas.ask-on .d2-side .d2-note, #canvas.qb-on .d2-side .d2-note{ transform:translateX(620px) !important; opacity:0 !important; pointer-events:none !important; }
@@ -936,18 +936,19 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.qb-on #qShelf{ pointer-events:auto; }
   #canvas.d2-up #qShelf{ visibility:hidden; }
   #canvas.qb-on #d2RWall{ visibility:hidden; }   /* 右墙立在抽板中间:本子摊开时不画它(镜头转走之前本子先合上) */
-  #qBook{ position:absolute; left:1304px; top:170px; width:1244px; height:824px; z-index:58; opacity:0; pointer-events:none; transition:opacity .16s ease .5s; font-family:var(--fam-serif,"Songti SC",serif); }   /* 本子钉在桌上不自己滑(用户 2026-12-11:要像镜头在同一张桌面上平移);收起时等镜头移回来再隐去 */
+  #qBook{ position:absolute; left:1364px; top:170px; width:1124px; height:824px;   /* 收窄:每页 600→540(用户 2026-12-14),订口仍在 x=1920 */
+    z-index:58; opacity:0; pointer-events:none; transition:opacity .16s ease .5s; font-family:var(--fam-serif,"Songti SC",serif); }   /* 本子钉在桌上不自己滑(用户 2026-12-11:要像镜头在同一张桌面上平移);收起时等镜头移回来再隐去 */
   #canvas.qb-on #qBook{ opacity:1; pointer-events:auto; transition:opacity .12s ease; }
   #qBook .qb-cov{ position:absolute; inset:0; border-radius:10px; background:linear-gradient(180deg,#4d2d1b,#391f11); box-shadow:0 18px 40px rgba(0,0,0,.55); }
-  #qBook .qb-cov::after{ content:''; position:absolute; left:616px; top:6px; bottom:6px; width:12px; background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08),rgba(0,0,0,.45)); }
-  #qBook::after{ content:''; position:absolute; left:582px; top:14px; width:80px; height:796px; z-index:6; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='796'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='286' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='286' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='398' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='398' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='510' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='510' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 线人本订口上的三只活页环,两边纸上各打一个孔 */
-  #qBook .qb-pg{ position:absolute; top:14px; width:600px; height:796px; background:linear-gradient(180deg,#f3ead0,#e7dab8); color:#342a1e; overflow:hidden; }
+  #qBook .qb-cov::after{ content:''; position:absolute; left:556px; top:6px; bottom:6px; width:12px; background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08),rgba(0,0,0,.45)); }
+  #qBook::after{ content:''; position:absolute; left:522px; top:14px; width:80px; height:796px; z-index:6; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='796'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='286' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='286' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='398' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='398' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='510' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='510' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 线人本订口上的三只活页环,两边纸上各打一个孔 */
+  #qBook .qb-pg{ position:absolute; top:14px; width:540px; height:796px; background:linear-gradient(180deg,#f3ead0,#e7dab8); color:#342a1e; overflow:hidden; }
   #qBook .qb-pg.l{ left:16px; border-radius:6px 2px 2px 6px; box-shadow:inset -22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
-  #qBook .qb-pg.r{ left:628px; border-radius:2px 6px 6px 2px; box-shadow:inset 22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
-  #qBook .qb-in{ position:absolute; inset:0; padding:40px 72px 64px 48px; overflow:auto; scrollbar-width:none; font-size:var(--qf,20px); line-height:1.75; text-align:justify; }
-  #qBook .qb-pg.r .qb-in{ padding:40px 52px 64px 56px; }
+  #qBook .qb-pg.r{ left:568px; border-radius:2px 6px 6px 2px; box-shadow:inset 22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
+  #qBook .qb-in{ position:absolute; inset:0; padding:32px 58px 56px 32px; overflow:auto; scrollbar-width:none; font-size:var(--qf,20px); line-height:1.75; text-align:justify; }
+  #qBook .qb-pg.r .qb-in{ padding:32px 36px 56px 42px; }
   #qBook .qb-in::-webkit-scrollbar{ display:none; }
-  #d2Letter.book .rs-report{ padding-left:44px; padding-right:72px; }
+  #d2Letter.book .rs-report{ padding-left:30px; padding-right:58px; }
   #d2Letter .rs-notray .rs-src{ display:none; }
   #d2Letter.rest .rs-notray .rs-ft{ display:none; }   /* 复原信卷也不设词条区和按钮:黄签贴对了自己化成字 */   /* 不设词条区:信纸占满左页 */
   #d2Letter.book .rs-notray .rs-report{ flex:1; }
@@ -968,7 +969,7 @@ body,#canvas{font-family:var(--fam-ui);}
   .hp-photo{ float:right; width:92px; height:118px; margin:2px 0 6px 10px; border:1px solid #2b211a; background:#d8ccb1; }
   .blot{ display:inline-block; width:5.5em; height:1em; vertical-align:-.15em; background:radial-gradient(ellipse at 30% 50%,#3a2d22 0,#5b4937 45%,rgba(120,100,80,.25) 75%,transparent 100%); filter:blur(.6px); }
   #qBook .qb-front{ margin-top:280px; text-align:center; font-size:30px; letter-spacing:.5em; color:#7a5520; }
-  #qBook .qb-empty{ position:absolute; inset:40px 52px 70px 56px; border:2px dashed rgba(122,85,32,.45); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#8a7350; font-size:19px; letter-spacing:.2em; }
+  #qBook .qb-empty{ position:absolute; inset:32px 36px 62px 42px; border:2px dashed rgba(122,85,32,.45); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#8a7350; font-size:19px; letter-spacing:.2em; }
   #qBook .qb-rep{ background:linear-gradient(180deg,#faf4e2,#f1e6c8); margin:-10px -18px 0; padding:20px 24px 18px; box-shadow:0 3px 10px rgba(60,40,15,.35); transform:rotate(-.5deg); }
   #canvas.qb-drag #qBook .qb-pg.r{ box-shadow:0 0 0 3px #f2c460, inset 0 0 50px rgba(150,120,70,.2); }
   #qBook .qb-dog{ position:absolute; bottom:14px; width:58px; height:58px; opacity:0; pointer-events:none; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:opacity .3s ease, transform .15s ease; }
@@ -976,22 +977,24 @@ body,#canvas{font-family:var(--fam-ui);}
   #qBook .qb-dog.r{ right:16px; border-bottom-right-radius:6px; background:linear-gradient(to bottom right,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:100% 100%; }
   #qBook .qb-dog.show{ opacity:1; pointer-events:auto; }
   #qBook .qb-dog.show:hover{ transform:scale(1.12); }
-  #qBook .qb-shut{ position:absolute; left:44px; top:-30px; height:34px; padding:0 16px; line-height:32px; border-radius:8px 8px 0 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #qBook .qb-more{ position:absolute; left:570px; top:96px; width:46px; height:150px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:.3em; font-size:18px; color:#f0e0bf; background:linear-gradient(90deg,#7a251c,#5c1a13); border-radius:8px; border-radius:8px 0 0 8px; box-shadow:-4px 4px 12px rgba(0,0,0,.4); z-index:3; font-family:var(--fam-ui); cursor:url("assets/cursor-point.png") 14 4,pointer; animation:qbMore 1.4s ease-in-out infinite; }
+  #qBook .qb-shut{ display:none !important; position:absolute; left:44px; top:-30px; height:34px; padding:0 16px; line-height:32px; border-radius:8px 8px 0 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
+  #qBook .qb-more{ display:none !important; position:absolute; left:570px; top:96px; width:46px; height:150px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:.3em; font-size:18px; color:#f0e0bf; background:linear-gradient(90deg,#7a251c,#5c1a13); border-radius:8px; border-radius:8px 0 0 8px; box-shadow:-4px 4px 12px rgba(0,0,0,.4); z-index:3; font-family:var(--fam-ui); cursor:url("assets/cursor-point.png") 14 4,pointer; animation:qbMore 1.4s ease-in-out infinite; }
   @keyframes qbMore{ 50%{ transform:translateX(-5px); } }
   #canvas.qb-pan #qBook .qb-more, #qBook.write .qb-more, #qBook.write .qb-shut{ display:none; }
   #canvas.qb-drag #fileLayer{ z-index:70; }
-  #qTab{ display:none; position:absolute; left:1880px; top:236px; width:40px; height:124px; z-index:57; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:.3em; font-size:16px;
-    background:linear-gradient(90deg,#7a251c,#5c1a13); color:#f0e0bf; border-radius:8px 0 0 8px; box-shadow:-4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #canvas:is(.desk2,.map3d).qb-has:not(.qb-on):not(.ask-on):not(.d2-up):not(.d2-court) #qTab{ display:flex; }   /* 地图卷也放签 */
+  #qTab{ display:none; position:absolute; left:1876px; top:236px; width:44px; height:150px; z-index:59; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:6px; font-size:22px;   /* 画本/手记/窗/门 四枚签:44×150、22px、字距 6px、圆角 12(用户 2026-12-15) */
+    background:linear-gradient(90deg,#7a251c,#5c1a13); color:#f0e0bf; border-radius:12px 0 0 12px; box-shadow:-4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
+  #canvas:is(.desk2,.map3d).qb-has:not(.ask-on):not(.d2-up):not(.d2-court) #qTab{ display:flex; }
+  #canvas.qb-on #qTab{ left:1320px; }   /* 本子摊开:同一枚签贴到本子左边,再点一下合上(用户 2026-12-14);原来的「合上」签撤掉 */   /* 地图卷也放签 */
   #qTab:hover{ filter:brightness(1.15); }
   /* —— 画本(凶手的画像):摊在桌子左侧拉出来的抽板上,在画面之外;镜头向左平移(#d2World.panl)才看得到。画图在 scripts/sketchbook.js —— */
-  #d2World.panl:not(.tilt){ translate:640px 0px; scale:1; transform:rotateY(0deg) rotateX(0deg); }
-  #sShelf{ position:absolute; left:-4px; top:0; width:664px; height:1080px; transform:translateZ(-1px) translateX(-664px); pointer-events:none;
+  #d2World.panl:not(.tilt){ translate:642px 0px; scale:1; transform:rotateY(0deg) rotateX(0deg); }
+  #sShelf{ position:absolute; left:-4px; top:0; width:745px; height:1080px; transform:translateZ(-1px) translateX(-745px); pointer-events:none;
     background:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 30px), repeating-linear-gradient(0deg,rgba(40,14,6,.10) 0 2px,rgba(0,0,0,0) 2px 54px), linear-gradient(180deg,#7d2f17,#742a14); box-shadow:inset 0 0 0 3px rgba(30,10,4,.35); }
   #canvas.sb-on #sShelf{ pointer-events:auto; }
   #canvas.d2-up #sShelf{ visibility:hidden; }
-  #sBook{ position:absolute; left:-634px; top:160px; width:620px; height:852px; z-index:58; opacity:0; pointer-events:none; transition:opacity .16s ease .5s; font-family:var(--fam-serif,"Songti SC","Noto Serif SC",serif); user-select:none; -webkit-user-select:none; }
+  #sBook{ position:absolute; left:-626px; top:83px; width:620px; height:852px; --s:1.0733; transform:scale(var(--s));   /* 加宽:页宽 586;左边到画面左沿=右边签到桌布=60; 页右边=桌面左沿(x=0),「画本」签开合都在 x=0..40,离桌布恒为 60;左边两枚索引签离画面左沿也是 60(镜头左移 646);页宽 546(用户 2026-12-14) */ transform-origin:0 0;   /* 等比放大:页宽 546→620;页右边=桌面左沿,「画本」签(#sTab)紧贴在右;画像/沿线签在左(用户 2026-12-14) */
+    z-index:58; opacity:0; pointer-events:none; transition:opacity .16s ease .5s; font-family:var(--fam-serif,"Songti SC","Noto Serif SC",serif); user-select:none; -webkit-user-select:none; }
   #canvas.sb-on #sBook{ opacity:1; pointer-events:auto; transition:opacity .12s ease; }
   #sBook .sb-slip{ position:absolute; left:10px; top:0; width:600px; height:84px; display:flex; align-items:center; background:linear-gradient(180deg,#f7efd9,#ecdfbe); color:#2e241a; border-radius:3px; box-shadow:0 6px 14px rgba(0,0,0,.45); transform:rotate(-.4deg); }
   #sBook .sb-slip.done{ background:linear-gradient(180deg,#e9e6cf,#d9d8b8); }
@@ -1015,7 +1018,45 @@ body,#canvas{font-family:var(--fam-ui);}
   #sBook .sb-sheet{ position:absolute; inset:0; z-index:3; background:#eadfc6; border-radius:3px 3px 9px 9px; transform-origin:50% 0; pointer-events:none; box-shadow:0 10px 22px rgba(0,0,0,.4), inset 0 0 50px rgba(120,90,50,.18); }   /* 翻页时掀起来/落下去的那一张(画本上翻,用户 2026-12-11) */
   #sBook .sb-tray{ position:absolute; left:10px; top:804px; width:600px; height:48px; border-radius:6px; background:rgba(0,0,0,.28); box-shadow:inset 0 2px 6px rgba(0,0,0,.5); }
   #sBook .sb-msg{ position:absolute; left:336px; right:10px; top:0; height:48px; display:flex; align-items:center; font-size:15px; line-height:1.3; color:#e6d5ae; }
-  #sBook .sb-shut{ position:absolute; left:586px; top:110px; width:32px; padding:14px 0; line-height:32px; writing-mode:vertical-rl; text-align:center; border-radius:0 8px 8px 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
+  #sBook .sb-shut{ display:none; position:absolute; left:586px; top:110px; width:32px; padding:14px 0; line-height:32px; writing-mode:vertical-rl; text-align:center; border-radius:0 8px 8px 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
+  /* —— 画本里的地图页(scripts/sketch-map.js;G58):盖在画像的画布上,页边两枚索引签切换 —— */
+  /* 左边不再放签(用户 2026-12-15):本子右边「画本」签下面只挂一枚,写的是「点了翻到哪儿」——在画像页写「地图」,在地图页写「画像」;和手记的签一个做法 */
+  #sBook .sb-idx{ position:absolute; left:583px; top:calc(311px / var(--s)); display:flex; flex-direction:column; gap:8px; z-index:1; }
+  #sBook .sb-idx span{ position:relative; width:calc(44px / var(--s)); height:calc(150px / var(--s)); display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-size:calc(22px / var(--s));   /* 本子放大了,签除回去,和「画本」签一样大 */ letter-spacing:calc(6px / var(--s)); font-family:var(--fam-ui);
+    background:linear-gradient(270deg,#2f4a5c,#213543); color:#f0e0bf; border-radius:0 calc(12px / var(--s)) calc(12px / var(--s)) 0; box-shadow:4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; }
+  #sBook .sb-idx span:hover{ filter:brightness(1.15); }
+  #sBook .sb-idx span.cue::after{ content:''; position:absolute; right:4px; top:5px; width:8px; height:8px; border-radius:50%; background:#c43a2b; box-shadow:0 0 0 1.5px rgba(255,240,210,.7); }
+  #sBook .sb-idx span.on{ display:none !important; }
+  #sBook .sm-layer{ display:none; position:absolute; inset:0; z-index:2; border-radius:3px 3px 9px 9px; }
+  #sBook.sb-map .sm-layer.on{ display:block; }
+  #sBook.sb-map .sb-page canvas, #sBook.sb-map .sb-ttl, #sBook.sb-map .sb-over, #sBook.sb-map .sb-sheet{ visibility:hidden; }
+  #sBook .sm-pg{ display:none; position:absolute; inset:0; }
+  #sBook .sm-pg.on{ display:block; }
+  #sBook .sm-layer svg{ position:absolute; inset:0; width:100%; height:100%; }
+  #sBook .sm-dog{ position:absolute; bottom:0; width:44px; height:44px; display:none; z-index:3; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:transform .15s ease; }   /* 几页地图之间翻页:页脚的折角 */
+  #sBook .sm-dog.show{ display:block; }
+  #sBook .sm-dog.l{ left:0; border-bottom-left-radius:9px; background:linear-gradient(to bottom left,#f6efdc 0%,#e6d9b6 44%,#a8905e 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:0 100%; }
+  #sBook .sm-dog.r{ right:0; border-bottom-right-radius:9px; background:linear-gradient(to bottom right,#f6efdc 0%,#e6d9b6 44%,#a8905e 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:100% 100%; }
+  #sBook .sm-dog:hover{ transform:scale(1.12); }
+  #sBook .sm-dog.cue::after{ content:''; position:absolute; top:6px; width:8px; height:8px; border-radius:50%; background:#c43a2b; }
+  #sBook .sm-dog.l.cue::after{ left:6px; } #sBook .sm-dog.r.cue::after{ right:6px; }
+  #sBook .sm-trace{ fill:none; stroke:#6a5536; stroke-linecap:round; stroke-linejoin:round; opacity:.1; }
+  #sBook .sm-ink{ fill:none; stroke:#2b2114; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+  #sBook .sm-ink.on{ opacity:.92; }
+  #sBook .sm-lab, #sBook .sm-num, #sBook .sm-fix{ font-family:"Kaiti SC","STKaiti","KaiTi",serif; }
+  #sBook .sm-lab{ font-size:15px; fill:#2b2114; opacity:0; transition:opacity .25s; }
+  #sBook .sm-lab.on{ opacity:.95; }
+  #sBook .sm-num{ font-size:15px; fill:#7a2d1e; opacity:0; transition:opacity .4s; }
+  #sBook .sm-num.on{ opacity:.95; }
+  #sBook .sm-fix{ font-size:15px; fill:#2b2114; }
+  #sBook .sm-hot{ fill:transparent; }
+  #sBook .sm-rule{ display:none;   /* 手绘的本子不要规整的分隔线(用户 2026-12-15) */ position:absolute; left:26px; right:26px; top:386px; border-top:1px dashed rgba(90,70,40,.35); }
+  #sBook .sm-notes{ position:absolute; left:24px; width:322px; top:414px; bottom:6px;   /* 批注写在左下角的空白里,地图占整页对角 */ font-family:"Kaiti SC","STKaiti","KaiTi",serif; font-size:17px; line-height:27px; color:#2b2114; pointer-events:none; }
+  #sBook .sm-note{ margin:0 0 4px; padding-left:1.5em; text-indent:-1.5em; border-radius:2px; transition:background .2s; }
+  #sBook .sm-note.hl{ background:rgba(180,120,40,.2); }
+  #sBook .sm-note i{ font-style:normal; color:#7a2d1e; }
+  #sBook .sm-note span{ opacity:0; }
+  #sBook .sm-note span.on{ opacity:1; }
   #sBook .sb-pgs{ display:none; position:absolute; left:38px; top:-34px; height:38px; padding:0 14px; line-height:36px; white-space:nowrap; border-radius:8px 8px 0 0; background:#3a2415; color:#f0e0bf; font-size:15px; letter-spacing:.1em; font-family:var(--fam-ui); }
   #sBook .sb-pgs.show{ display:block; }
   #sBook .sb-pp{ display:inline-block; padding:0 12px; text-align:center; border-radius:6px; cursor:url("assets/cursor-point.png") 14 4,pointer; }
@@ -1027,11 +1068,13 @@ body,#canvas{font-family:var(--fam-ui);}
   body:has(#canvas.sb-on) #sbPen, body:has(#canvas.sb-on) #sbRub{ display:block; }
   #sbPen.rest, #sbRub.rest{ pointer-events:auto; cursor:grab; }
   #sbRub.rest{ z-index:77; }   /* 搁在笔架上时橡皮压在笔上面:笔那张图的方框很大,不这样点橡皮会拿起笔 */
-  #sTab{ display:none; position:absolute; left:0; top:236px; width:40px; height:124px; z-index:57; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:.3em; font-size:16px;
-    background:linear-gradient(270deg,#2f4a5c,#213543); color:#f0e0bf; border-radius:0 8px 8px 0; box-shadow:4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #canvas:is(.desk2,.map3d).sb-has:not(.sb-on):not(.qb-on):not(.ask-on):not(.d2-up):not(.d2-court) #sTab{ display:flex; }
+  #sTab{ display:none; position:absolute; left:0; top:236px; width:44px; height:150px; z-index:59;   /* 要压在 #sBook(58)上面:本子放大后它的透明边盖到了签上,点不到 */ align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:6px; font-size:22px;
+    background:linear-gradient(270deg,#2f4a5c,#213543); color:#f0e0bf; border-radius:0 12px 12px 0; box-shadow:4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
+  #canvas:is(.desk2,.map3d).sb-has:not(.qb-on):not(.ask-on):not(.d2-up):not(.d2-court) #sTab{ display:flex; }   /* 打开时也留着:同一枚签,点一下开、再点一下合 */
+    #sTab.alt, #sBook .sb-idx span[data-v=line]{ background:linear-gradient(270deg,#d6c69c,#bfae82); color:#3a2c1a; }   /* 写「画本」的那枚始终是蓝的;另一枚(画像/地图)是纸色 */
+  #sTab.cue::after{ content:''; position:absolute; right:4px; top:5px; width:8px; height:8px; border-radius:50%; background:#c43a2b; box-shadow:0 0 0 1.5px rgba(255,240,210,.7); }
   #sTab:hover{ filter:brightness(1.15); }
-  #canvas.sb-on .d2-look-left, #canvas.sb-on #qTab{ display:none !important; }
+  #canvas.sb-on .d2-look-left, #canvas.sb-on .d2-look-right, #canvas.sb-on #qTab{ display:none !important; }   /* 画本打开:窗、门、手记的签都不出现 */
   #canvas.ask-on .d2-note .d2-slip{ pointer-events:none; }
   #canvas.ask-on .d2-note .d2-slip.used{ opacity:.55; box-shadow:none; background:none; border-bottom:1px dashed #9a7a3e; border-radius:0; color:#4a3a22; }   /* 已经贴到文书上的疑点：留一行字作记录 */
   #d2Letter.book .rs-pager{ display:none !important; }
@@ -2577,27 +2620,28 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n.js?v=f332"></script>
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
-<script src="scripts/archive-vols.js?v=f360"></script>
+<script src="scripts/archive-vols.js?v=f362"></script>
 <script src="scripts/archive-vols-case2.js?v=f92"></script>
-<script src="scripts/archive-vols-case3.js?v=f135"></script>
-<script src="scripts/archive-vols-case4.js?v=f130"></script>
-<script src="scripts/archive-vols-case5.js?v=f90"></script>
+<script src="scripts/archive-vols-case3.js?v=f139"></script>
+<script src="scripts/archive-vols-case4.js?v=f131"></script>
+<script src="scripts/archive-vols-case5.js?v=f91"></script>
 <script src="scripts/trial.js?v=f29"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
-<script src="scripts/visit.js?v=7"></script>
+<script src="scripts/visit.js?v=11"></script>
 <script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=76"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
-<script src="scripts/sfx.js?v=f182"></script>
-<script src="scripts/sfx-samples.js?v=f182"></script>
+<script src="scripts/sfx.js?v=f183"></script>
+<script src="scripts/sfx-samples.js?v=f184"></script>
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
-<script src="scripts/case-docs.js?v=44"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
+<script src="scripts/case-docs.js?v=47"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
 <script src="scripts/event-book.js?v=134"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
-<script src="scripts/sketchbook.js?v=20b"></script>
+<script src="scripts/sketchbook.js?v=21"></script>
+<script src="scripts/sketch-map.js?v=26"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f635"></script>
+<script src="scripts/archive-multi.js?v=f663"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2850,6 +2894,7 @@ body,#canvas{font-family:var(--fam-ui);}
         });
         api.focus([]);
       } catch(e){ try{ console.warn('[devJump] 画本补档失败', e); }catch(e2){} }
+      try { if (window.__mpDev && __mpDev.smSeed) __mpDev.smSeed(f); } catch(e){ try{ console.warn('[devJump] 地图补档失败', e); }catch(e2){} }   /* 地图页:前面各卷添的都算描完、批注都算写过,不留浅痕(用户 2026-12-15) */
     }, 250);
   }
   /* 带 seed=1 进来(从沙盘页或别处跳宗):到了这一页再补一次档——那边的页面未必载了各宗的数据 */

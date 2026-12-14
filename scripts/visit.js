@@ -27,26 +27,32 @@
     '#mpVisit.nar .vt-text{color:#bfb39a;font-size:22px}' +
     '#mpVisit .vt-next{margin-top:14px;font-size:16px;opacity:.5}';
   function css() { if (!document.getElementById('mpVisitCss')) { var st = document.createElement('style'); st.id = 'mpVisitCss'; st.textContent = CSS; document.head.appendChild(st); } }
-  function sfx(n, a, b) { try { if (w.SFX && w.SFX[n]) w.SFX[n](a, b); } catch (e) {} }
+  function sfx(n, a, b) { try { if (w.SFX && w.SFX[n]) return w.SFX[n](a, b); } catch (e) {} }
 
   var timers = [];
   function clear() { timers.forEach(clearTimeout); timers = []; ['mpVisitDoor', 'mpVisit'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
 
-  /* 预告:total 毫秒后调 onEnter。三声之间留足时间。 */
+  /* 预告:脚步走近(walk 毫秒)→ 停在门口站一会儿(stand 毫秒,每回不一样,可以几乎为零)→ 钥匙声(多长由音效返回,实录是 3.8 秒)。
+     钥匙声是最后期限:声音一完,人立刻进门(用户 2026-12-14)。 */
   function warn(opts) {
     css(); clear();
-    var total = opts.ms || 12000, d = document.createElement('div'); d.id = 'mpVisitDoor';
+    var walk = opts.walk == null ? 5000 : opts.walk, stand = opts.stand == null ? 4000 : opts.stand;
+    var d = document.createElement('div'); d.id = 'mpVisitDoor';
     d.innerHTML = '<div class="vd-cap"></div>';
     document.body.appendChild(d); void d.offsetWidth; d.classList.add('in');
     var cap = d.querySelector('.vd-cap');
     var stage = function (k, txt) { cap.textContent = txt; if (opts.onStage) opts.onStage(k); };
     /* 脚步从右边的走廊由远及近:声音偏右,一声比一声响 */
     stage(0, '右边的走廊里有脚步声。');
-    var n = 7, span = total * .42;
-    for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { sfx('step', .92 - i * .03, .12 + i * .06); }, i * span / n)); })(i);
-    timers.push(setTimeout(function () { stage(1, '脚步停在了门口。'); sfx('step', .7, .55); }, total * .45));
-    timers.push(setTimeout(function () { stage(2, '钥匙在锁里转动。'); sfx('keyTurn', .7); }, total * .78));
-    timers.push(setTimeout(function () { sfx('door'); d.classList.remove('in'); timers.push(setTimeout(function () { d.remove(); }, 500)); if (opts.onEnter) opts.onEnter(); }, total));
+    var n = Math.max(3, Math.round(walk / 700));
+    for (var i = 0; i < n; i++) (function (i) { timers.push(setTimeout(function () { sfx('step', .92 - i * .2 / n, .12 + i * .42 / n); }, i * walk / n)); })(i);
+    timers.push(setTimeout(function () { stage(1, '脚步停在了门口。'); sfx('step', .7, .55); }, walk));
+    if (stand >= 3000) timers.push(setTimeout(function () { sfx('keyJangle', .7); }, walk + stand * .5));   // 站得久:中途钥匙串晃一下
+    timers.push(setTimeout(function () {
+      stage(2, '钥匙在锁里转动。');
+      var sec = sfx('keyTurn', .7), withDoor = !!(w.SFX && w.SFX.keyTurn && w.SFX.keyTurn.withDoor);   // 钥匙声多长由音效说了算;实录自带开门那一响
+      timers.push(setTimeout(function () { if (!withDoor) sfx('door'); d.classList.remove('in'); timers.push(setTimeout(function () { d.remove(); }, 500)); if (opts.onEnter) opts.onEnter(); }, (sec || 2.5) * 1000));
+    }, walk + stand));
   }
 
   /* 问话:lines=[{who:'v'|'l'|'n', name?, text}];v=来人,l=莱昂,n=动作/旁注(不带名字)。 */

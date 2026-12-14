@@ -131,12 +131,24 @@
       blip({type:'triangle', f0:rnd(92,0.06), f1:52, dur:0.13, gain:g, pan:pan, attack:0.004});
       noise({filter:'lowpass', freq:380, dur:0.06, gain:g*0.55, pan:pan});
     },
-    /* 钥匙插进锁里转动 */
+    /* 钥匙开门,全长 2.5 秒(visit.js 的 KEY_MS 跟它对齐,声音一完人就进门):
+       插进锁孔(几下弹子)→ 拧第一圈(涩响+一声闷扣)→ 拧第二圈(涩响+锁舌重重退回)→ 一点金属余音 */
     keyTurn: function(pan){
-      noise({filter:'highpass', freq:3200, dur:0.03, gain:0.10, pan:pan});
-      blip({type:'square', f0:rnd(1500,0.05), f1:900, dur:0.05, gain:0.05, pan:pan, delay:0.12});
-      noise({filter:'bandpass', freq:1800, q:4, dur:0.09, gain:0.10, pan:pan, delay:0.3});
-      blip({type:'triangle', f0:210, f1:120, dur:0.10, gain:0.22, pan:pan, delay:0.42});
+      var i;
+      noise({filter:'highpass', freq:3400, dur:0.05, gain:0.11, pan:pan});
+      for(i=0;i<4;i++) blip({type:'square', f0:rnd(2300-i*160,0.05), f1:1500, dur:0.022, gain:0.045, pan:pan, delay:0.07+i*0.065+Math.random()*0.012});
+      noise({filter:'bandpass', freq:2600, q:5, dur:0.07, gain:0.07, pan:pan, delay:0.36});
+      noise({filter:'bandpass', freq:1300, q:3, dur:0.34, gain:0.085, pan:pan, delay:0.62});
+      for(i=0;i<5;i++) blip({type:'square', f0:rnd(1250,0.08), f1:820, dur:0.02, gain:0.03, pan:pan, delay:0.64+i*0.06});
+      blip({type:'triangle', f0:205, f1:118, dur:0.11, gain:0.24, pan:pan, delay:0.97});
+      noise({filter:'lowpass', freq:700, dur:0.06, gain:0.12, pan:pan, delay:0.97});
+      noise({filter:'bandpass', freq:1100, q:3, dur:0.42, gain:0.095, pan:pan, delay:1.42});
+      for(i=0;i<6;i++) blip({type:'square', f0:rnd(1100,0.08), f1:700, dur:0.022, gain:0.034, pan:pan, delay:1.44+i*0.062});
+      blip({type:'triangle', f0:150, f1:64, dur:0.22, gain:0.36, pan:pan, delay:1.9, attack:0.003});
+      noise({filter:'lowpass', freq:480, dur:0.12, gain:0.2, pan:pan, delay:1.9});
+      blip({type:'sine', f0:2150, f1:2050, dur:0.4, gain:0.022, pan:pan, delay:1.93});
+      blip({type:'sine', f0:3180, f1:3100, dur:0.28, gain:0.012, pan:pan, delay:1.93});
+      return 2.5;
     },
     door: function(){
       blip({type:'triangle', f0:62, f1:41, dur:1.5, gain:0.42, attack:0.12});

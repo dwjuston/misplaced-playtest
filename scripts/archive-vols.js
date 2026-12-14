@@ -39,7 +39,7 @@ const VOL_1 = {
   },
   docs: [
     {
-      id: 'd1', kind: 'letter', tag: { zh: '函', en: 'Ltr.' }, title: { zh: '致我的儿子', en: 'To My Son' }, cap: { zh: '一八九三年一月　夏拉', en: 'Jan. 1893 — Sciara' }, seal: { zh: '诺塔巴尔托洛', en: 'Notarbartolo' },
+      id: 'd1', kind: 'letter', tag: { zh: '函', en: 'Ltr.' }, title: { zh: '致我的儿子', en: 'To My Son' }, cap: { zh: '一八九三年一月　夏拉　门多利拉庄园', en: 'Jan. 1893 — Mendolilla, Sciara' }, seal: { zh: '诺塔巴尔托洛', en: 'Notarbartolo' },
       kicker: { zh: '吾儿，', en: 'My son,' }, 
       paras: [
         { zh: '得知你升任海军中尉，为父甚感欣慰。你既已肩负军阶，便也肩负了更重的责任。立身行事，先问是非，再问利害。', en: 'I am glad to hear of your promotion to Naval Lieutenant. Rank brings greater duty. Ask first what is right, then what serves your&nbsp;interests.' },
@@ -54,7 +54,7 @@ const VOL_1 = {
       net: { zh: '西西里铁路网', en: 'Sicily Railways' }, cls: { zh: '一等车厢', en: 'First Class' },
       from: { zh: '夏拉', en: 'SCIARA' }, to: { zh: '巴勒莫', en: 'PALERMO' },
       train: { zh: '第 337 号列车', en: 'Train No. 337' },
-      note: { zh: '附注：距特拉比亚站15分钟车程的<b>库雷里桥路段</b>，事故频仍，行经该段时，乘客应遵从安全规程。', en: 'Note: The <b>Curreri Bridge</b>, 15 minutes from Trabia, is accident-prone. Follow all safety&nbsp;rules.' },
+      note: { zh: '附注：距特拉比亚站5分钟车程的<b>库雷里桥路段</b>，事故频仍，行经该段时，乘客应遵从安全规程。', en: 'Note: The <b>Curreri Bridge</b>, 5 minutes from Trabia, is accident-prone. Follow all safety&nbsp;rules.' },
       date: { zh: '一八九三年二月一日', en: '1 Feb. 1893' }, no: { zh: '第〇四七三号', en: 'No. 0473' }, origin: '夏拉', kindline: { zh: '单程票副联', en: 'Single Stub' }
     },
     {
@@ -62,7 +62,7 @@ const VOL_1 = {
       kicker: { zh: '父亲钧鉴，', en: 'Honoured Father,' }, 
       paras: [
         { zh: '近日舰上命令已下，儿子已升任<em>海军中尉</em>。多年磨砺，终获此阶，心中欢喜，亦不敢忘却您的教导。', en: 'The order has come: I am now a <em>Naval Lieutenant</em>. After years of effort, I am proud to earn this rank and mindful of your teaching.' },
-        { zh: '肩负新的职责，我定当勤勉自持。听说您不日要从<em>夏拉</em>启程前往<em>巴勒莫</em>，盼不久之后，我们可以在当地相聚。', en: 'I shall meet my new duties with diligence. I was glad to hear you will soon travel from <em>Sciara</em> to <em>Palermo</em>. I hope we can meet there&nbsp;soon.' },
+        { zh: '肩负新的职责，我定当勤勉自持。听说您不日要从<em>夏拉</em>的庄园启程回<em>巴勒莫</em>，盼不久之后，我们可以在家中相聚。', en: 'I shall meet my new duties with diligence. I hear you will soon leave the estate at <em>Sciara</em> and return to <em>Palermo</em>. I hope we can meet at home&nbsp;soon.' },
         { zh: '敬祝平安。', en: 'Wishing you good health.' }
       ],
       sign: { zh: '——您的儿子 莱奥波多', en: '— Your son, Leopoldo' }
@@ -84,7 +84,7 @@ const VOL_1 = {
       net: { zh: '西西里铁路网', en: 'Sicily Railways' }, cls: { zh: '一等车厢', en: 'First Class' },
       from: { zh: '特拉比亚', en: 'TRABIA' }, to: { zh: '巴勒莫', en: 'PALERMO' },
       train: { zh: '第 337 号列车', en: 'Train No. 337' },
-      note: { zh: '附注：距特拉比亚站15分钟车程的<b>库雷里桥路段</b>，事故频仍，行经该段时，乘客应遵从安全规程。', en: 'Note: The <b>Curreri Bridge</b>, 15 minutes from Trabia, is accident-prone. Follow all safety&nbsp;rules.' },
+      note: { zh: '附注：距特拉比亚站5分钟车程的<b>库雷里桥路段</b>，事故频仍，行经该段时，乘客应遵从安全规程。', en: 'Note: The <b>Curreri Bridge</b>, 5 minutes from Trabia, is accident-prone. Follow all safety&nbsp;rules.' },
       date: { zh: '一八九三年二月一日', en: '1 Feb. 1893' }, no: { zh: '第〇二八一号', en: 'No. 0281' }, origin: '特拉比亚', kindline: { zh: '单程票副联', en: 'Single Stub' }
     }
   ],
@@ -412,7 +412,7 @@ const VOL_4 = {
     {
       id: 'm4', kind: 'note', tag: { zh: '报', en: 'Nws.' }, ck: 'IDENTITÀ', title: { zh: '西西里日报', en: 'Sicilian Daily' }, cap: { zh: '一八九三年二月四日', en: '4 Feb. 1893' }, seal: '报', official: false,
       paras: [
-        { zh: '经家属辨认，库雷里桥下男尸系<em>埃马努埃莱·诺塔巴尔托洛</em>。二月一日下午，诺塔巴尔托洛由夏拉乘第337号列车前往巴勒莫，与家书及夏拉站售票存根所示行程相合。', en: 'The family identified the body as <em>Emanuele Notarbartolo</em>. On 1 Feb., he took Train No. 337 from Sciara to Palermo, matching his letters and the Sciara ticket stub.' },
+        { zh: '经家属辨认，库雷里桥下男尸系<em>埃马努埃莱·诺塔巴尔托洛</em>。二月一日下午，诺塔巴尔托洛自夏拉的门多利拉庄园返城，乘第337号列车前往巴勒莫，与家书及夏拉站售票存根所示行程相合。', en: 'The family identified the body as <em>Emanuele Notarbartolo</em>. On 1 Feb., he left his Mendolilla estate at Sciara and took Train No. 337 back to Palermo, matching his letters and the Sciara ticket stub.' },
         { zh: '家属另称，死者长期佩戴一枚<em>家族纹章金戒</em>，然未在遗物中发现。', en: 'The family also reported that he always wore a <em>gold signet ring</em>, which was missing.' }
       ]
     },

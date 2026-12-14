@@ -333,6 +333,7 @@
   function onPaper(p) { return p[0] >= 0 && p[1] >= 0 && p[0] <= W && p[1] <= H; }
   function take(which, e) {
     putBack(); tool = which; (which === 'pen' ? pen : rub).classList.remove('rest'); place(e.clientX, e.clientY);
+    if (o.block && o.block()) { if (o.onTake) o.onTake(which); return; }   // 眼下翻在地图页上:人像不动,话由外面说
     if (which === 'pen') say(acts().length ? '笔在手里。到纸上该画的地方落笔，按住描。' : '笔在手里。眼下没有要画的。');
     else say(needErase() || acts().some(function (k) { return sPend(k).length; }) ? '橡皮在手里。哪里画错了，擦哪里。' : '橡皮在手里。眼下没有画错的地方。');
   }
@@ -341,7 +342,8 @@
       var hit = tool === 'pen' ? s.draw.some(function (id) { return L[id].d.zone(p[0], p[1]); }) : sPend(s).some(function (l) { return (l.d.rubZone || l.d.zone)(p[0], p[1]); });
       if (hit) begin(s); });
   }
-  function land(p) { if (view) { say('这是前面的一页，只能看。翻回最后一页再画。'); return; } down = true; last = p; missCount = 0; tryBegin(p); strokeOK = tool === 'pen' && targets().some(function (l) { return l.d.zone(p[0], p[1]); }); }
+  function land(p) { if (o.block && o.block()) { down = true; last = p; if (tool === 'pen' && o.onStroke) o.onStroke(p, p); return; }   // 地图页:笔划交给外面(sketch-map.js)
+    if (view) { say('这是前面的一页，只能看。翻回最后一页再画。'); return; } down = true; last = p; missCount = 0; tryBegin(p); strokeOK = tool === 'pen' && targets().some(function (l) { return l.d.zone(p[0], p[1]); }); }
 
   var CAP = !!o.capture;
   pen.addEventListener('pointerdown', function (e) { if (!live) return; e.preventDefault(); e.stopPropagation(); take('pen', e); carry = true; });
@@ -362,6 +364,7 @@
     }
     if (!down) return;
     if (!onPaper(p)) { last = null; return; }
+    if (o.block && o.block()) { if (tool === 'pen' && o.onStroke) o.onStroke(last || p, p); last = p; return; }
     tryBegin(p);
     if (tool === 'pen' && !strokeOK && targets().some(function (l) { return l.d.zone(p[0], p[1]); })) strokeOK = true;   // 落笔落偏了不作废:笔拖进该画的地方就开始出线
     if (last) {
@@ -374,7 +377,7 @@
   document.addEventListener('pointerup', function () {
     if (!live) return;
     clearTimeout(landT); carry = false;
-    if (down) { if (tool === 'pen') targets().forEach(check); if (tool === 'eraser') checkErase(); }
+    if (down && !(o.block && o.block())) { if (tool === 'pen') targets().forEach(check); if (tool === 'eraser') checkErase(); }
     down = false; last = null; strokeOK = false;
   }, CAP);
   document.addEventListener('keydown', function (e) { if (live && e.key === 'Escape' && tool) { putBack(); say('放回笔架了。'); } });

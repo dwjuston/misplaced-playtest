@@ -33,10 +33,15 @@
     tap:      ['20-tap-a', '20-tap-b', '20-tap-c'],                // 20 点触
     wrongS:   ['24-wrong'],                                        // 24 验证不符
     metalTap: ['11-click-metal'],
-    hitDown:  ['hit-down'],                                         // 序章·打昏后脑的一记重击（真实拟音）
+    hitDown:  ['hit-down'],
+    /* 来人(迪·普莱西)门外的动静,用户给的实录(2026-12-14) */
+    visitKeys:   ['visit-keys'],                                   // 站在门口时钥匙串晃一下
+    visitUnlock: ['visit-unlock'],                                 // 晃钥匙→插进锁→拧开→门开,最后一响在 3.75 秒
+    visitDoor:   ['visit-door'],                                   // 开门(他走的时候用)                                         // 序章·打昏后脑的一记重击（真实拟音）
   };
   var GAIN = { riffle: 0.9, pageTurn: 1.0, unwrap: 1.0, waxSeal: 1.0, taut: 0.8, knot: 0.9, cardFlip: 0.85, metalTap: 0.75, penNib: 0.9, penStroke: 0.7,
-                land: 0.95, liftS: 0.8, tap: 0.75, wrongS: 1.0, spread: 0.9, drag: 0.7, key: 0.4, hitDown: 1.0 };
+                land: 0.95, liftS: 0.8, tap: 0.75, wrongS: 1.0, spread: 0.9, drag: 0.7, key: 0.4, hitDown: 1.0,
+                visitUnlock: 0.55, visitDoor: 0.8, visitKeys: 1.6 };   /* 这三段不过限幅器:乘上总响度 1.8 和音量后峰值仍低于 1,不削波 */
 
   function ctx() {
     if (AC) return AC;
@@ -103,7 +108,7 @@
       if (opts.rate) src.playbackRate.value = rate;
       var peak = Math.max(0.0001, (GAIN[name] || 1) * (opts.gain || 1) * mv * MASTER);
       var dur = buf.duration / rate;
-      var fade = Math.min(FADE, dur / 3);
+      var fade = opts.raw ? 0.01 : Math.min(FADE, dur / 3);
       var t0 = c.currentTime;
       var g = c.createGain();
       g.gain.setValueAtTime(0.0001, t0);
@@ -116,7 +121,7 @@
         var p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, +opts.pan || 0));
         last.connect(p); last = p;
       }
-      last.connect(OUT || c.destination);
+      last.connect(opts.raw ? c.destination : (OUT || c.destination));   // raw:不过限幅器,原样出声(来人那三段实录)
       src.start(t0); src.stop(t0 + dur + 0.02);
     }).catch(function () {
       lastAt[name] = 0;                       // 本次没响，不占着节流窗口
@@ -190,7 +195,14 @@
   window.SFX.miss  = function (pan) { wrap('tap',    { pan: pan, rate: 0.68, gain: 0.7, hold: 60 }); };
   window.SFX.paper = function (pan) { wrap('riffle', { pan: pan, rate: 1.12, gain: 0.5, hold: 40 }); };
 
-  var SAMPLED = { riffle:1, pageTurn:1, unwrap:1, waxSeal:1, taut:1, knot:1, flip:1,
+  /* 来人:钥匙声是最后期限——返回「几秒后门开」,visit.js 照这个数进门;这段实录自带开门那一响 */
+  window.SFX.keyTurn = function () { wrap('visitUnlock', { raw: true, hold: 500 }); return 3.8; };   // 原样播:不降采样、不转单声道、不偏声道、不过限幅器(用户 2026-12-14:加进游戏后变糊了)
+  window.SFX.keyTurn.withDoor = true;
+  window.SFX.keyJangle = function () { wrap('visitKeys', { raw: true, hold: 300 }); };
+  window.SFX.door = function () { wrap('visitDoor', { raw: true, hold: 300 }); };
+
+  var SAMPLED = { keyTurn:1, keyJangle:1, door:1, step:1,   /* step 没有实录,留着合成的那一声,否则门外的脚步完全无声 */
+                  riffle:1, pageTurn:1, unwrap:1, waxSeal:1, taut:1, knot:1, flip:1,
                   metalTap:1, penMark:1, drop:1, lift:1, pickup:1, wrong:1, drag:1, spread:1, thud:1, typeKey:1,
                   roll:1, lever:1, seal:1, miss:1, paper:1 };
   Object.keys(window.SFX).forEach(function (k) {
