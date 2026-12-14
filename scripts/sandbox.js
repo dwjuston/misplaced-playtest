@@ -930,7 +930,7 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
     if(sealed || !rollOpen || !allPlaced()) return;
     var sig = JSON.stringify(tileSlot);
     if(sig === lastCheckSig) return;
-    autoT = setTimeout(function(){ if(sealed || !allPlaced()) return; lastCheckSig = JSON.stringify(tileSlot); check(); }, 750);
+    autoT = setTimeout(function(){ if(sealed || !allPlaced()) return; lastCheckSig = JSON.stringify(tileSlot); check(); }, 1000);   // 摆齐后停一秒再判;这一秒里再动任何一件就取消重计(用户 2026-12-14)
   }
 
   $('btnReset').addEventListener('click', resetAll);

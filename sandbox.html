@@ -44,6 +44,11 @@
     --s1:0 3px 10px rgba(20,13,5,.5);
     --s2:0 9px 22px rgba(5,5,13,.5);
     --s3:0 30px 70px rgba(5,5,13,.6);
+    /* ===== 灯下的实物影子(2026-12-14 起替换硬投影 Npx Npx 0):灯在左上,影子落右下;四档 贴面小件 / 贴桌 / 抬起 / 悬浮 ===== */
+    --sh-low:0 1px 1px rgba(20,10,2,.5), 1px 2px 3px rgba(20,10,2,.3);
+    --sh-rest:0 1px 1px rgba(20,10,2,.55), 1px 2px 3px rgba(20,10,2,.34), 3px 5px 10px rgba(20,10,2,.2);
+    --sh-lift:1px 2px 3px rgba(20,10,2,.22), 9px 14px 22px rgba(20,10,2,.42), 16px 24px 44px rgba(20,10,2,.2);
+    --sh-float:1px 2px 4px rgba(20,10,2,.3), 14px 20px 36px rgba(20,10,2,.5), 24px 34px 70px rgba(20,10,2,.25);
     /* 旧·复古未来（备份，改回用）：
        --navy-deep:#161330; --navy:#221c44; --navy-2:#1b1838;
        --orange:#e07a32; --orange-bright:#f0a258; --orange-pale:#f6cf94;
@@ -115,14 +120,14 @@
   .paper.k-guide  .p-cap{ display:none; }   /* 家书/车票/观光手册去掉副标题；p-rule 保留(高0不可见)作标题↔正文的间隔条，与报刊卷一致 */
   /* 文书纸卡 */
   .paper{ position:relative; background:var(--paper); color:var(--ink); border:1px solid rgba(58,44,29,.4);
-    box-shadow:5px 6px 0 rgba(5,5,13,.35); padding:22px 24px 14px; }
+    box-shadow:0 1px 0 #b8a372, var(--sh-rest); padding:22px 24px 14px; }   /* 下沿一道纸色暗线＝单页的厚度（用户 2026-12-14） */
   /* 速记按钮移到文章标头（右上角），文件区不再为它留底部空间 */
-  .paper .note-btn{ position:absolute; top:15px; right:16px; z-index:2; font-size:15px; letter-spacing:1px; padding:5px 13px; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+  .paper .note-btn{ position:absolute; top:15px; right:16px; z-index:2; font-size:15px; letter-spacing:1px; padding:5px 13px; box-shadow:var(--sh-low); }
   /* 速记后原地词条（＝飞出卡片文字，一卡一枚） */
   .paper .note-terms{ position:absolute; top:12px; right:14px; z-index:2; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px; max-width:62%; }
   .note-term{ font-family:var(--fam-ui); font-size:12.5px; font-weight:700; letter-spacing:1px;
     padding:3px 9px; color:#5b4a2e; background:linear-gradient(180deg,#efe2c0,#e2d2a8);
-    border:1px solid rgba(58,44,29,.4); border-radius:4px; box-shadow:2px 2px 0 rgba(5,5,13,.26); }
+    border:1px solid rgba(58,44,29,.4); border-radius:4px; box-shadow:var(--sh-low); }
   .paper .p-title{ padding-right:88px; }   /* 给右上角速记按钮让位 */
   .paper .p-ck{ font-family:var(--fam-ui-mono); font-size:13px; letter-spacing:2px; color:var(--seal); }
   .paper .p-title{ font-family:var(--fam-ui); margin-top:8px; font-size:30px; font-weight:400; letter-spacing:1px; color:var(--ink); line-height:1.25; }
@@ -223,7 +228,7 @@
   /* .lit = 归属区内的同类卡：只保持亮度不加描光（卡片层不是 .tray-group 的子节点，只能逐张标） */
   #canvas.spot .tile.lit{ filter:none; }
   /* 可互换的同类卡（无论在栏里还是已在盘上）：不压暗 + 一圈橙描光（与地图侧可落槽对称） */
-  #canvas.spot .tile.armed{ box-shadow:4px 5px 0 rgba(5,5,13,.4), 0 0 0 2px rgba(224,122,50,.65), 0 0 14px rgba(224,122,50,.3); }
+  #canvas.spot .tile.armed{ box-shadow:var(--sh-rest), 0 0 0 2px rgba(224,122,50,.65), 0 0 14px rgba(224,122,50,.3); }
   #canvas.spot .tile.terrain.armed{ box-shadow:none; filter:drop-shadow(0 0 6px rgba(240,162,88,.8)) drop-shadow(4px 6px 4px rgba(5,5,13,.55)); }
   #canvas.spot .slot:not(.armed):not(.armed-pin):not(.sel-slot){ filter:brightness(.5); transition:filter var(--t2); }
 
@@ -265,10 +270,10 @@
   .sb-note-bd{ display:flex; flex-direction:column; gap:8px; padding-top:10px; }
   .sb-slip-home{ min-height:38px; }
   .sb-slip{ display:inline-block; box-sizing:border-box; max-width:100%; padding:6px 12px; font-size:19px; line-height:1.35; color:#342a1e; background:#f6ecc9; border:1px solid #b09468;
-    border-left:4px solid var(--seal); box-shadow:2px 3px 0 rgba(5,5,13,.3); cursor:grab; touch-action:none; user-select:none; }
+    border-left:4px solid var(--seal); box-shadow:var(--sh-low); cursor:grab; touch-action:none; user-select:none; }
   .sb-slip.on-map{ position:absolute; z-index:40; max-width:260px; font-size:17px; pointer-events:auto; }
-  .sb-slip.dragging{ z-index:950; cursor:grabbing; transform:rotate(-2deg); box-shadow:6px 10px 0 rgba(5,5,13,.4); }
-  .sb-slip.bad{ border-color:var(--seal); box-shadow:0 0 0 2px var(--seal), 2px 3px 0 rgba(5,5,13,.3); }
+  .sb-slip.dragging{ z-index:950; cursor:grabbing; transform:rotate(-2deg); box-shadow:var(--sh-lift); }
+  .sb-slip.bad{ border-color:var(--seal); box-shadow:0 0 0 2px var(--seal), var(--sh-low); }
   .sb-slip.ok{ border-left-color:var(--good); cursor:default; }
   .tile.slip-hot{ filter:drop-shadow(0 0 8px rgba(240,162,88,.95)) !important; }
   .tile.dragging{ transition:none !important; z-index:950 !important; cursor:grabbing; }
@@ -277,29 +282,29 @@
   /* 选中已在盘的卡 → 卡片栏亮起，点空白处即取回（对应归档页的阅读空位） */
   #canvas.spot .tray-shelf.armed{ box-shadow:inset 0 0 34px rgba(0,0,0,.55), 0 0 0 2px rgba(224,122,50,.7), 0 0 22px rgba(224,122,50,.35); cursor:url("assets/cursor-point.png") 14 4,pointer; }
   /* 验车后放错的卡也跑红墨——以卷一 .file.badfile 为准：2.5px 印边 + 卡面红墨渐深，不外发光 */
-  .tile.badfile{ box-shadow:0 0 0 2.5px var(--seal), 4px 5px 0 rgba(5,5,13,.4) !important; }
+  .tile.badfile{ box-shadow:0 0 0 2.5px var(--seal), var(--sh-rest) !important; }
   .tile.event.badfile::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:6; border-radius:var(--r1);
     background:radial-gradient(circle at 50% 50%, rgba(154,51,37,.10) 0%, rgba(154,51,37,.24) 30%, rgba(154,51,37,.62) 62%, rgba(154,51,37,.92) 100%); }
   .tile.terrain.badfile{ box-shadow:none !important; filter:drop-shadow(0 0 7px rgba(154, 51, 37,.95)) drop-shadow(4px 7px 4px rgba(5,5,13,.55)); }   /* 透明道具图无卡面可填，保留红光晕 */
-  @keyframes tileBadflash{ 0%{ box-shadow:0 0 0 0 rgba(154, 51, 37,0), 4px 5px 0 rgba(5,5,13,.4); }
-    12%{ box-shadow:0 0 0 4px var(--seal), 4px 5px 0 rgba(5,5,13,.4); }
-    28%{ box-shadow:0 0 0 1px rgba(154, 51, 37,.3), 4px 5px 0 rgba(5,5,13,.4); }
-    46%{ box-shadow:0 0 0 4px var(--seal), 4px 5px 0 rgba(5,5,13,.4); }
-    100%{ box-shadow:0 0 0 2.5px var(--seal), 4px 5px 0 rgba(5,5,13,.4); } }
+  @keyframes tileBadflash{ 0%{ box-shadow:0 0 0 0 rgba(154, 51, 37,0), var(--sh-rest); }
+    12%{ box-shadow:0 0 0 4px var(--seal), var(--sh-rest); }
+    28%{ box-shadow:0 0 0 1px rgba(154, 51, 37,.3), var(--sh-rest); }
+    46%{ box-shadow:0 0 0 4px var(--seal), var(--sh-rest); }
+    100%{ box-shadow:0 0 0 2.5px var(--seal), var(--sh-rest); } }
   .tile.badflash{ animation:tileBadflash 1s ease; }
   /* 速记按钮（文书阅读器底部） */
   .note-wrap{ display:flex; justify-content:center; padding:14px 0 4px; }
   .note-btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:2px;
     color:var(--navy-deep); background:var(--orange-bright); border:2px solid var(--orange); border-radius:var(--r1);
-    padding:8px 22px; box-shadow:4px 4px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
-  .note-btn:hover{ transform:translate(-1px,-1px); box-shadow:6px 6px 0 rgba(5,5,13,.5); }
-  .note-btn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
-  .note-btn.done{ cursor:url("assets/cursor-idle.png") 8 6,default; color:var(--cream); background:var(--good); border-color:#3f6646; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
-  .note-btn.done:hover{ transform:none; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
+    padding:8px 22px; box-shadow:var(--sh-rest); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
+  .note-btn:hover{ transform:translate(-1px,-1px); box-shadow:var(--sh-rest); }
+  .note-btn:active{ transform:translate(2px,2px); box-shadow:var(--sh-low); }
+  .note-btn.done{ cursor:url("assets/cursor-idle.png") 8 6,default; color:var(--cream); background:var(--good); border-color:#3f6646; box-shadow:var(--sh-low); }
+  .note-btn.done:hover{ transform:none; box-shadow:var(--sh-low); }
   /* 速记按钮·呼吸提示：未速记时轻微放大+提亮+暖光，引导点击；悬停即停(让位 hover 反馈)，已速记不动 */
   @keyframes noteBreath{
-    0%,100%{ transform:scale(1);     filter:brightness(1);    box-shadow:3px 3px 0 rgba(5,5,13,.35), 0 0 0 0 rgba(246,207,148,0); }
-    50%    { transform:scale(1.055); filter:brightness(1.12); box-shadow:3px 3px 0 rgba(5,5,13,.35), 0 0 12px 2px rgba(246,207,148,.72); }
+    0%,100%{ transform:scale(1);     filter:brightness(1);    box-shadow:var(--sh-low), 0 0 0 0 rgba(246,207,148,0); }
+    50%    { transform:scale(1.055); filter:brightness(1.12); box-shadow:var(--sh-low), 0 0 12px 2px rgba(246,207,148,.72); }
   }
   .paper .note-btn:not(.done){ animation:noteBreath 2s ease-in-out infinite; }
   .paper .note-btn:not(.done):hover{ animation:none; }
@@ -342,11 +347,11 @@
 
   /* ====================== 道具瓦片（点选放置） ====================== */
   .tile{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; user-select:none; touch-action:manipulation;
-    box-shadow:4px 5px 0 rgba(5,5,13,.4); transition:transform var(--t1) ease, box-shadow var(--t1) ease, filter var(--t1) ease;
+    box-shadow:var(--sh-rest); transition:transform var(--t1) ease, box-shadow var(--t1) ease, filter var(--t1) ease;
     display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
-  .tile:hover{ transform:translateY(-3px); box-shadow:6px 8px 0 rgba(5,5,13,.5); }
+  .tile:hover{ transform:translateY(-3px); box-shadow:var(--sh-lift); }
   /* 选中：抬起 + 描金边 + 微微发光（等待落位） */
-  .tile.sel{ z-index:900; transform:translateY(-5px); box-shadow:8px 12px 0 rgba(5,5,13,.5), 0 0 0 2px var(--orange-bright), 0 0 18px rgba(224,122,50,.55); }
+  .tile.sel{ z-index:900; transform:translateY(-5px); box-shadow:var(--sh-lift), 0 0 0 2px var(--orange-bright), 0 0 18px rgba(224,122,50,.55); }
   .tile.terrain.sel{ box-shadow:none; filter:drop-shadow(0 0 7px rgba(240,162,88,.95)) drop-shadow(4px 7px 4px rgba(5,5,13,.55)); }
   .tile.placed{ position:absolute; z-index:6; }         /* 落入槽位后由 JS 定位 */
   /* 站名：原本字体（宋体），直接印在地图上（预置·不可点·透明背景） */
@@ -372,7 +377,7 @@
   /* 人头：圆形铜牌，标注经手人 */
   .tile.head{ width:58px; height:58px; border-radius:50%; padding:0;
     background:#2f4a37;
-    border:1.5px solid rgba(233,220,184,.5); color:#e9dcb8; box-shadow:3px 4px 0 rgba(5,5,13,.4); }
+    border:1.5px solid rgba(233,220,184,.5); color:#e9dcb8; box-shadow:var(--sh-rest); }
   .tile.head .t-role{ font-size:17px; font-weight:700; letter-spacing:0; }
   .tile.head.placed{ z-index:9; box-shadow:0 3px 9px rgba(5,5,13,.55); }
   /* 落定回弹（放入槽位瞬间弹一下·物件砸实感） */
@@ -427,9 +432,9 @@
   #eb-root .eb-peek, #eb-root .eb-hot{ display:none !important; }   /* 旧的从上沿落下的夹子入口:收掉,改走上面的标签 */
   .actions{ position:absolute; right:18px; top:14px; z-index:12; display:flex; gap:12px; align-items:center; }
   .btn{ cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-weight:700; letter-spacing:3px;
-    border:2px solid; padding:10px 26px; box-shadow:4px 4px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1); }
-  .btn:hover{ transform:translate(-1px,-1px); box-shadow:6px 6px 0 rgba(5,5,13,.5); }
-  .btn:active{ transform:translate(2px,2px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
+    border:2px solid; padding:10px 26px; box-shadow:var(--sh-rest); transition:transform var(--t1), box-shadow var(--t1); }
+  .btn:hover{ transform:translate(-1px,-1px); box-shadow:var(--sh-rest); }
+  .btn:active{ transform:translate(2px,2px); box-shadow:var(--sh-low); }
   .btn.check{ font-size:20px; color:var(--navy-deep); background:var(--orange-bright); border-color:var(--orange); }
   .btn.reset{ font-size:15px; color:var(--orange-pale); background:rgba(30,21,10,.72); border-color:rgba(246,207,148,.4); }
 
@@ -706,7 +711,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script>(function(){ var T=window.MP_TUBE_STATIC, w=document.getElementById('sbWorld'); if(!T||!w) return;   // 邮管站(出口柜+三个管口+托槽+扳手):立体摆设,造型和位置由归档页那一份生成,不能用
   var st=document.createElement('style'); st.textContent=T.css; document.head.appendChild(st);
   var box=document.createElement('div'); box.innerHTML=T.html; while(box.firstChild){ box.firstChild.setAttribute('aria-hidden','true'); w.appendChild(box.firstChild); } })();</script>
-<script src="scripts/sandbox.js?v=f349"></script>
+<script src="scripts/sandbox.js?v=f350"></script>
 <!-- ========== 调试面板(仅本地开发可见;沙盘关也能跳宗/跳卷/速通,不必卡在沙盘里) ========== -->
 <script>
 (function(){

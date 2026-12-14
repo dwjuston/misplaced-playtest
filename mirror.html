@@ -31,6 +31,11 @@
      画风继承上传插画：复古未来主义 / 橙·蓝·紫 / 硬边明暗
      =========================================================== */
   :root{
+    /* ===== 灯下的实物影子(2026-12-14 起替换硬投影 Npx Npx 0):灯在左上,影子落右下;四档 贴面小件 / 贴桌 / 抬起 / 悬浮 ===== */
+    --sh-low:0 1px 1px rgba(20,10,2,.5), 1px 2px 3px rgba(20,10,2,.3);
+    --sh-rest:0 1px 1px rgba(20,10,2,.55), 1px 2px 3px rgba(20,10,2,.34), 3px 5px 10px rgba(20,10,2,.2);
+    --sh-lift:1px 2px 3px rgba(20,10,2,.22), 9px 14px 22px rgba(20,10,2,.42), 16px 24px 44px rgba(20,10,2,.2);
+    --sh-float:1px 2px 4px rgba(20,10,2,.3), 14px 20px 36px rgba(20,10,2,.5), 24px 34px 70px rgba(20,10,2,.25);
     --navy-deep:#120f2c; --navy:#221c44; --orange:#e07a32; --orange-bright:#f0a258;
     --orange-pale:#f6cf94; --purple:#5b4878; --purple-wall:#5d5689; --purple-deep:#2e2450;
     --cream:#f3e9cf; --ink:#241a0f; --ink-soft:#3d2f1d; --shadow:#080618;
@@ -178,7 +183,7 @@
   .pause.show{ opacity:1; visibility:visible; }
   .pause-panel{ width:620px; max-width:86%;
     background:repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.07) 37px 38px), linear-gradient(168deg,#efe2c2,#dcc699);
-    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3), 18px 20px 0 rgba(5,5,13,.55);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 7px rgba(58,44,29,.3), var(--sh-float);
     padding:34px 40px 28px; transform:translateY(10px) scale(.98); transition:transform .25s ease; }
   .pause.show .pause-panel{ transform:none; }
   .pause-head{ font-size:29px; font-weight:400; letter-spacing:10px; color:var(--ink); text-align:center; padding-bottom:18px;

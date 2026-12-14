@@ -3817,6 +3817,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       const docId = st.wrongDocs[0] || st.missing[0];
       gate2.bad = docId; state.selected = null; delete state.cap[docId]; deskToTop(docId);
       render();
+      { const x = fileEls[docId]; if (x) { x.classList.remove('badflash'); void x.offsetWidth; x.classList.add('badflash'); setTimeout(() => x.classList.remove('badflash'), 1000); } }   // 整份文书红一下(用户 2026-12-14)
       sfx('wrong');
       judgeSay(MP.L({ zh: '再看看「<b>' + docName(DOCS.find(x => x.id === docId)) + '</b>」这一份……', en: 'Look again at <b>' + docName(DOCS.find(x => x.id === docId)) + '</b>…' }));
     }
@@ -5661,7 +5662,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         var b = document.createElement('div');
         b.className = 'tk-choice';
         b.textContent = MP.L(c.text);
-        b.addEventListener('click', function (e) { e.stopPropagation(); pickChoice(node, c); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (choicesEl.classList.contains('picking')) return;   // 先在圆圈里打上勾,再往下走(用户 2026-12-14)
+          choicesEl.classList.add('picking'); b.classList.add('picked'); setTimeout(function () { choicesEl.classList.remove('picking'); pickChoice(node, c); }, 320); });
         choicesEl.appendChild(b);
       });
       choicesEl.classList.add('on');

@@ -49,6 +49,11 @@ body,#canvas{font-family:var(--fam-ui);}
     --s1:0 3px 10px rgba(20,13,5,.5);
     --s2:0 9px 22px rgba(5,5,13,.5);
     --s3:0 30px 70px rgba(5,5,13,.6);
+    /* ===== 灯下的实物影子(2026-12-14 起替换硬投影 Npx Npx 0):灯在左上,影子落右下;四档 贴面小件 / 贴桌 / 抬起 / 悬浮 ===== */
+    --sh-low:0 1px 1px rgba(20,10,2,.5), 1px 2px 3px rgba(20,10,2,.3);
+    --sh-rest:0 1px 1px rgba(20,10,2,.55), 1px 2px 3px rgba(20,10,2,.34), 3px 5px 10px rgba(20,10,2,.2);
+    --sh-lift:1px 2px 3px rgba(20,10,2,.22), 9px 14px 22px rgba(20,10,2,.42), 16px 24px 44px rgba(20,10,2,.2);
+    --sh-float:1px 2px 4px rgba(20,10,2,.3), 14px 20px 36px rgba(20,10,2,.5), 24px 34px 70px rgba(20,10,2,.25);
     --ph-line:rgba(246,207,148,.42);
     /* ===== 美术素材替换通道：填 url(...) 即启用，留 none 用回 CSS 占位 ===== */
     --art-desk:url("assets/desk3.png");      /* 桌面背景 1920×1080（红木暖调+描金边框，四角描金1/4圆装饰） */
@@ -519,7 +524,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.map-rollup #fileLayer{ opacity:0; transition:opacity .45s ease .75s; pointer-events:none; }   /* 卷起(1200ms)时文件先撑住、临近末尾再快速淡出：既不在卷轴卷起前提前消失，也不留半透明残影 */
   .board-wrap.map-mode .node.point.filled:not(.locked) .ring,
   .board-wrap.map-mode .node.point.filled:not(.locked) .pt-label{ display:none; }
-  .file.archived.sealed .file-inner{ box-shadow:0 0 0 2px var(--good), 0 0 14px rgba(93,138,99,.45), 7px 9px 0 rgba(5,5,13,.4); }
+  .file.archived.sealed .file-inner{ box-shadow:0 0 0 2px var(--good), 0 0 14px rgba(93,138,99,.45), var(--sh-lift); }
   /* 禁用（不可交互）光标＝禁止圈：已验证留存/封缄的格与其文书，点了也只会提示「已归位」 */
   /* 已验证留存(封缄)的格/件：点它本就无反应，但一笔画尚未整局完成，不该显示「禁用」符号 → 用中性 idle 指针(与地图锁定点、桌面默认一致) */
   .node.archive.valid, .node.point.locked, .file.archived.sealed, .file.map-archived.sealed{ cursor:url("assets/cursor-idle.png") 8 6, default; }
@@ -702,7 +707,9 @@ body,#canvas{font-family:var(--fam-ui);}
     will-change:left, top, transform; }
   .file-inner{ position:absolute; inset:0; border:none; overflow:hidden; display:flex; flex-direction:column;
     background:var(--art-card-letter) center/100% 100% no-repeat;
-    box-shadow:5px 6px 0 rgba(5,5,13,.38); transition:box-shadow var(--t1) ease, outline-color var(--t1) ease;
+    /* 纸的厚度（用户 2026-12-14）：单页＝下沿压一道纸色暗线；多页（要翻页的）＝几层纸边都叠在正下方。是纸色的边，不是影子 */
+    --thick:0 1px 0 #b8a372;
+    box-shadow:var(--thick), var(--sh-rest); transition:box-shadow var(--t1) ease, outline-color var(--t1) ease;
     padding:22px 20px 14px; outline:0 solid rgba(224,122,50,0); }   /* 底 14：与沙盘 .paper 统一的「最后一行段后」*/
   /* 巴勒莫指南(g7)英文单篇微调：正文左右内边距 20→19（各贴边 1px，卡片外形/长宽不变），让 "balls," 挤进上一行、收紧窄栏右缘参差 */
   body.lang-en .file.doc-g7 .file-inner{ padding-left:19px; padding-right:19px; }
@@ -794,14 +801,14 @@ body,#canvas{font-family:var(--fam-ui);}
   .file .f-seal{ position:absolute; right:14px; bottom:12px; width:52px; height:52px; border-radius:50%; border:2px solid var(--seal); opacity:.32;
     display:flex; align-items:center; justify-content:center; font-family:var(--fam-ui-mono); font-size:10px; letter-spacing:1px; color:var(--seal); text-align:center; transform:rotate(-11deg); }
   /* 悬停/选中态 */
-  .file.top:hover .file-inner, .file.in-read:hover .file-inner{ box-shadow:7px 9px 0 rgba(5,5,13,.5); }
+  .file.top:hover .file-inner, .file.in-read:hover .file-inner{ box-shadow:var(--sh-lift); }
   .file.top{ cursor:url("assets/cursor-point.png") 14 4,pointer; }
   .file.below{ cursor:url("assets/cursor-point.png") 14 4,pointer; }   /* 暂存区平时一律同亮，不再默认压暗非最右（去高亮，只靠悬停时其余变暗） */
   /* ⑥ 暂存区悬停「抬起置顶浮出 + 其余压暗」：过渡 350ms（位移/亮暗由 archive-multi 的 onPileHover 逐帧算；不再横向让位） */
   .file.top, .file.below{ transition:left var(--t3) cubic-bezier(.34,.9,.32,1), top var(--t3) cubic-bezier(.34,.9,.32,1), transform var(--t2) cubic-bezier(.25,.9,.3,1), filter var(--t2) ease; }
-  .file.selected .file-inner{ box-shadow:7px 9px 0 rgba(5,5,13,.5); }   /* 选中不再描橙框：靠聚光单独留亮 + 归档件抬起表达 */
+  .file.selected .file-inner{ box-shadow:var(--sh-lift); }   /* 选中不再描橙框：靠聚光单独留亮 + 归档件抬起表达 */
   /* ① 格上文件被选中：抬起 + 投影（材质·非发光） */
-  .file.archived.selected .file-inner{ transform:translateY(-11px); box-shadow:8px 13px 0 rgba(5,5,13,.55); }
+  .file.archived.selected .file-inner{ transform:translateY(-11px); box-shadow:var(--sh-lift); }
   .file.archived.selected{ z-index:55 !important; }   /* 选中卡连同取回钮抬到相邻格之上 */
   /* 取回图标钮（信号旗）：浮在选中卡右上角，点了把该文书收回阅读区；悬停出「取回」说明 */
   .file-retrieve{ position:absolute; bottom:-14px; right:-12px; z-index:60; width:52px; height:52px; padding:0;
@@ -819,11 +826,11 @@ body,#canvas{font-family:var(--fam-ui);}
   .board-wrap.map-mode .node.point.badflash .ring{ animation:badflash 1s ease; }
   .board-wrap.map-mode .node.point.bad .pt-label{ color:#f2c4b4; }
   /* ① 错格上的文书也一起红：红边 + 红闪两下（材质·红墨） */
-  .file.badfile .file-inner{ outline:2.5px solid var(--seal); outline-offset:-3px; box-shadow:7px 9px 0 rgba(5,5,13,.4); }
+  .file.badfile .file-inner{ outline:2.5px solid var(--seal); outline-offset:-3px; box-shadow:var(--sh-lift); }
   /* 填错的文件格：红色盖满整张卡片，以序号(卡心)为中心向边缘渐深，中心留亮让序号可辨 */
   .file.badfile .file-inner::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:6;
     background:radial-gradient(circle at 50% 50%, rgba(154,51,37,.10) 0%, rgba(154,51,37,.24) 30%, rgba(154,51,37,.62) 62%, rgba(154,51,37,.92) 100%); }
-  @keyframes fileredflash{ 0%{ box-shadow:inset 0 0 0 rgba(154,51,37,0), 7px 9px 0 rgba(5,5,13,.4); } 12%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), 7px 9px 0 rgba(5,5,13,.4); } 28%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), 7px 9px 0 rgba(5,5,13,.4); } 46%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), 7px 9px 0 rgba(5,5,13,.4); } 66%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), 7px 9px 0 rgba(5,5,13,.4); } 100%{ box-shadow:inset 0 0 42px rgba(154,51,37,.16), 7px 9px 0 rgba(5,5,13,.4); } }
+  @keyframes fileredflash{ 0%{ box-shadow:inset 0 0 0 rgba(154,51,37,0), var(--sh-lift); } 12%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), var(--sh-lift); } 28%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), var(--sh-lift); } 46%{ box-shadow:inset 0 0 70px rgba(154,51,37,.5), var(--sh-lift); } 66%{ box-shadow:inset 0 0 22px rgba(154,51,37,.12), var(--sh-lift); } 100%{ box-shadow:inset 0 0 42px rgba(154,51,37,.16), var(--sh-lift); } }
   .file.badflash .file-inner{ outline:2.5px solid var(--seal); outline-offset:-3px; animation:fileredflash 1s ease; }
   /* ② 聚光·放置态（选中阅读件 / 先点空格）：亮选中件 + 所有归档格，其余（棋盘底板）压暗；
      候选文书区（.top/.below）不压暗——点阅读区时还可以随时与案头对调 */
@@ -1337,7 +1344,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #d2World .w3.hov .c3 b.lt, #d2World .w3.hov .c3 b.t, #d2World .w3.hov .c3 b.d{ filter:brightness(1.3); }
   #d2World .c3 b.b{ top:140px; transform:translateZ(30px) rotateX(-90deg); background:radial-gradient(circle closest-side, #6a4a34 0 60%, #4a3324 100%); }   /* 筒尾：毛毡垫 */
   #d2World .w3.vanish .c3 i, #d2World .w3.vanish .c3 b, #d2World .w3.vanish .sh{ opacity:0; transition:opacity .2s linear; }
-  #canvas.desk2 #fileLayer .file.desk.cap-hl .file-inner{ outline:4px solid #f0a258; outline-offset:3px; }   /* 鼠标停在哪只筒上，它那份文书亮一圈（筒上不写字，靠这个认） */
+  /* 鼠标停在哪只筒上，它那份文书抬起来（筒上不写字，靠这个认）；原先的橙色描边去掉了（用户 2026-12-14），抬起的写法并在下面悬停那一条里 */
   #canvas.desk2 #eb-root .eb-peek, #canvas.desk2 #eb-root .eb-hot, #canvas.desk2 #eb-root .eb-dock{ display:none; }   /* 标准卷里事件簿挂在墙上（抬头看），从上沿落下的那只夹子不用 */
   #fileLayer .file > .d2-rollbar{ display:none; position:absolute; left:-5px; right:-5px; top:0; height:28px; border-radius:14px; z-index:30; pointer-events:none;   /* 文书展开/卷起时走在前头的那一卷纸 */
     background:linear-gradient(180deg,#e9dcb8,#fffaf0 28%,#e3d4ac 62%,#b9a779); box-shadow:0 4px 7px rgba(0,0,0,.35), inset 0 0 0 1px rgba(120,96,60,.5); }
@@ -1427,7 +1434,7 @@ body,#canvas{font-family:var(--fam-ui);}
     font-family:var(--fam-ui); font-weight:700; font-size:17px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     display:none; pointer-events:none; opacity:0; transition:opacity var(--t2) ease; }   /* 没挂标签时不显示任何小牌（原先那块黑底的文书名提示已去掉） */
   .d2-cap:not(.open) .d2-cap-name, .d2-cap:hover .d2-cap-name{ opacity:1; }   /* 收着时一直显示它是哪份；摊开时悬停才显示 */
-  .d2-cap.tagged .d2-cap-name{ display:block; color:var(--ink); background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:0 2px 0 rgba(5,5,13,.35), inset 0 0 0 1px rgba(122,48,34,.3); }   /* 挂了标签：标签系在壳子上 */
+  .d2-cap.tagged .d2-cap-name{ display:block; color:var(--ink); background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.3); }   /* 挂了标签：标签系在壳子上 */
   .d2-cap.tagged.lit .d2-cap-name{ box-shadow:0 0 0 2px var(--good), 0 0 10px rgba(93,138,99,.6); }
   .d2-cap.tagged.bad .d2-cap-name{ box-shadow:0 0 0 3px var(--seal), 0 0 14px rgba(154,51,37,.7); }
   /* 送回：壳子放倒成胶囊，滑向回程支管并隐去 */
@@ -1489,14 +1496,22 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2 #fileLayer .file.desk .doc-kicker{ margin-bottom:calc(9px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk{ cursor:url("assets/cursor-point.png") 14 4,pointer; }
   #canvas.desk2 #fileLayer .file.desk.dragging{ transition:none !important; cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
-  #canvas.desk2 #fileLayer .file.desk.dragging .file-inner{ box-shadow:13px 18px 0 rgba(5,5,13,.4); }
-  #canvas.desk2 #fileLayer .file.desk:not(.selected):hover .file-inner{ box-shadow:7px 9px 0 rgba(5,5,13,.5); }
+  .file:has(.f-scroll.paged) .file-inner{ --thick:0 2px 0 #dccb9d, 0 3px 0 #8f7a48, 0 5px 0 #d6c392, 0 6px 0 #8a7544, 0 8px 0 #cfbb88, 0 9px 0 #836e3f, 0 11px 0 #c8b37f;   /* 四张垫在下面：每张 2px 纸边 + 1px 暗缝，共 11px（12-14 晚拉大，原来 5px 看不出） */ }
+  #canvas.desk2 #fileLayer .file.desk.dragging .file-inner{ box-shadow:var(--thick), var(--sh-float); }
   #canvas.desk2 #fileLayer .file.desk .file-inner{ overflow:hidden; }
-  /* 命中：橙墨描边 + 暖光 */
-  #canvas.desk2 #fileLayer .file.in-read.selected .file-inner{
-    box-shadow:0 0 0 4px var(--orange-bright), 0 0 30px 8px rgba(224,122,50,.7), 8px 11px 0 rgba(5,5,13,.5); }
-  #canvas.desk2 #fileLayer .file.desk.slip-over .file-inner{ box-shadow:0 0 0 4px #6f8aa6, 0 0 26px 6px rgba(111,138,166,.7), 8px 11px 0 rgba(5,5,13,.5); }
-  #canvas.desk2 #fileLayer .file.desk.doubt-bad .file-inner{ box-shadow:0 0 0 4px var(--seal), 0 0 22px 4px rgba(154,51,37,.6), 8px 11px 0 rgba(5,5,13,.5); }
+  /* 悬停＝选中＝抬起放大（用户 2026-12-14）：悬停的挪开就落回，选中的不落回且略亮；被纸条/连线指着的那份同样只是抬起。
+     不描边、不发光；放错的提示只落在标签牌和疑点纸条上，文书不变。
+     抬起用独立的 translate/scale 属性：文书的落位写在行内 transform 上，这样两边不打架。 */
+  #canvas.desk2 #fileLayer .file.desk{ transition:left var(--t3) cubic-bezier(.34,.9,.32,1), top var(--t3) cubic-bezier(.34,.9,.32,1),
+    transform var(--t3) cubic-bezier(.34,.9,.32,1), opacity var(--t2) ease, translate var(--t1) ease, scale var(--t1) ease, filter var(--t1) ease; }
+  #canvas.desk2 #fileLayer .file.desk:hover, #canvas.desk2 #fileLayer .file.desk.selected, #canvas.desk2 #fileLayer .file.desk.cap-hl,
+  #canvas.desk2 #fileLayer .file.desk.slip-over, #canvas.desk2 #fileLayer .file.desk.str-over{ translate:-5px -8px; scale:1.02; }
+  /* 放错被点名时，整份文书也红一下（用户 2026-12-14 晚:「把整份文书都加上闪红」）：整张（连公文纸、抬头）蒙一层红、.7s 褪掉；不描边、不留红框 */
+  #canvas.desk2 #fileLayer .file.desk.badflash .file-inner, #canvas.desk2 #fileLayer .file.desk.badfile .file-inner{ outline:none; animation:none; }
+  #canvas.desk2 #fileLayer .file.desk.badflash::after{ content:""; position:absolute; inset:0; z-index:12; border-radius:inherit; background:var(--seal); opacity:0;
+    pointer-events:none; mix-blend-mode:multiply; animation:d2Red .7s ease-out 1; }
+  #canvas.desk2 #fileLayer .file.desk:hover .file-inner, #canvas.desk2 #fileLayer .file.desk.selected .file-inner, #canvas.desk2 #fileLayer .file.desk.cap-hl .file-inner,
+  #canvas.desk2 #fileLayer .file.desk.slip-over .file-inner, #canvas.desk2 #fileLayer .file.desk.str-over .file-inner{ box-shadow:var(--thick), var(--sh-lift); }
   /* —— 窄栏 —— */
   .d2-side{ display:none; position:absolute; left:1320px; top:100px; width:500px; height:880px; z-index:30; font-family:var(--fam-ui); }
   #canvas.desk2 .d2-side{ display:block; }
@@ -1518,11 +1533,11 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-label{ position:absolute; width:290px; height:54px; padding:4px 14px 4px 40px; border-radius:4px; color:var(--ink);
     display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; touch-action:none;   /* 字在标签牌上居中（左右留白对称，让开左端的孔） */
     cursor:url("assets/cursor-point.png") 14 4,pointer;
-    background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:0 3px 0 rgba(5,5,13,.35), inset 0 0 0 1px rgba(122,48,34,.28);
+    background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.28);
     transition:left .3s cubic-bezier(.3,.8,.3,1), top .3s cubic-bezier(.3,.8,.3,1), opacity var(--t2) ease, transform var(--t2) ease, box-shadow var(--t1) ease; }
   .d2-label.gone{ opacity:0; pointer-events:none; transform:translateX(-46px) scale(.9); }   /* 已登记：牌子化进文书的抬头 */
   .d2-label.dragging{ transition:box-shadow var(--t1) ease; z-index:5; box-shadow:0 14px 26px rgba(5,5,13,.5), inset 0 0 0 1px rgba(122,48,34,.28); cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
-  .d2-label.dragging.snapped{ transition:left .12s ease, top .12s ease, box-shadow var(--t1) ease; box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 3px var(--orange-bright), 0 0 18px rgba(224,122,50,.6); }
+  .d2-label.dragging.snapped{ transition:left .12s ease, top .12s ease, box-shadow var(--t1) ease; }
   .d2-hole{ position:absolute; left:16px; top:50%; width:14px; height:14px; margin-top:-7px; border-radius:50%;
     background:#3a2416; box-shadow:inset 0 2px 3px rgba(0,0,0,.65), 0 0 0 3px rgba(154,51,37,.3); }
   .d2-label-t{ font-weight:700; font-size:24px; line-height:1.08; letter-spacing:.5px; text-wrap:balance; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
@@ -1532,13 +1547,22 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-rack.dense .d2-label-t{ font-size:22px; }
   .d2-label.used{ opacity:0; pointer-events:none; transform:translateX(-46px); }
   /* 标签不离架：连上了、被点名、锁定，都只是牌面状态 + 那根线的状态 */
-  .d2-label.tied{ box-shadow:0 3px 0 rgba(5,5,13,.35), inset 0 0 0 1px rgba(122,48,34,.28); }
-  .d2-label.hot{ box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 3px var(--orange-bright), 0 0 18px rgba(224,122,50,.6); }
-  .d2-label.bad{ box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 3px var(--seal), 0 0 16px rgba(154,51,37,.7); }
-  .d2-label.lit{ box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 2px var(--good), 0 0 12px rgba(93,138,99,.6); }
-  .d2-label:hover{ filter:brightness(1.05); }
-  .d2-rack.armed .d2-label:not(.used){ box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 2px rgba(240,162,88,.85), 0 0 16px rgba(224,122,50,.45); }
-  .d2-rack.armed .d2-label:not(.used):hover{ box-shadow:0 3px 0 rgba(5,5,13,.35), 0 0 0 3px var(--orange-bright), 0 0 22px rgba(224,122,50,.7); transform:translateX(-4px); }
+  .d2-label.tied{ box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.28); }
+  /* 和文书同一套（用户 2026-12-14）：悬停＝被点名＝抬起放大，被点名的略亮；挂对了不另作记号；不描边、不发光 */
+  .d2-label:hover, .d2-label.hot{ box-shadow:var(--sh-lift), inset 0 0 0 1px rgba(122,48,34,.28); translate:-2px -4px; scale:1.035; }
+  .d2-label{ transition-property:left, top, opacity, transform, box-shadow, translate, scale, filter; }
+  /* 放错（错够次数才具体提示的那一件）：整件红一下，不抖；红褪了右下角翘起来。
+     翘角的出现和起伏照搬文书翻页的折角：.4s 淡入，之后绕右下角放大到 1.075、1.5s 一个来回 */
+  .d2-label::before, .d2-slipon::before{ content:""; position:absolute; inset:0; border-radius:inherit; background:var(--seal); opacity:0; pointer-events:none; mix-blend-mode:multiply; }
+  .d2-label.bad::before, .d2-slipon.bad::before{ animation:d2Red .7s ease-out 1; }
+  @keyframes d2Red{ 0%{ opacity:0; } 25%{ opacity:.6; } 100%{ opacity:0; } }
+  .d2-label::after, .d2-slipon::after{ content:""; position:absolute; right:0; bottom:0; width:20px; height:20px; opacity:0; pointer-events:none; transform-origin:100% 100%;
+    border-top-left-radius:3px; border-bottom-right-radius:inherit;
+    background:linear-gradient(135deg,#f6ecd2 0%,#cdb988 47%,rgba(20,10,2,.75) 50%,rgba(28,16,6,.92) 100%); }
+  .d2-slipon::after{ width:17px; height:17px; background:linear-gradient(135deg,#eef3f7 0%,#b4c3ce 47%,rgba(20,10,2,.75) 50%,rgba(28,16,6,.92) 100%); }
+  .d2-label.bad::after, .d2-slipon.bad::after{ opacity:1; animation:d2CurlIn .4s ease .7s both, fdogR 1.5s ease-in-out 1.1s infinite; }
+  @keyframes d2CurlIn{ 0%{ opacity:0; } 100%{ opacity:1; } }
+  .d2-rack.armed .d2-label:not(.used):hover{ translate:-6px -4px; }
   @keyframes d2Nudge{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 70%{ transform:translateX(5px); } }
   .d2-label.nudge, .d2-slip.nudge{ animation:d2Nudge .4s ease; }
   /* —— 登记后的公文样子：原文书像贴在一张公文纸上（外面多一圈边），抬头栏印着它的标签。标签全部挂对时一份接一份变 —— */
@@ -1546,16 +1570,20 @@ body,#canvas{font-family:var(--fam-ui);}
     background:
       repeating-linear-gradient(0deg, rgba(122,90,42,.05) 0 1px, transparent 1px 7px),
       linear-gradient(180deg,#eadfc4,#dccca4);
-    box-shadow:inset 0 0 0 2px #7a5a2a, inset 0 0 0 5px #e6d9ba, inset 0 0 0 6px rgba(122,90,42,.55), 7px 9px 0 rgba(5,5,13,.45); }
+    box-shadow:inset 0 0 0 2px #7a5a2a, inset 0 0 0 5px #e6d9ba, inset 0 0 0 6px rgba(122,90,42,.55), var(--sh-rest); transition-property:left, top, transform, opacity, translate, scale, filter, box-shadow; }
+  #canvas.desk2 #fileLayer .file.desk.filed:hover, #canvas.desk2 #fileLayer .file.desk.filed.selected, #canvas.desk2 #fileLayer .file.desk.filed.slip-over{
+    box-shadow:inset 0 0 0 2px #7a5a2a, inset 0 0 0 5px #e6d9ba, inset 0 0 0 6px rgba(122,90,42,.55), var(--sh-lift); }
   #canvas.desk2 #fileLayer .file.desk.filed .file-inner{ inset:68px 12px 64px 12px; }   /* 底部 64：公文纸的留白，疑点纸条吸在这里 */
-  #canvas.desk2 #fileLayer .file.desk.filed:not(.selected) .file-inner{ box-shadow:0 2px 6px rgba(20,13,5,.5); }
+  #canvas.desk2 #fileLayer .file.desk.filed .file-inner, #canvas.desk2 #fileLayer .file.desk.filed:hover .file-inner, #canvas.desk2 #fileLayer .file.desk.filed.selected .file-inner,
+  #canvas.desk2 #fileLayer .file.desk.filed.slip-over .file-inner{ box-shadow:var(--thick), 0 2px 6px rgba(20,13,5,.5); }   /* 贴在公文纸上的那张:影子不跟着变,变的是外面整张 */
   .file > .d2-form-hd{ position:absolute; left:14px; right:14px; top:9px; height:54px; display:flex; align-items:center; justify-content:center;
-    border-bottom:2px solid rgba(122,48,34,.55); pointer-events:none; animation:d2FormIn .42s cubic-bezier(.3,1.2,.5,1) both; }
+    pointer-events:none; animation:d2FormIn .42s cubic-bezier(.3,1.2,.5,1) both; }
   @keyframes d2FormIn{ 0%{ opacity:0; transform:translateY(-10px) scale(.96); } 100%{ opacity:1; transform:none; } }
   .d2-form-t{ font-family:var(--fam-ui); font-weight:700; font-size:28px; line-height:1; letter-spacing:3px; color:#5a1f12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70%; }
   .d2-form-no{ position:absolute; left:4px; top:50%; transform:translateY(-50%); font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:1px; color:#7a5a2a; }
-  .d2-form-seal{ position:absolute; right:2px; top:50%; padding:3px 8px 2px; border:2px solid var(--seal); border-radius:3px; color:var(--seal);
-    font-family:var(--fam-ui); font-weight:700; font-size:15px; letter-spacing:2px; transform:translateY(-50%) rotate(-6deg); opacity:.82; }
+  /* 法官的章（用户 2026-12-14）：原来的方戳「已登记」换成圆章——蜡封图裁成正圆，大小跟着抬头走，整个落在抬头里，不碰正文那张纸（那张会翻页） */
+  .d2-form-seal{ position:absolute; right:4px; top:50%; width:46px; height:46px; margin-top:-23px; border-radius:50%; font-size:0; color:transparent;
+    background:url("assets/wax.png") center/118% no-repeat; clip-path:circle(46%); transform:rotate(-6deg); filter:saturate(.9); }
   .d2-cap.filed::after{ content:""; position:absolute; right:3px; top:3px; width:17px; height:17px; border-radius:50%; background:var(--good); box-shadow:0 0 0 2px #1e3a22, 0 0 8px rgba(93,138,99,.8); }
   /* —— 线：从标签的孔连到壳子。平时细而淡；命中那份文书 / 悬停标签或壳子 / 正在拖 时变实 —— */
   .d2-strings{ display:none; position:absolute; left:0; top:0; z-index:46; pointer-events:none; overflow:visible; }
@@ -1572,25 +1600,22 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 拖线头时：壳子那一列亮起，指着的那只再亮一点；指着摊开的文书也算 */
   #canvas.d2-stringing .d2-cap.on{ box-shadow:0 6px 12px rgba(5,5,13,.55), 0 0 0 2px rgba(240,162,88,.7), 0 0 14px rgba(224,122,50,.45); }
   #canvas.d2-stringing .d2-cap.drop{ box-shadow:0 6px 12px rgba(5,5,13,.55), 0 0 0 4px var(--orange-bright), 0 0 24px rgba(224,122,50,.85); transform:scale(1.08); }
-  #canvas.desk2 #fileLayer .file.desk.str-over .file-inner{ box-shadow:0 0 0 4px var(--orange-bright), 0 0 26px 6px rgba(224,122,50,.6), 8px 11px 0 rgba(5,5,13,.5); }
   #canvas.d2-stringing .d2-label{ cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
   /* —— 文书身上的挂件：上沿标签 / 下沿疑点纸条（宽度不超过每张露出的那条边 --tagw；峰右边的卡靠右挂） —— */
   .file > .d2-tag{ position:absolute; z-index:9; bottom:calc(100% - 8px); left:12px; width:200px; min-height:50px; padding:5px 8px 5px 30px;
     display:flex; align-items:center; border-radius:4px 4px 2px 2px; color:var(--ink); cursor:url("assets/cursor-point.png") 14 4,pointer;
-    background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:0 2px 0 rgba(5,5,13,.35), inset 0 0 0 1px rgba(122,48,34,.3);
+    background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.3);
     font-family:var(--fam-ui); font-weight:700; font-size:19px; line-height:1.16; transition:box-shadow var(--t2) ease, opacity var(--t2) ease; }
   .d2-tag .d2-hole{ left:9px; width:12px; height:12px; margin-top:-6px; box-shadow:inset 0 2px 3px rgba(0,0,0,.65); }
   .d2-tag-t{ overflow:hidden; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; text-wrap:balance; }
-  .d2-tag.bad{ box-shadow:0 0 0 3px var(--seal), 0 0 16px rgba(154,51,37,.7); }
-  .d2-tag.lit{ box-shadow:0 0 0 2px var(--good), 0 0 12px rgba(93,138,99,.6); cursor:url("assets/cursor-idle.png") 8 6,default; }
+  .d2-tag.lit{ cursor:url("assets/cursor-idle.png") 8 6,default; }
   .d2-tag.covered, .d2-slipon.covered{ opacity:0; pointer-events:none; }   /* 这条边整段被上面的文书盖住：先收起，露出来再现 */
   @keyframes d2Pop{ 0%{ transform:translateY(-14px) scale(.8); opacity:0; } 60%{ transform:translateY(2px) scale(1.04); opacity:1; } 100%{ transform:none; } }
   .d2-tag.pop, .d2-slipon.pop{ animation:d2Pop .34s cubic-bezier(.3,1.2,.5,1) both; }
   .file > .d2-slipon{ position:absolute; z-index:9; bottom:9px; left:20px; max-width:calc(100% - 40px); height:46px; padding:0 14px;
     display:flex; align-items:center; white-space:nowrap; overflow:hidden; border-radius:2px 2px 4px 4px; color:#22384e; cursor:url("assets/cursor-grab.png") 23 26,grab; touch-action:none;
-    background:linear-gradient(180deg,#e6edf4,#cfdbe7); box-shadow:0 3px 0 rgba(5,5,13,.35), inset 0 0 0 1px rgba(58,90,122,.4);
+    background:linear-gradient(180deg,#e6edf4,#cfdbe7); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(58,90,122,.4);
     font-family:var(--fam-ui); font-weight:700; font-size:19px; line-height:1.2; transition:opacity var(--t2) ease; }
-  .d2-slipon.bad{ box-shadow:0 0 0 3px var(--seal), 0 0 16px rgba(154,51,37,.7); }
   .d2-slipon.lifting{ opacity:.35; }
   /* —— 法官的本子（疑点阶段从右侧滑进窄栏，占标签架的位置）—— */
   .d2-note{ position:absolute; left:0; right:0; top:0; bottom:0; padding:18px 22px; border-radius:8px; color:var(--ink);
@@ -1602,11 +1627,12 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-note-hd{ font-weight:700; font-size:22px; letter-spacing:4px; color:#7a5520; padding-bottom:9px; margin-bottom:16px; border-bottom:1px solid #cdb98e; }
   .d2-note-slips{ display:flex; flex-direction:column; gap:14px; }
   .d2-slip{ padding:11px 16px; border-radius:3px; color:#22384e; cursor:url("assets/cursor-grab.png") 23 26,grab; touch-action:none; user-select:none;
-    background:linear-gradient(180deg,#e6edf4,#cfdbe7); box-shadow:0 3px 0 rgba(5,5,13,.3), inset 0 0 0 1px rgba(58,90,122,.4);
+    background:linear-gradient(180deg,#e6edf4,#cfdbe7); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(58,90,122,.4);
     font-family:var(--fam-ui); font-weight:700; font-size:25px; line-height:1.3; transition:opacity var(--t2) ease, box-shadow var(--t1) ease; }
   .d2-slip.used{ opacity:0; pointer-events:none; }
   .d2-slip.lifting{ opacity:.3; }
-  .d2-note-slips.armed .d2-slip:not(.used){ box-shadow:0 3px 0 rgba(5,5,13,.3), 0 0 0 2px #6f8aa6, 0 0 14px rgba(111,138,166,.6); }
+  .d2-slip{ transition-property:opacity, box-shadow, translate, scale; }
+  .d2-slip:not(.used):not(.ghost):hover{ box-shadow:var(--sh-lift), inset 0 0 0 1px rgba(58,90,122,.4); translate:-2px -4px; scale:1.02; }
   .d2-slip.ghost{ position:absolute; z-index:90; pointer-events:none; max-width:440px; transform:rotate(-2.5deg); box-shadow:0 14px 28px rgba(5,5,13,.55), inset 0 0 0 1px rgba(58,90,122,.4); }
   /* —— 大字版＝桌面中央浮层（desk2 没有整块棋盘可溶解）。独立一块，日后要撤只删这几条 + 引擎里的 D2 分支 —— */
   #canvas.desk2 .read-board{ left:515px; top:95px; z-index:82; padding:36px 44px; border-radius:10px;
@@ -1776,10 +1802,10 @@ body,#canvas{font-family:var(--fam-ui);}
 
   /* 完成覆盖层 .overlay/.opanel 已移除：卷末结算改由「案卷总览」滑出承担 */
   .obtn{ position:relative; cursor:url("assets/cursor-point.png") 14 4,pointer; background:var(--seal); color:var(--paper); border:3px solid #7d2b1c;
-    padding:12px 38px; font-family:var(--fam-ui); font-size:22px; font-weight:700; letter-spacing:5px; box-shadow:6px 6px 0 rgba(5,5,13,.45);
+    padding:12px 38px; font-family:var(--fam-ui); font-size:22px; font-weight:700; letter-spacing:5px; box-shadow:var(--sh-rest);
     transition:transform var(--t1), box-shadow var(--t1); }
-  .obtn:hover{ transform:translate(-2px,-2px); box-shadow:8px 8px 0 rgba(5,5,13,.5); }
-  .obtn:active{ transform:translate(3px,3px); box-shadow:3px 3px 0 rgba(5,5,13,.45); }
+  .obtn:hover{ transform:translate(-2px,-2px); box-shadow:var(--sh-lift); }
+  .obtn:active{ transform:translate(3px,3px); box-shadow:var(--sh-low); }
 
   /* ====================== 卷末对谈幕（复用开场·主审法官办公室对话场景） ====================== */
   /* 卷末对谈→下一卷的淡出黑场（盖住对谈幕与桌面，幕后换卷再淡入） */
@@ -1983,12 +2009,17 @@ body,#canvas{font-family:var(--fam-ui);}
   .talk .tk-choices{ position:absolute; left:172px; right:72px; top:36px; bottom:22px; display:none;
     flex-direction:column; align-items:flex-end; justify-content:center; gap:14px; z-index:5; }
   .talk .tk-choices.on{ display:flex; }
-  .talk .tk-choice{ pointer-events:auto; cursor:url("assets/cursor-point.png") 14 4,pointer; max-width:100%;
+  /* 选项＝纸上的一行字，前面一个圆圈（用户 2026-12-14）：整行都是热区，悬停时圆圈里出现浅色的勾，点下去落成实的；光标是钢笔头。不再做成一块块的按钮 */
+  .talk .tk-choice{ pointer-events:auto; cursor:url("assets/cursor-idle.png") 8 6,pointer; max-width:100%;
     font-size:28px; line-height:1.34; letter-spacing:1px; color:var(--ink-soft); text-align:right;
-    padding:8px 18px; border-radius:9px; border:1px solid rgba(58,44,29,.22);
-    background:rgba(255,248,228,.14); transition:color .14s ease, border-color .14s ease, background .14s ease, transform .14s ease; }
-  .talk .tk-choice::before{ content:"› "; color:var(--ink-faint); }
-  .talk .tk-choice:hover{ color:var(--ink); border-color:rgba(58,44,29,.5); background:rgba(255,248,228,.34); transform:translateX(-4px); }
+    padding:8px 18px; transition:color .14s ease, opacity .2s ease; }
+  .talk .tk-choice::before{ content:""; display:inline-block; width:34px; height:34px; margin:-8px 8px -6px 0; vertical-align:middle;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/></svg>") center/100% 100% no-repeat; }
+  .talk .tk-choice:hover{ color:var(--ink); }
+  .talk .tk-choice:hover::before{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/><path d='M7 19 L12.5 25.5 L28 4' fill='none' stroke='%231a2748' stroke-opacity='.3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .talk .tk-choice.picked{ color:var(--ink); }
+  .talk .tk-choice.picked::before{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/><path d='M7 19 L12.5 25.5 L28 4' fill='none' stroke='%231a2748' stroke-opacity='1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .talk .tk-choices.picking .tk-choice:not(.picked){ opacity:.45; pointer-events:none; }
 
   /* ====================== 法官闭眼转场　眼部独白 ====================== */
   /* 整层默认隐形不拦截；active 时才出现并接管点击（轻触跳过） */
@@ -2233,9 +2264,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .arch-vol.locked .arch-vol-t{ color:var(--ink-soft); }
   .arch-go{ flex:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px;
     color:var(--paper); background:var(--seal); border:2px solid #7d2b1c; padding:5px 13px; white-space:nowrap;
-    box-shadow:3px 3px 0 rgba(5,5,13,.4); transition:transform .1s, box-shadow .1s; }
-  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(5,5,13,.5); }
-  .arch-go:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(5,5,13,.4); }
+    box-shadow:var(--sh-low); transition:transform .1s, box-shadow .1s; }
+  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:var(--sh-rest); }
+  .arch-go:active{ transform:translate(2px,2px); box-shadow:var(--sh-low); }
   .arch-go.done{ background:var(--purple-deep); border-color:var(--purple); }
   .arch-go.cur{ background:var(--good); border-color:#3f6646; }
   /* 已封缄卷：以静态标牌代替「前往」按钮，示意仅供清单页查阅、不可跳回归档界面 */
@@ -2268,7 +2299,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 档案阅读卡：复用 .file 正文样式，但解除绝对定位/固定尺寸 */
   /* 文书竖版·近真实纸样（去标题下副题与横线、保留段前段后留空、尽量一屏放下）；票据例外走横版 */
   .arch-reader .file.af{ position:static; width:520px; max-width:100%; height:auto; transform:none; cursor:url("assets/cursor-idle.png") 8 6,default; z-index:auto; transition:none; }
-  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:6px 7px 0 rgba(5,5,13,.3); padding:40px 46px; outline:none; min-height:648px; }
+  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:var(--sh-lift); padding:40px 46px; outline:none; min-height:648px; }
   /* 票据：横版（近真实车票副联比例，宽而矮） */
   .arch-reader .file.af.card-ticket{ width:600px; }
   .arch-reader .file.af.card-ticket .file-inner{ min-height:372px; padding:34px 48px; }
@@ -2510,7 +2541,7 @@ body,#canvas{font-family:var(--fam-ui);}
   <div class="tw-row" data-k="wbInDur" data-label="淡入时长" data-min="60" data-max="1500" data-step="20"></div>
   <div id="twReplay" style="cursor:url("assets/cursor-point.png") 14 4,pointer; text-align:center; margin-top:16px; padding:9px;
     background:#7a2b1c; color:#f1e6c7; border:2px solid #9c3a25; letter-spacing:3px; font-size:13px; font-weight:700;
-    box-shadow:3px 3px 0 rgba(5,5,13,.4);">▸ 重放开合</div>
+    box-shadow:var(--sh-low);">▸ 重放开合</div>
 </div>
 
 <!-- 打包/解包时的启动占位（标准要求） -->
@@ -2548,7 +2579,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/archive-vols-case3.js?v=f133"></script>
 <script src="scripts/archive-vols-case4.js?v=f127"></script>
 <script src="scripts/archive-vols-case5.js?v=f88"></script>
-<script src="scripts/trial.js?v=f28"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
+<script src="scripts/trial.js?v=f29"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=7"></script>
 <script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=75"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
@@ -2563,7 +2594,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/sketchbook.js?v=20b"></script>
 <script src="scripts/hunt-print.js?v=2"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f627"></script>
+<script src="scripts/archive-multi.js?v=f631"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

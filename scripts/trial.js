@@ -168,7 +168,6 @@
     /* 选项:沿用对谈幕 tk-choices,控方在左 → 左对齐 */
     '#mpTrial .tk-choices{left:72px;right:72px;align-items:flex-start}',
     '#mpTrial .tk-choice{text-align:left;font-size:27px}',
-    '#mpTrial .tk-choice:hover{transform:translateX(4px)}',
     /* 举对的震动/描红 */
     '#mpTrial .tk-box.shake{animation:mpshk .42s}',
     '@keyframes mpshk{0%,100%{transform:none}18%{transform:translateX(-8px)}36%{transform:translateX(7px)}54%{transform:translateX(-5px)}72%{transform:translateX(3px)}}',
@@ -275,7 +274,8 @@
     var ch = $('mpChoices'); ch.innerHTML = ''; ch.classList.add('on'); $('mpLine').classList.add('hide');
     list.forEach(function (c) {
       var b = el('div', 'tk-choice'); b.textContent = T(c.t);
-      b.onclick = function (e) { e.stopPropagation(); onChoose(c); };
+      b.onclick = function (e) { e.stopPropagation(); if (ch.classList.contains('picking')) return;   // 先在圆圈里打上勾,再往下走(用户 2026-12-14)
+        ch.classList.add('picking'); b.classList.add('picked'); setTimeout(function () { ch.classList.remove('picking'); onChoose(c); }, 320); };
       ch.appendChild(b);
     });
   }

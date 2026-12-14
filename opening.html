@@ -52,6 +52,11 @@ body,#canvas{font-family:var(--fam-ui);}
     --s1:0 3px 10px rgba(20,13,5,.5);
     --s2:0 9px 22px rgba(5,5,13,.5);
     --s3:0 30px 70px rgba(5,5,13,.6);
+    /* ===== 灯下的实物影子(2026-12-14 起替换硬投影 Npx Npx 0):灯在左上,影子落右下;四档 贴面小件 / 贴桌 / 抬起 / 悬浮 ===== */
+    --sh-low:0 1px 1px rgba(20,10,2,.5), 1px 2px 3px rgba(20,10,2,.3);
+    --sh-rest:0 1px 1px rgba(20,10,2,.55), 1px 2px 3px rgba(20,10,2,.34), 3px 5px 10px rgba(20,10,2,.2);
+    --sh-lift:1px 2px 3px rgba(20,10,2,.22), 9px 14px 22px rgba(20,10,2,.42), 16px 24px 44px rgba(20,10,2,.2);
+    --sh-float:1px 2px 4px rgba(20,10,2,.3), 14px 20px 36px rgba(20,10,2,.5), 24px 34px 70px rgba(20,10,2,.25);
     --good:#5d8a63; --ink-faint:#6b573b;   /* 与归档场同值：通过态 / 淡墨副标 */
     --rope:#23306a; --rope-hi:#46599e; --rope-dark:#161f47;   /* 一笔画麻绳（与归档场同色） */
     /* ===== 时长四档（与归档场同一张表）：快 / 中 / 慢 / 叙事 ===== */
@@ -120,7 +125,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 全幅报纸插卡：整张报纸图·保留剪报式微斜 + 投影 */
   .flashback .news-full{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
     background:#ece1c5; border:1px solid #b3a079; transform:rotate(-1.1deg);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 16px 18px 0 rgba(11,8,32,.6);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), var(--sh-float);
     filter:contrast(1.03) brightness(.99); }
   /* file cover 用 PNG 自带透明通道：去纸底填色/边框/投影，保留透明背景 */
   .flashback.filecover .news-full{ background:transparent; border:none; box-shadow:none; }
@@ -307,7 +312,7 @@ body,#canvas{font-family:var(--fam-ui);}
     background:
       repeating-linear-gradient(0deg, transparent 0 37px, rgba(36,26,15,.08) 37px 38px),
       linear-gradient(168deg,#efe2c2,#d8c08c);
-    border:3px solid var(--ink-soft); box-shadow:0 0 0 6px rgba(58,44,29,.28), 16px 18px 0 rgba(5,5,13,.5);
+    border:3px solid var(--ink-soft); box-shadow:0 0 0 6px rgba(58,44,29,.28), var(--sh-float);
     padding:26px 30px 24px; transition:transform var(--t1) ease, box-shadow var(--t1) ease; }
   .slotcard .sc-no{ position:absolute; right:22px; top:18px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:3px; color:var(--ink); opacity:.4; }
   /* 「案卷存档」标题沿用设置页「设置」的样式（大字·加粗·居中·下划分隔线） */
@@ -335,8 +340,15 @@ body,#canvas{font-family:var(--fam-ui);}
   .slotcard .sc-slot-txt{ flex:1; min-width:0; }
   .slotcard .sc-slot-tag{ font-size:18px; font-weight:700; letter-spacing:1px; color:var(--ink); }
   .slotcard .sc-slot-stat{ margin-top:5px; font-family:var(--fam-ui); font-size:15px; letter-spacing:1px; color:var(--ink-soft); white-space:nowrap; }
-  .slotcard .sc-slot .sc-btn{ flex:0 0 auto; min-width:118px; text-align:center; padding:9px 14px; font-size:16px; letter-spacing:2px; box-shadow:3px 3px 0 rgba(5,5,13,.35); }
-  .slotcard .sc-slot .sc-btn.tiny{ padding:9px 11px; font-size:15px; letter-spacing:1px; }
+  /* 存档卡上要选的几项（继续/覆盖/新游戏/是/否）＝圆圈打勾（用户 2026-12-14）：不做成按钮；整项都是热区，悬停圆圈里出浅勾，点下去落成实的；光标是钢笔头 */
+  .slotcard .sc-slot .sc-btn{ flex:0 0 auto; min-width:0; text-align:left; padding:6px 8px 6px 0; font-size:17px; letter-spacing:2px; white-space:nowrap;
+    border:none; background:none; box-shadow:none; color:var(--ink); cursor:url("assets/cursor-idle.png") 8 6,pointer; transform:none; transition:opacity .2s ease; }
+  .slotcard .sc-slot .sc-btn:hover, .slotcard .sc-slot .sc-btn:active{ transform:none; box-shadow:none; background:none; color:var(--ink); }
+  .slotcard .sc-slot .sc-btn::before{ content:""; display:inline-block; width:30px; height:30px; margin:-8px 4px -5px 0; vertical-align:middle; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/></svg>") center/100% 100% no-repeat; }
+  .slotcard .sc-slot .sc-btn:hover::before{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/><path d='M7 19 L12.5 25.5 L28 4' fill='none' stroke='%231a2748' stroke-opacity='.3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .slotcard .sc-slot .sc-btn.picked::before{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='13' cy='20' r='9.5' fill='%23fffae8' fill-opacity='.45' stroke='%234a2f14' stroke-width='1.6'/><path d='M7 19 L12.5 25.5 L28 4' fill='none' stroke='%231a2748' stroke-opacity='1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .slotcard.picking .sc-btn:not(.picked){ opacity:.45; pointer-events:none; }
+  .slotcard .sc-slot.confirming .sc-btn{ color:#9a3325; }
   /* 行内「确认覆盖」态：该行标签/小字标红提示不可撤销 */
   .slotcard .sc-slot.confirming{ border-color:rgba(154,51,37,.55); background:rgba(154,51,37,.08); }
   .slotcard .sc-slot.confirming .sc-slot-tag,
@@ -344,10 +356,10 @@ body,#canvas{font-family:var(--fam-ui);}
 
   .slotcard .sc-actions{ display:flex; gap:12px; margin-top:auto; }
   .sc-btn{ flex:1; cursor:url("assets/cursor-point.png") 14 4,pointer; text-align:center; font-family:var(--fam-ui); font-size:19px; font-weight:700; letter-spacing:3px;
-    padding:12px 0; border:2px solid; box-shadow:5px 5px 0 rgba(5,5,13,.4); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
-  .sc-btn:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.4); }
+    padding:12px 0; border:2px solid; box-shadow:var(--sh-rest); transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
+  .sc-btn:active{ transform:translate(3px,3px); box-shadow:var(--sh-low); }
   .sc-btn.primary{ background:var(--seal); color:var(--paper); border-color:#7d2b1c; }
-  .sc-btn.primary:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 rgba(5,5,13,.5); }
+  .sc-btn.primary:hover{ transform:translate(-2px,-2px); box-shadow:var(--sh-lift); }
   .sc-btn.ghost{ flex:0 0 auto; min-width:64px; background:transparent; color:var(--ink-soft); border-color:rgba(58,44,29,.5); box-shadow:none; font-size:16px; letter-spacing:2px; padding:12px 18px; }
   .sc-btn.ghost:hover{ color:var(--seal); border-color:var(--seal); background:rgba(154, 51, 37,.06); }
   /* 清除确认态：整张卡压上确认条 */
@@ -428,10 +440,10 @@ body,#canvas{font-family:var(--fam-ui);}
   .set-cancel-btn:hover{ background:var(--cream); }
   .set-close{ display:block; margin:30px auto 0; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui);
     font-size:20px; font-weight:700; letter-spacing:4px; color:var(--ink-soft); background:transparent;
-    border:2px solid var(--ink-soft); padding:11px 44px; box-shadow:5px 5px 0 rgba(5,5,13,.35);
+    border:2px solid var(--ink-soft); padding:11px 44px; box-shadow:var(--sh-rest);
     transition:transform var(--t1), box-shadow var(--t1), background var(--t1); }
   .set-close:hover{ background:var(--cream); }
-  .set-close:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.35); }
+  .set-close:active{ transform:translate(3px,3px); box-shadow:var(--sh-low); }
 
   /* 存档界面返回键 */
   .slotscreen .ss-back{ position:absolute; left:48px; top:42px; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui-mono);
@@ -464,9 +476,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .storyscreen .st-go{ display:inline-block; margin-top:14px; cursor:url("assets/cursor-point.png") 14 4,pointer;
     font-family:var(--fam-ui); font-size:21px; font-weight:700; letter-spacing:6px; text-indent:6px;
     color:var(--paper); background:var(--seal); border:3px solid #7d2b1c; padding:13px 48px;
-    box-shadow:6px 6px 0 rgba(5,5,13,.45); transition:transform var(--t1), box-shadow var(--t1); }
-  .storyscreen .st-go:hover{ transform:translate(-2px,-2px); box-shadow:8px 8px 0 rgba(5,5,13,.5); }
-  .storyscreen .st-go:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 rgba(5,5,13,.45); }
+    box-shadow:var(--sh-rest); transition:transform var(--t1), box-shadow var(--t1); }
+  .storyscreen .st-go:hover{ transform:translate(-2px,-2px); box-shadow:var(--sh-lift); }
+  .storyscreen .st-go:active{ transform:translate(3px,3px); box-shadow:var(--sh-low); }
 
   /* ====================== 暂停菜单（Esc 唤出　任意界面）====================== */
   .pause{ position:absolute; inset:0; z-index:112; display:flex; align-items:center; justify-content:center;
@@ -884,7 +896,7 @@ body,#canvas{font-family:var(--fam-ui);}
   .plint .pbtn.skip.on{ opacity:1; pointer-events:auto; }
   .plint .pstatus{ margin-top:10px; font-family:var(--fam-ui-mono); font-size:15px; letter-spacing:2px; color:#9fb6d6; opacity:.8; min-height:16px; }
   .plint .goplq{ margin-top:14px; display:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:20px; font-weight:700;
-    letter-spacing:5px; text-indent:5px; color:var(--paper); background:var(--seal); border:3px solid #7d2b1c; padding:12px 40px; box-shadow:6px 6px 0 rgba(5,5,13,.45); }
+    letter-spacing:5px; text-indent:5px; color:var(--paper); background:var(--seal); border:3px solid #7d2b1c; padding:12px 40px; box-shadow:var(--sh-rest); }
   .plint .goplq.on{ display:inline-block; }
 </style>
 <!-- ====== 案卷总览 DossierDock：从 archive.html 移植的 .arch-* 基样式（供开场末尾的灰化预览用） ====== -->
@@ -961,9 +973,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .arch-vol.locked .arch-vol-t{ color:var(--ink-soft); }
   .arch-go{ flex:none; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); font-size:15px; font-weight:700; letter-spacing:1px;
     color:var(--paper); background:var(--seal); border:2px solid #7d2b1c; padding:5px 13px; white-space:nowrap;
-    box-shadow:3px 3px 0 rgba(5,5,13,.4); transition:transform .1s, box-shadow .1s; }
-  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(5,5,13,.5); }
-  .arch-go:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(5,5,13,.4); }
+    box-shadow:var(--sh-low); transition:transform .1s, box-shadow .1s; }
+  .arch-go:hover{ transform:translate(-1px,-1px); box-shadow:var(--sh-rest); }
+  .arch-go:active{ transform:translate(2px,2px); box-shadow:var(--sh-low); }
   .arch-go.done{ background:var(--purple-deep); border-color:var(--purple); }
   .arch-go.cur{ background:var(--good); border-color:#3f6646; }
   /* 已封缄卷：以静态标牌代替「前往」按钮，示意仅供清单页查阅、不可跳回归档界面 */
@@ -995,7 +1007,7 @@ body,#canvas{font-family:var(--fam-ui);}
 
   /* 档案阅读卡：复用 .file 正文样式，但解除绝对定位/固定尺寸 */
   .arch-reader .file.af{ position:static; width:520px; max-width:100%; height:auto; transform:none; cursor:url("assets/cursor-idle.png") 8 6,default; z-index:auto; transition:none; }
-  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:6px 7px 0 rgba(5,5,13,.3); padding:40px 46px; outline:none; min-height:648px; }
+  .arch-reader .file.af .file-inner{ position:relative; inset:auto; box-shadow:var(--sh-lift); padding:40px 46px; outline:none; min-height:648px; }
   .arch-reader .file.af.card-ticket{ width:600px; }
   .arch-reader .file.af.card-ticket .file-inner{ min-height:372px; padding:34px 48px; }
   /* 案卷总览专用：文件纸张换成手作纸纹理 paper1/2/3 */
@@ -1587,6 +1599,10 @@ function renderSlots(){
   card.querySelectorAll('[data-act]').forEach(btn=>{
     btn.addEventListener('click', ev=>{
       ev.stopPropagation();
+      if(card.classList.contains('picking')) return;      // 先在圆圈里打上勾,再往下走(用户 2026-12-14)
+      card.classList.add('picking'); btn.classList.add('picked');
+      setTimeout(()=>{ card.classList.remove('picking'); btn.classList.remove('picked'); go(); }, 320);
+      function go(){
       const a=btn.dataset.act, n=+btn.dataset.slot, rowEl=btn.closest('.sc-slot');
       const confirming=rowEl.classList.contains('confirming');
       if(a==='new'){ startNewInSlot(n); }
@@ -1597,6 +1613,7 @@ function renderSlots(){
       else if(a==='continue'){
         if(confirming){ setConfirm(rowEl,false); }                                       // 确认态：继续=「否」→ 取消
         else { continueSlot(n); }                                                        // 常态：续玩该档
+      }
       }
     });
   });
