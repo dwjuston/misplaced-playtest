@@ -1144,26 +1144,6 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-pnote.done .d2-pnote-ft{ opacity:1; }
   @keyframes d2-pre-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,196,96,0); } 50%{ box-shadow:0 0 0 6px rgba(242,196,96,.55), 0 0 22px rgba(242,196,96,.6); } }
   #canvas.d2-pre-hot:not(.d2-up) .d2-look-tab{ animation:d2-pre-pulse 1.4s ease-in-out infinite; }
-  /* 来人之前:火柴盒 + 烧信 */
-  .d2-match{ display:none; position:absolute; left:1282px; top:112px; width:112px; height:54px; line-height:54px; text-align:center; z-index:59; cursor:pointer; border-radius:4px;
-    background:linear-gradient(#7a2a1c,#5a1c12); border:2px solid #2a120c; color:#f3dcae; font-size:20px; letter-spacing:6px; box-shadow:0 5px 12px rgba(0,0,0,.5); }
-  #canvas.d2-visit:not(.d2-up) .d2-match{ display:block; }
-  #canvas.d2-match-on .d2-match{ box-shadow:0 0 0 3px #f2c460, 0 0 22px rgba(242,150,60,.8); }
-  #canvas.d2-match-on{ cursor:crosshair; }
-  /* 烧信:火从火柴落下的那一点烧开——纸被一个扩大的圆吃掉,圆边是一圈火(.d2-flame) */
-  @property --burn-r{ syntax:'<length>'; inherits:true; initial-value:0px; }
-  .d2-burning{ --bx:50%; --by:50%; pointer-events:none; animation:d2-burn 1.75s cubic-bezier(.4,.1,.7,.6) forwards;
-    -webkit-mask-image:radial-gradient(circle at var(--bx) var(--by), transparent calc(var(--burn-r) - 2px), #000 var(--burn-r));
-            mask-image:radial-gradient(circle at var(--bx) var(--by), transparent calc(var(--burn-r) - 2px), #000 var(--burn-r)); }
-  @keyframes d2-burn{ 0%{ --burn-r:0px; filter:none; } 60%{ filter:sepia(.5) brightness(.92); } 100%{ --burn-r:1100px; filter:sepia(.8) brightness(.6); } }
-  .d2-flame{ position:absolute; inset:0; z-index:60; pointer-events:none;
-    background:radial-gradient(circle at var(--bx) var(--by), transparent var(--burn-r), rgba(255,226,130,.98) calc(var(--burn-r) + 4px), rgba(244,128,28,.92) calc(var(--burn-r) + 18px), rgba(70,26,8,.82) calc(var(--burn-r) + 42px), rgba(30,12,4,.35) calc(var(--burn-r) + 66px), transparent calc(var(--burn-r) + 90px));
-    animation:d2-flicker .16s steps(2) infinite; }
-  @keyframes d2-flicker{ 0%{ opacity:1; } 100%{ opacity:.82; } }
-  /* 拖着的那根火柴 */
-  .d2-matchstick{ position:fixed; z-index:9400; width:6px; height:48px; margin:-6px 0 0 -3px; background:linear-gradient(#d8b67a,#a9834c); border-radius:2px; transform:rotate(24deg); transform-origin:50% 0; pointer-events:none; box-shadow:0 4px 8px rgba(0,0,0,.5); }
-  .d2-matchstick::before{ content:''; position:absolute; left:-7px; top:-20px; width:20px; height:26px; border-radius:50% 50% 45% 45%; background:radial-gradient(circle at 50% 70%, #fff3b0 0 22%, #ffb23a 45%, rgba(240,90,20,.85) 70%, transparent 76%); filter:drop-shadow(0 0 10px rgba(255,160,50,.9)); animation:d2-flicker .12s steps(2) infinite; }
-  .d2-match{ touch-action:none; }
   .d2-pre-gobtn{ display:none; position:absolute; left:50%; top:14px; transform:translateX(-50%); padding:10px 30px; border-radius:10px; z-index:58; cursor:pointer;
     background:rgba(42,26,16,.92); border:1px solid #9a7a3e; color:#f0e4c8; font-size:22px; letter-spacing:6px; animation:d2-pre-pulse 1.4s ease-in-out infinite; }
   #canvas.desk2.d2-up.d2-pre-go .d2-pre-gobtn{ display:block; }
@@ -2642,7 +2622,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/sketch-map.js?v=26"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f677"></script>
+<script src="scripts/archive-multi.js?v=f678"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

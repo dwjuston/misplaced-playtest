@@ -1712,7 +1712,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     courtPose.cur = 'wall'; if (window.__d2Court) window.__d2Court.pose('ceil');   // 人已经在墙前:直接从墙仰头上去
   }
   /* ----- 来人(迪·普莱西进屋):本卷文书都上架后,留一阵给玩家读信 → 门外脚步声预告 → 进屋问话。
-     他只拿摊在桌面上的线人信(用户 2026-12-11):还卷在筒里没取出来的、已经贴进手记的、烧掉的,他都不碰。
+     他只拿摊在桌面上的线人信(用户 2026-12-11):还卷在筒里没取出来的、已经贴进手记的,他都不碰(火柴和烧信 2026-12-15 按用户意思去掉)。
      这一卷没有回信要到时(askMailFor 的 src:'blank'),开头不送那只深色的筒,桌上没有信可拿(用户 2026-12-15 去掉空白信纸)。
      被带走:那封回信没贴进手记,它那一页就空着(2026-12-14 起不再罚下一卷一张白纸,见下面 SEIZE_*)。数据:VOL.visit / prelude.visit = { wait?, lines[], caughtAt?, noCatch? } ----- */
   const VISIT_KEY = 'missplaced_s' + SL + CASE_NS + '_visit_v1';
@@ -1732,7 +1732,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       reply: Object.assign({}, a.reply, { body: SEIZE_REP + '\n' + (typeof a.reply.body === 'string' ? a.reply.body : MP.L(a.reply.body)) }) });
   }
   const visitPush = (k, v) => { try { const a = visitList(k); if (a.indexOf(v) < 0) { a.push(v); localStorage.setItem(k, JSON.stringify(a)); } } catch (e) {} };
-  let visitRun = false, visitT = [], matchArmed = false, visitLock = false;   // visitLock:他在屋里说话的那一段,镜头钉在门上,不许自己转走
+  let visitRun = false, visitT = [], visitLock = false;   // visitLock:他在屋里说话的那一段,镜头钉在门上,不许自己转走
   const visitData = () => { const V = VOLUMES[state.vol]; return V && (preludeOn ? (V.prelude && V.prelude.visit) : V.visit); };
   const visitDue = () => !!(window.MP_VISIT && visitData() && !visitRun && visitList(VISIT_KEY).indexOf(state.vol) < 0);
   const secretIds = () => DOCS.filter(d => d.id === ASK_DOC || d.secret).map(d => d.id);
@@ -1741,44 +1741,12 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      state.burn 也不随换卷清掉,上一卷贴过以后,下一卷的回信会被当成「已经处理了」,贴不进本子。 */
   function qbPastedCur() { try { const ref = qbCurRef(); if (!ref) return false; const st = qbLoad(); return Object.keys(st).some(k => st[k] === ref); } catch (e) { return false; } }
   const burned = id => !!(state.burn && state.burn[id]) || (id === ASK_DOC && qbPastedCur());
-  const secretLeft = () => secretIds().filter(id => state.loc[id] === 'pile' && !burned(id) && !(DOCS.find(d => d.id === id) || {}).blankMail);   // 没烧掉的(空白信纸不算)
+  const secretLeft = () => secretIds().filter(id => state.loc[id] === 'pile' && !burned(id) && !(DOCS.find(d => d.id === id) || {}).blankMail);   // 还没收好的(空白信纸不算)
   const secretExposed = () => secretLeft().filter(id => !state.cap[id]);   // 被别的文书压着不算藏好(后到的文书本来就会盖在上面)
   function secretGone(id) { state.burn = state.burn || {}; state.burn[id] = true; state.cap[id] = true; if (state.selected === id) state.selected = null; }
-  function matchArm(on) { matchArmed = !!on; canvas.classList.toggle('d2-match-on', matchArmed); }
-  function burnDoc(id, cx, cy) {                           // (cx,cy)=火柴落在屏幕上的哪一点:火从那儿烧开
-    const el = document.querySelector('#canvas .doc-' + id); matchArm(false);
-    state.burn = state.burn || {}; state.burn[id] = true;   // 火一点着就算处理了:烧到一半他推门进来,不算被看见
-    if (el) {
-      const r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || r.width) || 1;
-      el.style.setProperty('--bx', (cx == null ? el.offsetWidth / 2 : (cx - r.left) / k) + 'px');
-      el.style.setProperty('--by', (cy == null ? el.offsetHeight / 2 : (cy - r.top) / k) + 'px');
-      const f = document.createElement('div'); f.className = 'd2-flame'; el.appendChild(f);
-      el.classList.add('d2-burning');
-    }
-    sfx('riffle'); setTimeout(() => sfx('paper', 0), 500);
-    setTimeout(() => { secretGone(id); render(); persist(); }, 1750);
-  }
-  /* 火柴:从火柴盒里拖出一根点着的,拖到哪份文书上松手。线人的信→烧掉;别的文书→莱昂不烧法院的卷宗,火柴放回去。 */
-  function matchDrop(x, y) {
-    const e = document.elementFromPoint(x, y), c = e && e.closest && e.closest('[data-id]'), id = c && c.dataset.id;
-    if (!id || state.loc[id] !== 'pile' || state.cap[id]) return;
-    if (secretIds().indexOf(id) >= 0) burnDoc(id, x, y);
-    else toast(MP.L({ zh: '这是法院的卷宗，烧不得。', en: 'These are court files. They can’t be burned.' }));
-  }
-  function matchDrag(e0) {
-    if (e0.button != null && e0.button !== 0) return;
-    const g = document.createElement('div'); g.className = 'd2-matchstick'; document.body.appendChild(g);
-    const put = e => { g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; };
-    let moved = false; put(e0); sfx('metalTap', .3); matchArm(false);
-    const mv = e => { if (Math.abs(e.clientX - e0.clientX) + Math.abs(e.clientY - e0.clientY) > 6) moved = true; put(e); e.preventDefault(); };
-    const up = e => { document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); g.remove();
-      if (moved && e.type === 'pointerup') matchDrop(e.clientX, e.clientY); else if (!moved) matchArm(true); };   // 没拖动=点了一下:照旧点着,再点信
-    document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
-    e0.preventDefault(); e0.stopPropagation();
-  }
   function visitClear() {
-    visitT.forEach(clearTimeout); visitT = []; visitRun = false; matchArm(false); if (visitLock) { visitLock = false; canvas.classList.remove('d2-lock'); }
-    canvas.classList.remove('d2-visit', 'd2-door-hot'); const m = $('d2Match'); if (m) m.remove();
+    visitT.forEach(clearTimeout); visitT = []; visitRun = false; if (visitLock) { visitLock = false; canvas.classList.remove('d2-lock'); }
+    canvas.classList.remove('d2-door-hot');
     if (d2WorldEl) d2WorldEl.classList.remove('feet', 'rattle'); if (d2Cam === 'right') d2LookRight(false, true);
     try { if (window.MP_VISIT) MP_VISIT.clear(); } catch (e) {}
   }
@@ -1789,13 +1757,10 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const busy = () => askBusy || !!retRun || !!looseRun || (canvas.classList.contains('d2-up') && d2Cam !== 'right') || canvas.classList.contains('ask-on');   // 正看着门不算忙:门照样会开   // 正在写信/寄信/抬头看墙:先不来
     const whenFree = f => { const go = () => { if (!alive()) return; if (state.phase !== 'spread') { visitRun = false; return; } if (busy()) { visitT.push(setTimeout(go, 1000)); return; } f(); }; go(); };
     visitT.push(setTimeout(() => whenFree(() => {
-      canvas.classList.add('d2-visit');                    // 火柴盒这时候才摆出来
-      if (!$('d2Match')) { const m = document.createElement('div'); m.id = 'd2Match'; m.className = 'd2-match'; m.textContent = MP.L({ zh: '火柴', en: 'Matches' });
-        m.addEventListener('pointerdown', matchDrag); m.addEventListener('click', e => e.stopPropagation()); canvas.appendChild(m); }
       canvas.classList.add('d2-door-hot');
       MP_VISIT.warn({ walk: data.walk, stand: data.stand, onStage: k => { if (!alive()) return; d2WorldEl.classList.toggle('feet', k >= 1); if (k === 2) { d2WorldEl.classList.remove('rattle'); void d2WorldEl.offsetWidth; d2WorldEl.classList.add('rattle'); } },
        onEnter: () => whenFree(() => {
-        matchArm(false); canvas.classList.remove('d2-door-hot');
+        canvas.classList.remove('d2-door-hot');
         const left = secretLeft(), open = secretExposed(), lines = data.lines.slice();
         if (open.length && !data.noCatch) {                 // 只拿摊在桌面上的;还在筒里没取出来的、贴进线人本的,他都不碰(用户 2026-12-11)
           const nm = data.name0 || '来人';
@@ -1818,13 +1783,6 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       }) });
     }), data.wait == null ? 16000 : data.wait));
   }
-  canvas.addEventListener('click', e => {                  // 火柴点着以后:点到线人的信就烧;点别处就收起来
-    if (!matchArmed) return;
-    if (e.target.closest && e.target.closest('#d2Match')) return;
-    const c = e.target.closest && e.target.closest('[data-id]'), id = c && c.dataset.id;
-    e.stopPropagation(); e.preventDefault();
-    if (id && secretIds().indexOf(id) >= 0 && !state.cap[id]) burnDoc(id, e.clientX, e.clientY); else { matchArm(false); if (id && state.loc[id] === 'pile' && !state.cap[id]) toast(MP.L({ zh: '这是法院的卷宗，烧不得。', en: '' })); }
-  }, true);
 
   window.__d2Court = { pose: courtPose, active: () => canvas.classList.contains('d2-court') };
   function d2Say(t) { const e = $('d2LookHint'); if (!e) return; e.innerHTML = t || ''; e.classList.toggle('on', !!t); }   // 抬着头时画面下方的一行提示
@@ -2772,7 +2730,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   /* 点壳子：把文书收进去 / 再取出来摊开。收着的文书不占桌面，标签仍系在壳子上看得见。 */
   function capToggle(id) {
     if (state.phase !== 'spread' || state.loc[id] !== 'pile' || state.off[id]) return;
-    if (burned(id)) return;                           // 这封信已经烧了/被带走了,筒是空的
+    if (burned(id)) return;                           // 这封信已经贴进本子/被带走了,筒是空的
     if (id === REST_DOC && !state.restDone) {             // 受损的信一直在右栏，筒不收放:点它不能没反应(用户 2026-12-11 以为点不到)——晃一下右边那封信,说一句
       const le = document.getElementById('d2Letter'); if (le) { try { d2Nudge(le); } catch (e) {} }
       judgeSay(MP.L({ zh: '这只筒里装的就是右边那一份，已经摊开了。', en: '' })); sfx('lift'); return;
@@ -2846,7 +2804,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     state.pileOrder = ids; state.labOut = isRestore(); try { localStorage.removeItem(LAB_KEY); } catch (e) {} labClass();                                          // 标签要等全部文书上架后,由最后一只筒送来
     DOCS.forEach(d => { state.loc[d.id] = 'bundle'; });
     state.desk = {}; deskZ = 10; state.cap = {}; state.filed = {}; state.dock = []; state.off = {}; state.doubtOf = {}; state.stage = 'tag';
-    state.burn = {};                                       // 新的一卷:上一卷烧掉/贴掉的信不算在这一卷头上
+    state.burn = {};                                       // 新的一卷:上一卷贴掉/被带走的信不算在这一卷头上
     state.tube = { at: [null, null, null], next: 0 };
     state.phase = 'spread';
     tubeSchedule(900);
@@ -4920,7 +4878,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   canvas.addEventListener('click', e => {                    // 镜头移到右边时:点左边的桌面=移回来
     if (!qb.on || qb.write) return;
     if (Date.now() - (qb.pasteAt || 0) < 700) return;        // 刚把回信拖上去松手:这一下不算点桌面,本子先别合
-    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab, .file, .w3, #d2Match')) return;
+    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab, .file, .w3')) return;
     if (t.closest && t.closest('.d2-look-right, .d2-look-left, .d2-look-tab')) return;   // 去门/窗/抬头:交给镜头函数——先滑回桌面,再转过去
     if (!qb.pan) { if (t.closest && t.closest('#sTab, #devJump, button')) return; qbClose(); return; }   // 只看着左页:点桌面空白处直接合上(用户 2026-12-14);这一下不吃掉
     e.stopPropagation(); const ac = qb.autoClose; qbPan(false); if (ac) qbClose();
