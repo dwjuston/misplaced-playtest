@@ -126,6 +126,7 @@
     '.wp-paper .who{text-align:center;font-size:19px;margin-bottom:6px}' +
     '.wp-paper .tip{text-align:center;font-size:15px;color:#7a6442;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(58,42,24,.3)}' +
     '.wp-paper p{margin:0 0 4px;font-size:20px;line-height:1.7}' +
+    '.wp-paper p.rul{margin:0 0 14px;font-size:22px;line-height:1.9;text-indent:2em;text-align:justify}' +
     '.wp-paper p.q{color:#6c5638}.wp-paper p.a{margin-bottom:14px;padding-left:1em}' +
     '.wp-pick{background:rgba(74,104,150,.2);border-bottom:2px solid #3e5f92;padding:0 3px;border-radius:2px;cursor:pointer;color:#1f3558}' +
     '.wp-pick:hover{background:rgba(74,104,150,.4)}' +
@@ -751,6 +752,13 @@
   function endLines(k) {
     var end = (S.data.end || []).filter(fits), btn = S.ui.querySelector('.wp-next');
     if (k >= end.length) { finish(); return; }
+    if (end[k].paper) {   // 以一份文书收尾(宗二:起诉庭裁定):摊在窗前读完,点「合上窗」
+      var pp = end[k].paper, rd = S.ui.querySelector('.wp-read'), pe = rd.querySelector('.wp-paper');
+      pe.innerHTML = '<h4>' + L(pp.title) + '</h4><div class="tip">' + L(pp.sub) + '</div>' + pp.paras.map(function (x) { return '<p class="rul">' + L(x) + '</p>'; }).join('') +
+        '<button class="wp-shut">' + (k === end.length - 1 ? '合上窗' : '继续') + '</button>';
+      pe.scrollTop = 0; rd.classList.add('on'); btn.classList.remove('on'); sfx('pageTurn');
+      S.afterPaper = function () { closeDoc(); endLines(k + 1); }; return;
+    }
     spot(end[k].panes || null); say(L(end[k].text)); sfx('pageTurn');
     btn.textContent = k === end.length - 1 ? '合上窗' : '继续'; btn.classList.add('on');
     btn.onclick = function () { endLines(k + 1); };
@@ -901,6 +909,7 @@
     });
     ui.addEventListener('click', function (e) {
       if (!S) return; var t = e.target;
+      if (S.afterPaper) { if (t.classList.contains('wp-shut')) { var ap = S.afterPaper; S.afterPaper = null; ap(); } return; }
       if (t.classList.contains('wp-shut') || t.classList.contains('wp-read')) { closeDoc(); return; }
       var pk = t.closest('.wp-pick');
       if (pk) { if (!pk.classList.contains('got')) { pk.classList.add('got'); if (S.have.indexOf(pk.dataset.p) < 0) S.have.push(pk.dataset.p); sfx('penMark'); drawTray(); } return; }
@@ -931,6 +940,7 @@
     if (H && H.now) { H.now(); return 'dream'; }
     if (H) { var hb = H.ui.querySelector('.wh-all'); if (hb && hb.style.display !== 'none' && !hb.disabled) { hb.click(); return 'burn'; } return 'wait'; }
     if (!S) return false;
+    if (S.fin && S.afterPaper) { S.ui.querySelector('.wp-shut').click(); return 'next'; }
     if (S.fin) { var nb = S.ui.querySelector('.wp-next'); if (nb && nb.classList.contains('on')) { nb.click(); return 'next'; } return 'wait'; }
     closeDoc(); tabFit(); paneFit();
     var take = function (id) { if (S.have.indexOf(id) < 0) { S.have.push(id); sfx('penMark'); } };

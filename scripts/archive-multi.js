@@ -357,7 +357,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       progress[v].desk = JSON.parse(JSON.stringify(state.desk));
       progress[v].deskV = DESK_VER;
       progress[v].deskFocus = state.deskFocus;
-      progress[v].stage = (state.stage === 'doubt' || askBusy) ? 'doubt' : (retRun ? 'ret' : 'tag');   // ret＝正在送回无关件（读档时直接算作已送回）
+      progress[v].stage = (state.stage === 'doubt' || askBusy) ? 'doubt' : ((retRun || looseRun) ? 'ret' : 'tag');   // ret＝正在收走没用上的文书（读档时直接算作已收走）
       progress[v].doubtOf = Object.assign({}, state.doubtOf);
       progress[v].off = Object.assign({}, state.off);
       progress[v].cap = Object.assign({}, state.cap);
@@ -665,7 +665,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       case 'letter': {
         // 信件：渲染抬头(kicker) + 正文 + 落款(sign)，日期(cap)置于落款之下（中式书信体例）
         const letterDate = d.cap ? '<div class="f-letterdate">' + MP.L(d.cap) + '</div>' : '';
-        return wrapTerms(d.paras.map(p => '<p>' + MP.L(p) + '</p>').join('') + sign + letterDate, d.terms) + (d.pic && window.MP_HUNT ? '<div class="f-pgbreak"></div>' + MP_HUNT.html() : '') + (d.encl || []).map(t => '<div class="f-pgbreak"></div>' + enclHtml(t)).join('');   // 落款下的日期也可能是词条;pic=信里夹的一张图,另起一页
+        return wrapTerms(d.paras.map(p => p.brk ? letterDate + '<div class="f-pgbreak"></div>' : '<p>' + MP.L(p) + '</p>').join('') + sign + (d.paras.some(p => p.brk) ? '' : letterDate), d.terms) + (d.pic && window.MP_HUNT ? '<div class="f-pgbreak"></div>' + MP_HUNT.html() : '') + (d.encl || []).map(t => '<div class="f-pgbreak"></div>' + enclHtml(t)).join('');   // 落款下的日期也可能是词条;pic=信里夹的一张图,另起一页
       }
       case 'ticket':
         return '' +
@@ -683,11 +683,11 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         return '<ol class="rep-list">' + d.items.map(it => '<li>' + MP.L(it) + '</li>').join('') + '</ol>' +
           (d.tail ? '<p class="rep-tail">' + MP.L(d.tail) + '</p>' : '');
       case 'transcript':
-        return (d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') +
+        return wrapTerms((d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') +
           '<div class="qa-list">' + d.qa.map(x =>
             (x.q ? '<div class="qa-q"><b>' + MP.t('qa.q') + '</b><span>' + MP.L(x.q) + '</span></div>' : '') +
             (x.a ? '<div class="qa-a"><b>' + MP.t('qa.a') + '</b><span>' + MP.L(x.a) + '</span></div>' : '')
-          ).join('') + '</div>' + sign;
+          ).join('') + '</div>' + sign, d.terms);   // 问答体也能点取词条
       default: { // news / regulation / note / notice —— 统一段落（可在段落前带一张登记表 lines）
         const topK = (d.kind === 'note') ? '' : kicker;   // 便条：抬头(kicker)已作 f-title 标题，正文不再重复 doc-kicker
         return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign, d.terms);   // pic:'photo'=案卷里夹的一张存档相片
@@ -1358,8 +1358,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     }
     setTimeout(() => {
       if (state.vol !== vol0 || state.phase !== 'spread') return;
-      if (VOL.restore && VOL.restore.keepSources) { d2Finish(); return; }                       // 取材的文书本身就是正件(宗二卷五的两份口供)：什么都不发走，和补全的那份一起上墙
-      tubeReturnAll(() => { if (state.vol === vol0 && state.stage === 'lock') d2Finish(); });   // 账目作为无关件送回，再由补全的信飞上墙
+      d2Finish();   // 取材的文书和补全的那份一起上墙:宗二卷五的口供各进各的格子;宗四卷五的账目并进那封信,簿里只留信(canon E12)
     }, reload ? 500 : 2800);
   }
   /* 复原件送证：七格复原补齐后，把「填好答案的呈报」作为正件 deliver 进事件簿
@@ -1601,7 +1600,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     } else if (d2PlaneEl && fileLayer.parentNode === d2PlaneEl) {
       canvas.insertBefore($('readerWrap'), $('boardWrap')); canvas.insertBefore(fileLayer, $('tipLayer'));
     }
-    retRun = null; canvas.classList.remove('d2-lock'); d2Say('');
+    retRun = null; looseRun = null; canvas.classList.remove('d2-lock'); d2Say('');
     d2Fin = null; d2FlyEnd(); capsKeptDrop(); { const dn = $('d2LookDown'); if (dn) dn.textContent = '▼ ' + MP.L({ zh: '回到桌面', en: 'Back to the desk' }); }
     if (X3) X3.OUT.forEach(o => o.lvh.classList.remove('hot', 'on', 'nope'));
     d2Look(false, true);
@@ -1787,7 +1786,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const data = visitData(), vol0 = state.vol; if (!data) { then(); return; }
     visitRun = true;
     const alive = () => visitRun && state.vol === vol0;
-    const busy = () => askBusy || !!retRun || (canvas.classList.contains('d2-up') && d2Cam !== 'right') || canvas.classList.contains('ask-on');   // 正看着门不算忙:门照样会开   // 正在写信/寄信/抬头看墙:先不来
+    const busy = () => askBusy || !!retRun || !!looseRun || (canvas.classList.contains('d2-up') && d2Cam !== 'right') || canvas.classList.contains('ask-on');   // 正看着门不算忙:门照样会开   // 正在写信/寄信/抬头看墙:先不来
     const whenFree = f => { const go = () => { if (!alive()) return; if (state.phase !== 'spread') { visitRun = false; return; } if (busy()) { visitT.push(setTimeout(go, 1000)); return; } f(); }; go(); };
     visitT.push(setTimeout(() => whenFree(() => {
       canvas.classList.add('d2-visit');                    // 火柴盒这时候才摆出来
@@ -2572,7 +2571,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       if (state.stage === 'doubt') scheduleHint(MP.L({ zh: '这几桩我都记下了……把<b>疑点</b>拈到对应的文书上。', en: 'I noted these down… pin each <b>doubt</b> to the paper it belongs to.' }), 'hintDesk');
       else if (state.stage !== 'tag') scheduleHint('', 'hintDesk');
       else if (state.tube.at.some(Boolean) && !deskIds().length) scheduleHint(MP.L({ zh: '邮管送来了一只筒……把它<b>拖到右边的架子上</b>。', en: 'A carrier has come down the tube… <b>drag it onto the rack</b> on the right.' }), 'hintDesk');
-      else if (isRestore() && restBox) scheduleHint(MP.L({ zh: '这封信缺了几处字……把<b>账目上划线的词</b>拖进信里的空格。', en: 'The letter has gaps… <b>click an underlined word</b> on the papers, then click a gap to fill it.' }), 'hintDesk');
+      else if (isRestore() && restBox) scheduleHint(MP.L({ zh: '这一份缺了几处字……把<b>文书上划线的词</b>拖进空格里。', en: 'The letter has gaps… <b>click an underlined word</b> on the papers, then click a gap to fill it.' }), 'hintDesk');
       else if (hit && !isRestore()) scheduleHint(MP.L({ zh: '它是哪一类，就把右边那块<b>标签牌拖到它的筒旁边</b>。', en: 'Whatever it is — <b>drag that tag over to its carrier</b>.' }), 'hintDesk');
       else if (state.tube.next >= state.pileOrder.length && !state.tube.at.some(Boolean) && Object.keys(state.cellFill).length < ARCHIVE_NODES.length)   // 都送到了、标签还没挂完：提一句事件簿
         scheduleHint(MP.L({ zh: '拿不准的时候，<b>抬头</b>看看墙上的事件簿。', en: 'When in doubt, <b>look up</b> at the event book on the wall.' }), 'hintDesk');
@@ -2776,7 +2775,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (burned(id)) return;                           // 这封信已经烧了/被带走了,筒是空的
     if (id === REST_DOC && !state.restDone) {             // 受损的信一直在右栏，筒不收放:点它不能没反应(用户 2026-12-11 以为点不到)——晃一下右边那封信,说一句
       const le = document.getElementById('d2Letter'); if (le) { try { d2Nudge(le); } catch (e) {} }
-      judgeSay(MP.L({ zh: '这只筒里装的就是右边那封受损的信，已经摊开了。', en: '' })); sfx('lift'); return;
+      judgeSay(MP.L({ zh: '这只筒里装的就是右边那一份，已经摊开了。', en: '' })); sfx('lift'); return;
     }
     const w = capObj[id];
     if (state.cap[id]) {                                   // 取出：盖子翻开 → 纸卷飞到桌上 → 展开
@@ -3005,29 +3004,46 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     tubeSchedule();
     emitTut('open');
   }
-  /* 配对全对后送回无关文书——走的是它们来时那条路的倒放，最后一下由玩家来：
-     没挂标签的文书各自收回筒里 → 镜头抬起、正对邮管 → 筒一只只从架上拿起、放倒、从上面落进管口前的接筒槽（还等在管口没取的本来就在槽里）
-     → 停住，那根管子上的扳手发亮 → 玩家扳一下，筒被吸进柜子、亮光顺着竖管跑远 → 哪个管口空了就摆下一只 → 全发完，镜头回到桌面，done()。
-     还没送达的那些不再送来。途中退出：存档记作 ret，读档时直接算已送回。 */
-  let retRun = null;
+  /* 配对全对后收走没用上的文书(用户 2026-12-15,取代原来「经邮管送回」那一段):镜头抬起,它们从桌上飞进事件簿「未归类」那一格;
+     归档的那几份等疑点、写信都做完,卷末再飞一次(d2WallReveal)。stay=接着就收尾的卷,镜头不落下,两次飞连着走。
+     还没送达的那些不再送来,直接算进那一格。途中退出：存档记作 ret，读档时直接算已收走。 */
+  let retRun = null, looseRun = null;
   function retAlive(vol0) { return !!retRun && retRun.vol === vol0 && state.vol === vol0 && D2; }
-  function tubeReturnAll(done) {
-    askEnsureDocked();                                     // 线人那只筒不送回:还没上架的话先算它上架
+  window.MP_LOOSE_VOL = () => (D2 && (looseRun || DOCS.some(d => state.off[d.id]))) ? { c: window.MP_ACTIVE_CASE || 1, v: state.vol } : null;
+  function looseAway(done, stay) {
+    const EB = window.EventBook, vol0 = state.vol;
+    askEnsureDocked();                                     // 线人那只筒不收走:还没上架的话先算它上架
     tubeClear();
-    const waitSlot = state.tube.at.slice(), waitIds = waitSlot.filter(Boolean);   // 线人的筒已在上面先上架,不会在这里
     state.tube.next = state.pileOrder.length;
-    const ids = state.dock.filter(id => !state.cellOf[id] && !state.off[id] && !keepDoc(id));
-    DOCS.forEach(d => { if (!state.cellOf[d.id] && state.loc[d.id] !== 'pile' && waitIds.indexOf(d.id) === -1 && !keepDoc(d.id)) state.off[d.id] = true; });   // 管里没出来的，直接作数
-    if (!ids.length && !waitIds.length) { render(); if (done) done(); return; }                    // 没有要送回的：不用抬头
-    ids.forEach(id => { if (!state.cap[id]) { rollStow(id); const w = capObj[id]; if (w) setTimeout(() => w.classList.remove('open'), 540); } state.cap[id] = true; });      // 先各自卷起、收回筒里
-    if (ids.length) { sfx('roll'); setTimeout(() => sfx('lidShut', .45), 540); }
-    const vol0 = state.vol;
-    retRun = { queue: ids.slice(), ready: [null, null, null], busy: [false, false, false], done: done, vol: vol0, over: false, all: ids.concat(waitIds) };
-    canvas.classList.add('d2-lock');
+    const all = DOCS.filter(d => !state.cellOf[d.id] && !state.off[d.id] && !keepDoc(d.id)).map(d => d.id);
+    const ids = deskIds().filter(id => all.indexOf(id) !== -1).sort((a, b) => state.desk[a].x - state.desk[b].x);
+    const settle = () => { all.forEach(id => { state.off[id] = true; capDrop(id); }); state.tube.at = [null, null, null]; };
+    if (!all.length || !EB || !EB.onWall || !EB.onWall()) { settle(); render(); if (done) done(); return; }
+    const L = looseRun = { vol: vol0 }, alive = () => D2 && looseRun === L && state.vol === vol0;
+    state.selected = null; canvas.classList.add('d2-lock'); d2Say('');
     render(); persist();
-    retRun.all.forEach(id => { const w = capObj[id]; if (w) { w._fly = true; w.classList.remove('live'); } });
-    setTimeout(() => { if (retAlive(vol0)) d2Look(true, true, 'lev'); }, 520);   // 抬头，直接落到扳手特写
-    [0, 1, 2].forEach(k => setTimeout(() => { if (!retAlive(vol0)) return; if (waitSlot[k]) retReady(k, waitSlot[k]); else retFeed(k); }, 520 + 1750 + k * 560));
+    setTimeout(() => {
+      if (!alive()) return;
+      d2Look(true, true);
+      EB.open(null, { case: window.MP_ACTIVE_CASE, vol: vol0, loose: true });
+      const held = Array.from($('d2BoardBd').querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
+      held.forEach(c => { c.style.animationDelay = '0ms'; c.style.animationPlayState = 'paused'; });
+      const release = c => { if (c && c.style.animationPlayState === 'paused') c.style.animationPlayState = 'running'; };
+      const T0 = 1250, GAP = 170;
+      ids.forEach((id, i) => setTimeout(() => { if (alive()) d2FlyToWall(id, [], release, true); }, T0 + i * GAP));
+      setTimeout(() => {
+        if (!alive()) return;
+        held.forEach(release); settle(); d2FlyEnd(); looseRun = null;
+        render(); persist();
+        if (stay) { if (done) done(); return; }
+        setTimeout(() => { if (state.vol === vol0 && D2 && state.stage === 'lock') d2Look(false, true); }, 350);
+        setTimeout(() => {
+          if (state.vol !== vol0 || !D2 || state.stage !== 'lock') return;
+          canvas.classList.remove('d2-lock');
+          if (done) done();
+        }, 350 + 1500);
+      }, T0 + Math.max(0, ids.length - 1) * GAP + 1250);
+    }, 300);
   }
   /* 把写好的信发走:那只深色的筒从架上拿起、放进管口，玩家扳一下扳手，它被吸走——和送回无关文书是同一套动作。 */
   let askBusy = false;                                     // 写信/寄信途中(存档按「疑点阶段」记,读档后会重新走到这一步)
@@ -3736,7 +3752,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   function gate1Full() { return ARCHIVE_NODES.length > 0 && ARCHIVE_NODES.every(n => state.cellFill[n.id]); }
   function gate1Schedule() {
     if (gate1.timer) { clearTimeout(gate1.timer); gate1.timer = null; }
-    if (!D2 || state.phase !== 'spread' || state.stage !== 'tag' || !gate1Full()) return;
+    if (!D2 || preludeOn || state.phase !== 'spread' || state.stage !== 'tag' || !gate1Full()) return;
     gate1.timer = setTimeout(gate1Eval, 760);
   }
   function gate1Eval() {
@@ -3788,10 +3804,11 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     }, 260 + i * 260));
     setTimeout(() => {
       if (state.stage !== 'lock' || state.vol !== vol0) return;
-      tubeReturnAll(() => {                              // 无关文书自动装壳、经邮管送回
+      const toDoubt = !!doubtSlips().length && !rereadActive;
+      looseAway(() => {                                  // 没用上的文书先飞进事件簿「未归类」那一格
         if (state.stage !== 'lock') return;
-        if (doubtSlips().length && !rereadActive) enterDoubt(); else d2Finish();
-      });
+        if (toDoubt) enterDoubt(); else d2Finish();
+      }, !toDoubt && !rereadActive);
     }, 260 + n * 260 + 420);
   }
   function enterDoubt() {
@@ -3843,8 +3860,10 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      玩家可以点方块重读，点「继续」才低头、接卷末过场。 */
   let d2Fin = null;            // 收尾进行中：{ vol, ids, wall, cont, ready }
   let d2FlyHome = null;
+  function ebOff(on) { const r = document.getElementById('eb-root'); if (r) r.style.display = on ? 'none' : ''; }   // 庭审散庭到下一卷载入之间,从上沿落下的旧事件簿整个藏起
   function d2EbWall() {        // 标准卷：事件簿挂到墙上那块板里；其余卷还原成从上沿落下的夹子
     const EB = window.EventBook; if (!EB) return;
+    ebOff(false);
     if (EB.setMini) EB.setMini(false);
     if (EB.setWall) EB.setWall(D2 && d2WorldEl ? $('d2BoardBd') : null);
     if (D2 && EB.refresh) EB.refresh();
@@ -3853,13 +3872,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (state.phase === 'done') return;
     state.phase = 'done'; state.stage = 'lock'; state.selected = null; gate2.bad = null;
     hideTip(); judgeSay(''); hideFullRead();
-    const keepAll = !!(isRestore() && VOL.restore && VOL.restore.keepSources);
-    DOCS.forEach(d => { if (!keepAll && !state.cellOf[d.id] && !keepDoc(d.id)) state.off[d.id] = true; });   // 弃置件扫出桌面(线人的信不算)；keepSources 的复原卷没有弃置件
+    const keepAll = !!(isRestore() && VOL.restore);
+    DOCS.forEach(d => { if (!keepAll && !state.cellOf[d.id] && !keepDoc(d.id)) state.off[d.id] = true; });   // 弃置件扫出桌面(线人的信不算)；复原卷没有弃置件
+    if (keepAll) DOCS.forEach(d => { if (d.again) state.off[d.id] = true; });   // 随附的旧件(前几卷已入簿)不再上墙
     if (keepAll) DOCS.forEach(d => { if (d.id !== ASK_DOC && state.cap[d.id]) delete state.cap[d.id]; });   // 收在筒里的也取出来，好一起飞上墙
     render();
     emitTut('seal');
     const vol0 = state.vol;
-    const ids = deskIds().filter(id => id !== ASK_DOC).sort((a, b) => state.desk[a].x - state.desk[b].x);
+    const ids = deskIds().filter(id => id !== ASK_DOC).sort((a, b) => (b === REST_DOC) - (a === REST_DOC) || state.desk[a].x - state.desk[b].x);   // 补全的信先飞
     const F = d2Fin = { vol: vol0, ids: ids, wall: false, cont: null, ready: false };
     const alive = () => D2 && state.vol === vol0 && d2Fin === F;                // 期间若已换卷就什么都别再动
     setTimeout(() => {
@@ -4025,13 +4045,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     }, 900);
   }
   /* 一份文书从桌上飞进墙上事件簿里它那枚标识：文书层临时从桌面平面里提到立体场景里，文书才能真的离开桌面、立起来贴到墙上。 */
-  function d2FlyToWall(id, spare, release) {
+  function d2FlyToWall(id, spare, release, loose) {
     const el = fileEls[id], d = DOCS.find(x => x.id === id), EB = window.EventBook, wall = $('d2Wall'), host = $('d2BoardBd');
     if (!el || !d || !wall || !host) return;
     if (fileLayer.parentNode === d2PlaneEl) { d2FlyHome = fileLayer.nextSibling; d2WorldEl.appendChild(fileLayer); fileLayer.classList.add('fly3d'); }
     const head = d.headKey != null ? d.headKey : String((d.title && d.title.zh) || '').replace(/<\/?em>/g, '');
-    let c = EB.wallChip(head);
+    let c = EB.wallChip(head, loose);
     if (c) { const k = spare.indexOf(c.el); if (k !== -1) spare.splice(k, 1); }
+    else if (isRestore() && VOL.restore && (c = EB.wallChip(VOL.restore.title))) { const k = spare.indexOf(c.el); if (k !== -1) spare.splice(k, 1); }   // 补信用的账目:簿里没有它自己的标识,跟着进那封信的格子
     else if (spare.length) c = EB.wallChip(spare.shift());
     let hx = host.clientWidth / 2, hy = host.clientHeight / 2, size = 30;
     if (c) { hx = c.x; hy = c.y; size = c.size; }
@@ -6003,7 +6024,11 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       teardown();
       courtRoom(true);                    // 屋子当底:低头=桌面 / 平视=墙上的事件簿 / 仰头=天花板上的推演                         // 清掉可能残留的上一卷棋盘 DOM(trial 覆盖层不透明,仅作干净起见)
       applyVolumeChrome(VOL);             // 底图/色调按本卷配置(覆盖层之下,留作封缄后事件簿背景一致)
-      MP_TRIAL.mount(VOL.trial, { L: MP.L, onDone: function () { courtRoom(false); state.phase = 'done'; showComplete(); } });
+      const leave = () => { courtRoom(false); state.phase = 'done'; showComplete(); };
+      MP_TRIAL.mount(VOL.trial, { L: MP.L, onDone: function () {
+        if (!VOL.trial.skipSeal) { leave(); return; }
+        wpBlack(true, 700, () => { const b = $('wpBlack'); b.style.transition = 'none'; b.style.opacity = '1'; void b.offsetWidth; b.style.transition = 'opacity .9s ease'; ebOff(true); leave(); setTimeout(() => wpBlack(false, 300), 600); });   // 不出事件簿的庭审卷:屋子先暗下去,黑场里还原桌面,再出卷名卡/终局
+      } });
       return;
     }
     // 七格复原卷(宗四v5卷五)现走正常流程(board.mode==='restore')：文书照常拆封/阅读,右板由 buildRestoreBoard 渲染复原UI。
@@ -6213,6 +6238,15 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         if (state.stage === 'tag') {
           for (let g = 0; g < 40 && (state.tube.next < state.pileOrder.length || state.tube.at.some(Boolean)); g++)
             for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) tubeDock(k); }
+          if (preludeOn) {                                 // 宗五各卷开场:这里不挂标签(挂齐了会被当成结卷,整场庭审就跳过去了)——信照样填,本子写完就抬头、进推演
+            if (window.MP_RESTORE && MP_RESTORE.active && document.querySelector('.rs-blank')) {
+              const rr = MP_RESTORE.step(); if (rr === 'blank') return 'blank';
+              const ck = document.getElementById('rsCheck'); if (ck && !ck.disabled && ck.offsetParent) { ck.click(); return 'submit'; }
+              return 'wait';
+            }
+            if (preludeNoted === 2) { if (d2Cam === 'wall') { preludeGo(); return 'go'; } d2Look(true); return 'look'; }
+            return 'wait';
+          }
           const jobs = [];
           ARCHIVE_NODES.forEach(n => { const id = (DOCS.find(d => CORRECT[d.id] === n.entry) || {}).id;
             if (id && state.cellFill[n.id] !== id) jobs.push(() => stringAttach(n.id, id)); });

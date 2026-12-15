@@ -316,7 +316,7 @@ const VOL_3 = {
       id: 'r6', kind: 'note', tag: { zh: '记', en: 'Note' }, title: { zh: '站务记事', en: 'Station Log' }, cap: { zh: '一八九三年二月一日　巴勒莫站', en: '1 Feb. 1893 — Palermo Station' }, seal: { zh: '站务', en: 'Station' },
       paras: [
         { zh: '二月一日晚九点，337次列车抵达巴勒莫车站。两位女眷向站务人员反映，家中亲属没有下车。', en: 'At 9 p.m. on 1 Feb., Train 337 reached Palermo. Two women reported that their relative had not got off.' },
-        { zh: '站务人员随即登车查看。行至一等车厢五号包厢，检票员已站在门口；包厢内惟见<em>明显血迹</em>，分布于座椅、门侧及窗框等处，却不见乘客。', en: 'Staff boarded to look. At first-class compartment 5 the ticket inspector was already at the door; inside were <em>distinct bloodstains</em> on the seat, door and window frame, but no passenger.' },
+        { zh: '站务人员随即登车查看。行至一等车厢五号包厢，检票员已站在门口；包厢内可见<em>明显血迹</em>，分布于座椅、门侧及窗框等处，却不见乘客。', en: 'Staff boarded to look. At first-class compartment 5 the ticket inspector was already at the door; inside were <em>distinct bloodstains</em> on the seat, door and window frame, but no passenger.' },
         { zh: '该车厢即刻封存，相关情况已上报，待警方到站查验。', en: 'The carriage was sealed immediately and held for police inspection.' }
       ]
     },
@@ -430,7 +430,7 @@ const VOL_4 = {
       id: 'm6', kind: 'news', tag: { zh: '报', en: 'Nws.' }, title: { zh: '宪警发现假钞窝点', en: 'Carabinieri Uncover a Counterfeiting Den' }, cap: { zh: '一八九三年二月三日', en: '3 Feb. 1893' }, seal: 'GAZZETTA',
       paras: [
         { zh: '巡夜人马泰奥·卢索遇害一案，被当地宪警视作公然挑衅治安秩序的恶性案件。二月二日清晨，警方封锁旧平房片区，开展全域清查。', en: 'The carabinieri treated Russo’s murder as a grave attack on public order. On 2 Feb., they sealed off and searched the old-cottage quarter.' },
-        { zh: '清查过程中，警员在一处旧宅下方发现地下密室，并从中起获小型压印器、制版铜板等全套假钞制作工具。警方初步确认，该处为一处非法制假窝点。', en: 'Officers found a hidden cellar containing a stamping press, engraved plates and tools for making counterfeit notes.' },
+        { zh: '清查过程中，警员在一处旧宅下方发现地下密室，并从中起获小型压印器、制版铜板等全套假钞制作工具。警方初步确认，该处为一处非法制假窝点。铜板试印出的一百里拉，票面边框左下角缺了一处，警方提请商户收钱时留意。', en: 'Officers found a hidden cellar containing a stamping press, engraved plates and tools for making counterfeit notes. Proofs of the hundred-lira plate show a nick in the lower left corner of the border; shopkeepers are asked to look out for it.' },
         { zh: '密室内同时查获大批尚未来得及转移的贵重赃物，包括银质烟盒十只、银质圣牌四枚、金戒二十一枚。', en: 'They also found stolen goods: ten silver cigarette cases, four silver medals and twenty-one gold rings.' },
         { zh: '更为关键的是，警员在现场角落起获折叠短刃一件。警方认为，该物证可能与卢索遇害案直接相关。', en: 'More tellingly, officers found a folding blade—possible evidence in Russo’s murder.' }
       ]

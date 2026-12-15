@@ -102,6 +102,7 @@
   #eb-modal .eb-dvname{font-size:20px;letter-spacing:2px;font-weight:700}
   #eb-modal .eb-close{position:absolute;top:12px;right:16px;cursor:pointer;font-size:22px;line-height:1;color:#e9d6b0;z-index:2}
   #eb-modal .eb-dvtabs{display:flex;flex-wrap:wrap;background:var(--parch2);border-bottom:1px solid var(--line);max-height:80px;overflow:auto}
+  #eb-modal .eb-dvtabs.eb-dvtabs-loose{max-height:190px}
   #eb-modal .eb-dvtab{font-size:13px;padding:7px 13px;cursor:pointer;color:var(--ink-soft);border-right:1px solid var(--line);white-space:nowrap}
   #eb-modal .eb-dvtab.on{background:var(--parch);color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--gold)}
   #eb-modal .eb-map{position:relative;width:100%;margin:0 0 18px;background:#d9c9a4 center/100% 100% no-repeat;border:2px solid #6a5a3c;box-shadow:0 4px 12px rgba(0,0,0,.35);white-space:normal;line-height:1}
@@ -132,7 +133,7 @@
     {k:'muni',name:'市政与救济',c:'#6a7a3e'},{k:'hosp',name:'医院与绑架',c:'#8a5a2a'},
     {k:'bank',name:'银行与利益',c:'#2f6a7a'},{k:'rail',name:'铁路与走私',c:'#6b4a7a'},
     {k:'gang',name:'维拉巴特帮',c:'#4a6a3a'},{k:'train',name:'列车谋杀',c:'#9a3a2a'},
-    {k:'archive',name:'档案室命案',c:'#7a4a5a'},{k:'verdict',name:'审判·终审',c:'#5a4a7a'}
+    {k:'archive',name:'档案室命案',c:'#7a4a5a'},{k:'loose',name:'未归类',c:'#6b6250'}   // 2026-12-15:原「审判·终审」一列(一直空着)让给各卷没用上的文书,只占最下面一格
   ];
   /* 上墙模式的样式:把夹子那套规则里的 #eb-root 换成 .eb-wall 再出一份(年表、标识、筛选条长得一样),后面几行是板上的尺寸微调。 */
   CSS += CSS.replace(/#eb-root/g,'.eb-wall') + `
@@ -250,9 +251,9 @@
     '【笔录】笔录五': {t:'train', y:'y1893', p:null},              // 检票员可疑(没收免票凭证)
     '【笔录】笔录六': {t:'train', y:'y1893', p:null},              // 故障细节
     '【笔录】笔录七': {t:'train', y:'y1893', p:null},              // 检票员:5号包厢门打不开
-    /* 宗二《两名被告》按被告重构(卷一 线索征集 / 卷二 路易吉 / 卷三 朱塞佩 / 卷四 公诉意见书)。
+    /* 宗二《两名被告》按被告重构(卷一 线索征集 / 卷二 路易吉 / 卷三 朱塞佩 / 卷四 调查流转 / 卷五 警方报告)。
        1893·2 列车命案初期的报案与协查=卷一;1892 做局=卷二/卷三的计划与物证(列车谋杀线+铁路走私线);
-       两名被告讯问摘录=审理期自认(卷四公诉意见书据以复原),挂各被告头像。卷四/五(旧《同车的交情》《五号包厢》)已删。 */
+       两名被告讯问摘录=审理期自认(卷五警方报告据以复原),挂各被告头像。卷四/五(旧《同车的交情》《五号包厢》)已删。 */
     /* 卷一 线索征集(1893·2 报案与协查;其中医馆旧案事发 1892·10) */
     '站务员报告·五号包厢异常': {t:'train', y:'y1893', p:'nota'},      // 命案现场被发现:一等五号包厢大片血迹、乘客不见→受害人诺塔
     '线索征集': {t:'train', y:'y1893', p:null},      // 警察局张榜征集337命案线索(散件)
@@ -277,10 +278,10 @@
     '关于路易吉随身刀具的检验': {t:'train', y:'y1893', p:'luigi'}, // 路易吉随身折叠刀与27处创伤比对,可能却难认定凶器→命案·路易吉
     '搜查呈请及批复·阿尔塔维拉农舍': {t:'gang', y:'y1893', p:'fontana'}, // 丰塔纳案发当晚出入农舍=搜查呈请(6月批复暂驳)→丰塔纳(未明牌)
     '探视记录': {t:'train', y:'y1893', p:null},       // 两名被告在押探视登记(马焦雷探路易吉=婚礼不在场牵连)→命案(散件,涉两被告)
-    /* 卷五 公诉意见书:两名被告讯问摘录(审理期自认) */
+    /* 卷五 警方报告:两名被告讯问摘录(审理期自认) */
     '朱塞佩·卡罗洛讯问摘录': {t:'train', y:'trial', p:'giu'},       // 检票员当日行为自认→审理期·朱塞佩
     '路易吉·卡鲁索讯问摘录': {t:'train', y:'trial', p:'luigi'},     // 制动员当日行踪自认→审理期·路易吉
-    '【公诉意见书】诉被告路易吉、朱塞佩参与诺塔遇害案': {t:'train', y:'trial', p:null},   // 卷五补全的意见书(deliverRestoreDoc 入簿)→审理期(散件,涉两被告)
+    '关于诺塔巴尔托洛遇害案的报告': {t:'train', y:'trial', p:null},   // 卷五补全的警方报告(deliverRestoreDoc 入簿)→审理期(散件,涉两被告)
     /* 宗三《诺塔的历史》经引擎适配器自动同步,head=裸标题(无【】)。只登记「归档正件」;
        弃置件(correct:'reject')一律走 EB_EXCLUDE no:'三'。事发年:卷一/二=1873、卷三=1874、卷四绑架=1875。 */
     /* 卷一 竞选与就任(1873) */
@@ -375,12 +376,12 @@
     '【辩护陈述】苦役犯的供述': {t:'gang', y:'trial', p:null},
     '【庭审记录】盖塔与马斯特罗扬尼': {t:'gang', y:'trial', p:null},
     /* 审判·终审框架(首传/最终质证/结案/判决书) */
-    '【庭审记录】第一次传唤': {t:'verdict', y:'trial', p:'filipello'},
-    '【最终质证】丰塔纳': {t:'verdict', y:'trial', p:'fontana'},   // 最终质证→审理期
-    '【最终质证】帕里佐罗': {t:'verdict', y:'trial', p:'palizzolo'},
-    '【结案陈词】控方': {t:'verdict', y:'trial', p:'nota'},
-    '【结案陈词】辩方': {t:'verdict', y:'trial', p:null},
-    '【判决书】诺塔巴尔托洛谋杀案': {t:'verdict', y:'trial', p:'nota'}
+    '【庭审记录】第一次传唤': {t:'train', y:'trial', p:'filipello'},
+    '【最终质证】丰塔纳': {t:'train', y:'trial', p:'fontana'},   // 最终质证→审理期
+    '【最终质证】帕里佐罗': {t:'train', y:'trial', p:'palizzolo'},
+    '【结案陈词】控方': {t:'train', y:'trial', p:'nota'},
+    '【结案陈词】辩方': {t:'train', y:'trial', p:null},
+    '【判决书】诺塔巴尔托洛谋杀案': {t:'train', y:'trial', p:'nota'}
   };
 
   /* ---------- 分类器（先查显式归类表 CLASSIFY,未命中再按 no,vol,head 规则） ---------- */
@@ -392,7 +393,6 @@
     if(no==='四'){ if(vol==='二'||vol==='四')return 'gang'; return 'bank'; }   // 兜底:卷二庄园/卷四丰塔纳行踪归帮派,余归银行(正件均在 CLASSIFY)
     /* 宗五:按「口供讲的是哪件事」归列,不再全塞「审判」(阶段非事件);判决等终局框架单列「审判·终审」 */
     if(/之子遇害|诺塔巴尔托洛之子|档案室|辨认戒指|莱昂|调查意见|金戒/.test(head)) return 'archive';
-    if(/第一次传唤|结案陈词|最终质证|判决/.test(head)) return 'verdict';
     if(/8750|银行交易|威胁|呈报|异常交易|帕里佐罗|庄园|桑图奇|乌尔巴诺/.test(head)) return 'bank';
     if(/德利西|巴托拉尼|维拉巴特|苦役犯|行踪|盖塔|马斯特罗扬尼|无法担保案发当天/.test(head)) return 'gang';
     return 'train';   // 列车谋杀(命案核心,默认)
@@ -442,7 +442,8 @@
   }
   var REP4=['有关贝利尼名下贷款手续异常之报告','借款人身份核实','审批及保证手续','同类贷款清查','付款复核及处理建议'];
   var MERGE_BUNDLE={ rep4:1 };   // 这类合订不分页签:各页按页序接成一份文书
-  var BUNDLE_NAME={ guide1:'铁路沿线地图', rail1:'铁路站务记录', records1:'证人问询笔录', map4:'近郊庄园地图', rep4:'有关贝利尼名下贷款手续异常之报告' };
+  var BUNDLE_NAME={ guide1:'铁路沿线地图', rail1:'铁路站务记录', records1:'证人问询笔录', map4:'近郊庄园地图', rep4:'有关贝利尼名下贷款手续异常之报告',
+    '散一':'未归类　·　宗一', '散二':'未归类　·　宗二', '散三':'未归类　·　宗三', '散四':'未归类　·　宗四', '散五':'未归类　·　宗五' };
   /* 地图卷归档的是一整张地图(用户 2026-12-04):不是几页散件。簿子里占一枚标识,点开是那张摆好的地图,点图上的庄园/车站看它那一页。
      MAP_BUNDLE=这枚合订对应哪一宗哪一卷的地图(引擎数据里的 board);槽位上的占位画由引擎的 MP_SLOTART 给。 */
   var MAP_BUNDLE={ guide1:{c:1,v:1}, map4:{c:4,v:1} };
@@ -461,8 +462,8 @@
     return h+'</div>';
   }
   var PROBLEMS={
-    '朱塞佩·卡罗洛讯问摘录':'守五号包厢、运假钞、调班牟利桩桩自认——却只认图钱、推称“不敢杀人”，与路易吉互相推诿',
-    '路易吉·卡鲁索讯问摘录':'婚礼不在场说辞当场改口“折返车站”，钱夹假钞、拖延列车皆认——却称不知是杀局、把人命推给他人',
+    '朱塞佩·卡罗洛讯问摘录':'承认收了路易吉的钱守五号包厢、跟着他的班分钱，坚称完全不知情、不敢杀人',
+    '路易吉·卡鲁索讯问摘录':'承认十月二十一日折返车站交易假钞、用折叠刀刺伤买主，拖延列车也认，却说全是诺塔指使，上车的是德利西，人命与他无关',
     '柑橘购入账簿':'账簿记二月一日交货、柠檬每箱十八甜橙十四；按二月一日行情货款对不上，按二月三日行情却分毫不差——交易实在二月三日，丰塔纳当日在苏塞的不在场证明不成立',
     '【庭审记录】阿尔塔维拉目击者':'阿尔塔维拉目击与「突尼斯不在场证明」相互冲突'
   };
@@ -477,7 +478,7 @@
     if(d.cap)o.push(S(d.cap.zh)); if(d.kicker)o.push(S(d.kicker.zh));
     if(d.lines)d.lines.forEach(function(l){ if(l.brk)return; o.push(S(l.main.zh)+'：'+S(l.note.zh));});
     if(d.qa)d.qa.forEach(function(x){o.push('问：'+S(x.q.zh)+'\n答：'+S(x.a.zh));});
-    if(d.paras)d.paras.forEach(function(p){o.push(S(p.zh));});
+    if(d.paras)d.paras.forEach(function(p){ if(p.brk){o.push('');return;} o.push(S(p.zh));});
     if(d.sign)o.push(S(d.sign.zh));
     return o.join('\n').replace(/<span class="f-inl-sign">/g,'\n').replace(/<[^>]+>/g,'');   // 行内落款另起一行;其余标签去掉
   }
@@ -491,7 +492,7 @@
       vols:c.volumes.map(function(v,vi){ return {
         no: CN[vi]||String(vi+1),
         name:(v.catalog&&v.catalog.volume? S(v.catalog.volume.zh).replace(/^卷[一二三四五六七八九十]+[　\s]*/,''):''),
-        docs:(v.docs||[]).map(function(d){ var hk=(d.headKey!=null? d.headKey : S(d.title&&d.title.zh)); return { head:ENG_ALIAS[hk]||hk, text:flat(d), cell:S(d.cell&&d.cell.zh) }; })
+        docs:(v.docs||[]).filter(function(d){ return !d.again; }).map(function(d){ var hk=(d.headKey!=null? d.headKey : S(d.title&&d.title.zh)); return { head:ENG_ALIAS[hk]||hk, text:flat(d), cell:S(d.cell&&d.cell.zh) }; })
       };})
     };
   }
@@ -509,7 +510,7 @@
   /* 「本卷新件」格高亮是会话级:事件簿这次弹出时点亮本卷新件所在的格,整次弹出期间一直在(点文件也不消);
      玩家关掉事件簿即清,不跨卷延续。下一卷自动弹出时,点亮的是那一卷的新件格。见 _revealSession。 */
   function DELIV_KEY(){ return 'missplaced_s'+ebSlot()+'_eb_deliv_v1'; }
-  var DELIV_DROPPED=['质证纪要·帕里佐罗回避庄园会面'];   // 已从剧本里撤掉的送证件:旧存档里若还留着,不再显示
+  var DELIV_DROPPED=['【扣押清单】阿尔塔维拉假钞窝点','质证纪要·帕里佐罗回避庄园会面','【公诉意见书】诉被告路易吉、朱塞佩参与诺塔遇害案'];   // 已从剧本里撤掉的送证件:旧存档里若还留着,不再显示
   function deliveredDocs(){ try{return (JSON.parse(localStorage.getItem(DELIV_KEY())||'[]')||[]).filter(function(d){return DELIV_DROPPED.indexOf(d.head)<0;});}catch(e){return [];} }
   function deliver(doc){
     if(!doc||!doc.head) return false;
@@ -522,7 +523,7 @@
   /* ---------- 构表（跨宗 + 去重：有头像只出事发年头像，无主体出形成年文件标识） ---------- */
   /* 排除件：棋盘上被判为「排除/非正件」的背景文书(家书、剪报、告示、童谣等),用来塑造世界观、
      铺垫背景,但不能拿来质证——玩家在一笔画里把它们留在原地,事件簿里也不收录,否则排除那一步就失去意义。
-     {no,head,has?}:has 为可选正文标记,区分同名文书(如同名车票:保留夏拉→巴勒莫有效票,去掉特拉比亚→巴勒莫 reject 票)。 */
+     {no,head,has?,into?}:into=补信用的账目,已并进补全的那封信(canon E12),连「未归类」也不进;has 为可选正文标记,区分同名文书(如同名车票:保留夏拉→巴勒莫有效票,去掉特拉比亚→巴勒莫 reject 票)。 */
   var EB_EXCLUDE = [
     {no:'一', head:'【信件】致父亲大人'}, {no:'一', head:'【信件】吾儿'},
     {no:'一', head:'【剪报】车站旧道惊现尸体'}, {no:'一', head:'【剪报】宪警发现假钞窝点'},
@@ -549,12 +550,16 @@
     {no:'四', head:'洛·莫纳科讯问笔录'},
     /* 卷四(2026-12-10 改一张标签):案卷(作保人改米尔托亲王)与四份去处=弃置干扰 */
     {no:'四', head:'解除处分案卷'}, {no:'四', head:'公爵府日程簿'}, {no:'四', head:'代办事务往来簿'}, {no:'四', head:'亲王府喜宴'}, {no:'四', head:'行踪查访记录'},
-    {no:'四', head:'西西里银行贷款及证券业务章程'}, {no:'四', head:'西西里银行总理事会致诺塔巴尔托洛'}, {no:'四', head:'贝利尼名下证券质押贷款'}, {no:'四', head:'国家航运公司股票买入记录'},
-    {no:'四', head:'NGI股票出售及款项清算'}, {no:'四', head:'第406号款项支付凭证'}, {no:'四', head:'七人调查委员会关于NGI股票交易的问询'}
+    {no:'四', head:'西西里银行贷款及证券业务章程', into:1}, {no:'四', head:'西西里银行总理事会致诺塔巴尔托洛', into:1}, {no:'四', head:'贝利尼名下证券质押贷款', into:1}, {no:'四', head:'国家航运公司股票买入记录', into:1},
+    {no:'四', head:'NGI股票出售及款项清算', into:1}, {no:'四', head:'第406号款项支付凭证', into:1}, {no:'四', head:'七人调查委员会关于NGI股票交易的问询', into:1}
   ];
+  /* 没用上的文书(排除件)不再丢掉(用户 2026-12-15):收进「未归类」那一格,一宗一叠,不分年份、不挂头像,照样能翻、能举证。
+     卷封了就一直在;还没封的那一卷,玩家在桌上已经把它们收走了也算(引擎给 MP_LOOSE_VOL 报哪一卷)。 */
+  var LOOSE_ROW='trial';
+  function looseNow(no,vi){ var f=w.MP_LOOSE_VOL, o=null; try{ o=f&&f(); }catch(e){} return !!o && CN[o.c-1]===no && o.v===vi; }
   function isExcluded(no, head, text){
     for(var i=0;i<EB_EXCLUDE.length;i++){ var r=EB_EXCLUDE[i];
-      if(r.no===no && r.head===head && (!r.has || (text&&String(text).indexOf(r.has)>=0))) return true;
+      if(r.no===no && r.head===head && (!r.has || (text&&String(text).indexOf(r.has)>=0))) return r;
     }
     return false;
   }
@@ -588,7 +593,11 @@
     /* 保险:逐份 try/catch——某一份文书数据畸形/分类器抛错,只跳过它(控制台记一笔),不拖垮整张事件簿(宗一也依赖这张共享表)。 */
     CASES.forEach(function(c,ci){ (c.vols||[]).forEach(function(v,vi){ (v.docs||[]).forEach(function(d,di){
      try{
-      if(isExcluded(c.no,d.head,d.text)) return;                     // 排除件不进事件簿
+      var ex=isExcluded(c.no,d.head,d.text); if(ex && ex.into) return;
+      if(ex){                            // 没用上的:进「未归类」那一格
+        if(volDone(c.no,vi) || looseNow(c.no,vi)) add('loose|'+LOOSE_ROW,{kind:'doc',loose:true,ci:ci,vi:vi,di:di,head:d.head,text:d.text,cell:d.cell,no:c.no,fy:LOOSE_ROW});
+        return;
+      }
       if(!volDone(c.no,vi)) return;                                  // 未完成卷的文书不揭示(举证模式除外)
       var th=threadOf(c.no,v.no,d.head), fy=rowOf(c.no,v.no,d.head), p=personOf(c.no,v.no,d.head);
       if(d.head==='337次列车轮班排定表') p = /朱塞佩/.test(d.cell||'') ? 'giu' : 'luigi';   // 两份同名的班表各归各人名下(谁持有的归谁);举证时只有路易吉那份算数
@@ -618,7 +627,7 @@
     function put(no,vol,head,text){ if(isExcluded(no,head,text))return; var p=personOf(no,vol,head); set.add(p?eventYearOf(no,vol,head):rowOf(no,vol,head)); }
     getCases().forEach(function(c){ (c.vols||[]).forEach(function(v){ (v.docs||[]).forEach(function(d){ put(c.no,v.no,d.head,d.text); }); }); });
     deliveredDocs().forEach(function(d){ put(d.no,d.vol,d.head,d.text); });
-    return (_allYears=set);
+    set.add(LOOSE_ROW); return (_allYears=set);
   }
   function yearRows(){
     var set=allYearKeys();
@@ -661,7 +670,7 @@
         return '<span class="eb-dvg '+(i===curG?'on':'')+' '+(mm.isFile?'file':'')+(gNew?' eb-dvg-new':'')+'" data-g="'+i+'" title="'+esc(mm.name)+'">'+mm.icon+(cnt>1?'<span class="eb-dvg-cnt">'+cnt+'</span>':'')+'</span>';
       }).join('')+'</div>';
       var isMapG=!!(g.bundle&&MAP_BUNDLE[g.bundle]);   // 一整张地图:只给一个标签(用户 2026-12-05),各处的那一页点地图上的庄园/车站来看
-      var sub = isMapG ? '<div class="eb-dvtabs"><span class="eb-dvtab on" data-d="'+curD+'">'+esc(BUNDLE_NAME[g.bundle]||'地图')+'</span></div>' : g.docs.length>1 ? '<div class="eb-dvtabs">'+g.docs.map(function(y,i){return '<span class="eb-dvtab '+(i===curD?'on':'')+(newSnap[y.head]?' eb-dvtab-new':'')+'" data-d="'+i+'">'+esc(y.head)+'</span>';}).join('')+'</div>' : '';
+      var sub = isMapG ? '<div class="eb-dvtabs"><span class="eb-dvtab on" data-d="'+curD+'">'+esc(BUNDLE_NAME[g.bundle]||'地图')+'</span></div>' : g.docs.length>1 ? '<div class="eb-dvtabs'+(g.docs[0].loose?' eb-dvtabs-loose':'')+'">'+g.docs.map(function(y,i){return '<span class="eb-dvtab '+(i===curD?'on':'')+(newSnap[y.head]?' eb-dvtab-new':'')+'" data-d="'+i+'">'+esc(y.head)+'</span>';}).join('')+'</div>' : '';
       var foot=presentMode?'<div class="eb-dvfoot"><button class="eb-present-btn" id="eb-present-btn">⚖ 出示此份</button></div>':'';
       var mapH=(g.bundle&&MAP_BUNDLE[g.bundle])?mapBundleHTML(g.bundle,g.docs,curD):'';   // 地图卷:先是那张摆好的地图,下面是点中那一处的那一页
       dv.innerHTML='<div class="eb-dvh">'+bar+'<div class="eb-dvname">'+esc(m.name)+'</div></div>'+sub+'<div class="eb-dvb">'+mapH+(isMapG?'':((x.head==='【线人来信】秋猎图'&&w.MP_HUNT&&w.MP_HUNT.html)?w.MP_HUNT.html():rich(x.text)))+'</div>'+foot;   // 秋猎图:簿里看到的是那张剪报本身(刊头+画+图注)
@@ -686,7 +695,7 @@
     var verdict = presentMode.onPick ? presentMode.onPick(doc.head, doc) : true;
     els.modal.classList.remove('show');
     if(verdict===true){ endPresent(); }
-    else if(typeof verdict==='string'){ toast(verdict); }
+    else if(typeof verdict==='string' && !presentMode.quiet){ toast(verdict); }   // quiet=推演那边自己出提示,这里不再重复一条
   }
   function updatePresentBar(){
     var bar=els.present; if(!bar) return;
@@ -759,13 +768,13 @@
         else{
           var key=col.th.k+'|'+row.k, entries=MX[key]||[];
           var dimd=false;   // #16 质证不再按 focus 弱化/灰显任何格——全部保持全亮,不提示正确答案范围(玩家自行判断该举哪份)
-          var cellFresh=_lastRev && entries.some(function(en){ return en.no===_lastRev.no && gameplayVol(en.no,en.vi)===_lastRev.vol; });   // 接收了最近一卷新件的格→整格高亮
+          var cellFresh=_lastRev && entries.some(function(en){ return !!en.loose===!!_lastRev.loose && en.no===_lastRev.no && gameplayVol(en.no,en.vi)===_lastRev.vol; });   // 接收了最近一卷新件的格→整格高亮
           node=el('<div class="eb-cell '+(entries.length?'':'empty')+' '+(dimd?'eb-dim':'')+(cellFresh?' eb-cell-fresh':'')+'" data-cell="'+key+'"></div>');
           var groups=[], byP={}, byB={};
           entries.forEach(function(en){
             if(_personFilter && !(en.kind==='face' && en.person===_personFilter)) return;   // 人物筛选:只留选中人物的头像件,隐去其余(他人头像/散件/合订)
             if(en.kind==='face'){ if(!byP[en.person]){byP[en.person]={face:1,person:en.person,docs:[]};groups.push(byP[en.person]);} byP[en.person].docs.push(en); }
-            else { var b=bundleOf(en.no,en.head);
+            else { var b=en.loose?('散'+en.no):bundleOf(en.no,en.head);
               if(b){ if(!byB[b]){byB[b]={face:0,bundle:b,docs:[]};groups.push(byB[b]);} byB[b].docs.push(en); }
               else groups.push({face:0,docs:[en]}); }
           });
@@ -776,7 +785,7 @@
           groups.forEach(function(gp){ if(gp.face)gp.docs.sort(function(a,b){return yr(a)-yr(b)||a.ci-b.ci||a.vi-b.vi||a.di-b.di;}); });
           /* 逐卷揭示:标记本卷新文书为「新」(未读·A)。新件直接并入所属头像/合订(不拆成同人第二枚),
              全新的组整组长出(eb-grow);已有头像新增一份→脉冲(eb-pulse)+留「新」点,直到玩家点开。 */
-          var isFresh=function(d){ return _reveal && d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol; };
+          var isFresh=function(d){ return _reveal && !d.loose && d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol; };
           if(_reveal){ entries.forEach(function(en){ if(isFresh(en)) _newHeads.add(en.head); }); }
           /* 整格的「分组」列表:每个人头一组、每份散件/合订一组——弹窗表头照此并排,点标识即进对应分组。 */
           if(groups.length>3) node.classList.add('eb-many'); else if(groups.length===3) node.classList.add('eb-mid');   // 格架:一格里捆数多就缩小些,不顶到上一层
@@ -786,7 +795,7 @@
           groups.forEach(function(gp, gi){   // 全摊开:不再按 CAP 截断,格子里每份文书都显示
             var cnt=gp.docs.length;
             /* 揭示态:本卷(刚封缄的卷)新文书。全新分组→长出来(eb-grow);已有分组新增一份→脉冲(eb-pulse)。 */
-            var freshN=0; if(_reveal) gp.docs.forEach(function(d){ if(d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol) freshN++; });
+            var freshN=0; if(_reveal) gp.docs.forEach(function(d){ if(!!d.loose===!!_reveal.loose && d.no===_reveal.no && gameplayVol(d.no,d.vi)===_reveal.vol) freshN++; });
             var revCls='', revStyle='';
             if(freshN){ revCls=(freshN===cnt)?' eb-grow':' eb-pulse'; revStyle=' style="animation-delay:'+(450+_freshIdx*140)+'ms"'; _freshIdx++; }
             var hasNew=gp.docs.some(function(d){return _newHeads.has(d.head);});   // A:含未读新件→留「新」点,直到点开
@@ -798,7 +807,7 @@
             else { face=docIcon(); var o1=gp.docs[0]; title=o1.head+(o1.cell?('　·　'+o1.cell):''); isFile=true; }
             var isMapB=!!(gp.bundle&&MAP_BUNDLE[gp.bundle]);   // 一整张地图:只算一件,不标页数
             var chip=el('<div class="eb-chip eb-b'+(isMapB?1:cnt>=4?3:cnt>=2?2:1)+' '+(isFile?'file':'')+(isMapB?' eb-mapchip':'')+revCls+(hasNew?' eb-hasnew':'')+'"'+revStyle+' title="'+esc(title)+'">'+face+(cnt>1&&!isMapB?'<span class="eb-cnt">'+cnt+'</span>':'')+(hasNew?'<span class="eb-new-dot"></span>':'')+'</div>');
-            chip._heads=gp.docs.map(function(d){return d.head;});
+            chip._heads=gp.docs.map(function(d){return d.head;}); chip._loose=!!gp.docs[0].loose;
             if(_collect && collectNeed(chip).length) chip.classList.add('eb-want');   // 几格戏取材:用得上的文书亮着   // 这枚标识名下的文书(上墙模式:文书飞进簿子时按它找落点)
             chip.onclick=(function(g,ch){return function(e){e.stopPropagation();
               if(_collect){ var need=collectNeed(ch); if(need.length){ need.forEach(function(t){ _collect.got.push(t); }); ch.classList.remove('eb-want'); ch.classList.add('eb-took'); if(_collect.onPick) _collect.onPick(need, ch); } return; }   // 取材时点方块=抄一张摘抄条,不翻开
@@ -810,7 +819,7 @@
       });
     });
     if(_lastCellKey){ var oc=g.querySelector('.eb-cell[data-cell="'+_lastCellKey+'"]'); if(oc) oc.classList.add('eb-open'); }   // 重绘后保留"看过"高亮
-    if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='verdict') return 10; return ++lf; });
+    if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='loose') return 10; return ++lf; });
       Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1); }); }   // 格架:每格钉到图上的格口
     wallFit();
   }
@@ -855,9 +864,10 @@
     _wallIn.style.left=Math.max(0,(W-WALL_W*_wallScale)/2).toFixed(1)+'px';
   }
   /* 某份文书在板上的那枚标识:返回 {el, x, y, size}(x,y=标识中心,相对 host 左上角,已计入缩放);没有就 null。 */
-  function wallChip(head){
+  function wallChip(head, loose){   // loose=只在「未归类」那一格里找;不给就先找归了类的,找不到再找它(同名的两张车票一张归档、一张没归)
     if(!_wallHost||!els.mx) return null;
-    var chips=els.mx.querySelectorAll('.eb-chip'), c=null;
+    if(typeof head==='string' && loose==null) return wallChip(head,false) || wallChip(head,true);
+    var chips=Array.prototype.filter.call(els.mx.querySelectorAll('.eb-chip'),function(x){ return loose==null || !!x._loose===!!loose; }), c=null;
     if(head && typeof head!=='string') c=head;   // 也可以直接给一枚标识元素,只问它的位置
     else {
       for(var i=0;i<chips.length;i++){ if(chips[i]._heads && chips[i]._heads.indexOf(head)>=0){ c=chips[i]; break; } }
@@ -875,7 +885,7 @@
      返回墙上实际找得到的那些标题(找不到的由调用方自己当作已收)。collect(null)=退出。标题按原样或「【类别】标题」都认。 */
   var _collect=null;
   function collectNeed(chip){
-    if(!_collect||!chip._heads) return [];
+    if(!_collect||!chip._heads||chip._loose) return [];
     return _collect.titles.filter(function(t){ return _collect.got.indexOf(t)<0 && chip._heads.some(function(h){ return h===t || h.slice(-t.length-1)==='】'+t; }); });
   }
   function collect(opts){
@@ -959,7 +969,7 @@
     /* setMini(on):切到/切出右栏小面板。只在事件簿收着的时候切（开着时切会让面板横跳）。 */
     setMini:function(on){ on=!!on; if(on===_mini) return; _mini=on; if(els.root){ els.root.classList.toggle('eb-mini', _mini); if(els.mx) rebuild(); } },
     /* open(onClose, reveal?):reveal={case:宗号, vol:刚封缄卷序} → 该卷新文书长出来;无 reveal 则正常开。 */
-    open:function(onClose, reveal){ if(els.dock){ _reveal = (reveal&&reveal.case) ? {no:CN[reveal.case-1], vol:reveal.vol} : null; _revealSession = _reveal; openDock(onClose); _reveal=null; } },
+    open:function(onClose, reveal){ if(els.dock){ _reveal = (reveal&&reveal.case) ? {no:CN[reveal.case-1], vol:reveal.vol, loose:!!reveal.loose} : null; _revealSession = _reveal; openDock(onClose); _reveal=null; } },
     /* peek/unpeek:只探头不展开(供宗一教学介绍事件簿探头牌)。 */
     peek:function(){ if(els.dock && els.dock.dataset.state!=='open') els.dock.dataset.state='peek'; },
     unpeek:function(){ if(els.dock && els.dock.dataset.state==='peek') els.dock.dataset.state='hidden'; },

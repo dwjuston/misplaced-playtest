@@ -104,6 +104,7 @@
     '#mpTrial.mt-court.mt-wall:not(.mt-look-on) .mt-look{display:none}',
     /* 箭头的位置跟着方向走:要去的那一面在下方→按钮在屏幕正下;在上方→按钮在屏幕正上 */
     '#mpTrial.mt-court.mt-want-room:not(.mt-look-on) .mt-look,#mpTrial.mt-court.mt-look-on:not(.mt-want-room) .mt-look{bottom:auto;top:14px}',
+    '#mpTrial.mt-court.mt-wall.mt-look-on .mt-look{left:68.4%}',   // 看墙时挪到柜门上方,不压着格架顶上那排人名
     '#mpTrial .tk-bg{object-position:center 28%}',
     '#mpTrial .tk-tint{background:linear-gradient(180deg,rgba(22,19,48,.10),rgba(11,8,32,.50))}',
     /* 顶栏:案号场名(左上) + 破绽计分(右上) */
@@ -184,7 +185,7 @@
     '  100%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(1.08)}}'
   ].join('');
 
-  var BAD = ['与本案无关。请出示能证明此点的卷宗。', '这份驳不倒证人的话。再看看。', '主审法官:请出示相关证据,勿浪费庭审时间。'];
+  var BAD = ['与本案无关。请出示能证明此点的卷宗。', '这份驳不倒证人的话。再看看。', '审判长:请出示相关证据,勿浪费庭审时间。'];
   function $(id) { return host.querySelector('#' + id); }
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
@@ -248,7 +249,7 @@
     var ln = $('mpLine'); ln.classList.remove('hide'); ln.innerHTML = T(node.text); fitLine(ln);
     highlightSpeaker(node.who);
   }
-  var ROLE = { pros: '控 方', def: '辩 方', judge: '主 审', wit: '证 人', clerk: '书 记' };
+  var ROLE = { pros: '检 方', def: '辩 方', judge: '重罪法院', wit: '证 人', clerk: '书 记' };
   function toast(msg, kind) {
     var t = $('mpToast'); t.textContent = msg; t.className = 'toast show ' + (kind || '');
     clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 1700);
@@ -320,6 +321,7 @@
     showLine(node);
     if (node.deliver && w.EventBook && w.EventBook.deliver) node.deliver.forEach(function (d) { w.EventBook.deliver(d); });   // 节点级送证:辩方当庭提交的件(如突尼斯收据)即录进事件簿
     if (node.deliver && node.deliver.length) showDocs(node.deliver.map(function (d) { return { head: d.head, text: d.text }; }));   // 当庭提交的证物摊在中间
+    else if (node.show) showDocs(node.show.map(function (h) { return typeof h === 'string' ? docOf(h) : h; }));   // 当庭念一份卷里已有的文书:摊在中间,不用玩家举
     else hideDocs();
     if (node.end) {
       var a = ask(T(data.endLabel) || '— 本场质证完 —', true);
@@ -348,7 +350,7 @@
       var replies = c.reply ? (Array.isArray(c.reply) ? c.reply : [c.reply]) : [];
       var ri = 0;
       (function playReply() {
-        if (ri >= replies.length) { idx++; step(); return; }
+        if (ri >= replies.length) { if (!c.retry) idx++; step(); return; }   // retry:这一项走不通,回到原题重选
         clearAct(); showLine(replies[ri++]);
         waitClick(playReply);
       })();
@@ -359,9 +361,9 @@
   var picked = [];
   function openBook() {
     var brk = pendingBrk; if (!brk) return;
-    if (!(window.EventBook && window.EventBook.present)) { showLine({ who: 'judge', name: '主审法官', text: '（事件簿未就绪，无法举证。）' }); return; }
+    if (!(window.EventBook && window.EventBook.present)) { showLine({ who: 'judge', name: '审判长', text: '（事件簿未就绪，无法举证。）' }); return; }
     pose('wall'); looking = true; lookSync();   // 举证途中也留着「▲ 回到推演」:不想举了可以先回去
-    window.EventBook.present({ prompt: T(brk.prompt), focus: brk.focus || null, onPick: function (h, d) { var v = onPick(h, d); if (inCourt && typeof v === 'string') toast(v, /有理有据/.test(v) ? 'good' : 'bad'); return v; } });
+    window.EventBook.present({ prompt: T(brk.prompt), focus: brk.focus || null, quiet: inCourt, onPick: function (h, d) { var v = onPick(h, d); if (inCourt && typeof v === 'string') toast(v, /有理有据/.test(v) ? 'good' : 'bad'); return v; } });
   }
   /* 答案可以是标题串,也可以是 {head, cell}——同名文书靠「谁持有的」(cell 里的字样)区分,如两份值班表只认路易吉那份。 */
   function ansHit(a, head, doc) { return typeof a === 'string' ? a === head : (a && a.head === head && (!a.cell || String((doc && doc.cell) || '').indexOf(a.cell) >= 0)); }
@@ -428,12 +430,12 @@
       var s = steps[si++];
       if (s.type === 'line') { clearAct(); showLine(s.node); waitClick(next); }
       else if (s.type === 'obj') {   // 辩方反对 → 玩家抉择 → 法官裁定
-        clearAct(); showLine({ who: 'def', name: '辩方', text: s.obj.def }); sfx('good');
+        clearAct(); showLine({ who: 'def', name: '辩护律师', text: s.obj.def }); sfx('good');
         waitClick(function () {
           ask(T(s.obj.def), true);
           showChoices(s.obj.choices, function (c) {
             if (c.ok === false) runMiss();
-            clearAct(); showLine({ who: 'judge', name: '主审法官', text: c.judge }); sfx('gavel'); waitClick(next);
+            clearAct(); showLine({ who: 'judge', name: '审判长', text: c.judge }); sfx('gavel'); waitClick(next);
           });
         });
       }
