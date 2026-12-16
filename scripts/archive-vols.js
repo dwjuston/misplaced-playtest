@@ -194,7 +194,7 @@ const VOL_2 = {
     {
       id: 'g2', kind: 'guide', tag: { zh: '游', en: 'Trv.' }, title: { zh: '特尔米尼站', en: 'Termini Station' }, seal: { zh: '特尔米尼', en: 'Termini' },
       paras: [
-        { zh: '特尔米尼素来以温泉著称，其名也源于千年浴泉。列车驶入站台，号声、车马声与往来人声，勾勒出海湾之城独有的繁盛模样。', en: 'Termini is famed for ancient hot springs. As the train arrives, horns, carriages and voices fill this bustling bay town.' },
+        { zh: '特尔米尼，滨海之地，素来以温泉著称，其名也源于千年浴泉。列车驶入站台，号声、车马声与往来人声，勾勒出海湾之城独有的繁盛模样。', en: 'Termini is famed for ancient hot springs. As the train arrives, horns, carriages and voices fill this bustling bay town.' },
         { zh: '下车之后，游人既可入城前往温泉浴场稍作休憩，也可移步海边，享用一餐简食。这里依海而生，街市间总萦绕着鲜鱼、青柠、与盐渍橄榄交织的独特气息。', en: 'Visitors can rest at the baths or walk to the shore for a simple meal. The markets smell of fresh fish, lemons and salt-cured olives.' }
       ]
     },
@@ -481,14 +481,15 @@ const VOL_5 = {
   },
   catalog: {
     volume: { zh: '卷五　证人问询笔录', en: 'Vol. V — Witness Depositions' },
+    torn: true,   // 标签是撕破的:身份/姓名两块拼对了,带孔的那一小块自己合上,再挂到筒上(canon A24)
     entries: [
-      { id: 'e1', no: '一', title: { zh: '朱塞平娜·布鲁诺的笔录', en: 'Deposition of Giuseppina Bruno' }, note: { zh: '一等车 6 号包厢　乘客', en: 'First-class, compartment 6 — passenger' } },
-      { id: 'e2', no: '二', title: { zh: '马里诺·隆戈的笔录', en: 'Deposition of Marino Longo' },     note: { zh: '三等车厢　免票乘客', en: 'Third class — free-pass passenger' } },
-      { id: 'e3', no: '三', title: { zh: '朱塞佩·卡罗洛的笔录', en: 'Deposition of Giuseppe Carollo' },   note: { zh: '337 次　检票员', en: 'Train 337 — ticket inspector' } },
-      { id: 'e4', no: '四', title: { zh: '卡洛·迪莱蒂的笔录', en: 'Deposition of Carlo Diletti' },     note: { zh: '特尔米尼站　站长', en: 'Termini station — stationmaster' } },
-      { id: 'e5', no: '五', title: { zh: '卡尔梅洛·格雷科的笔录', en: 'Deposition of Carmelo Greco' }, note: { zh: '337 次　车长', en: 'Train 337 — conductor' } },
-      { id: 'e6', no: '六', title: { zh: '罗萨里奥·伦蒂尼的笔录', en: 'Deposition of Rosario Lentini' }, note: { zh: '随车　司机', en: 'On board — assistant brakeman' } },
-      { id: 'e7', no: '七', title: { zh: '路易吉·卡鲁索的笔录', en: 'Deposition of Luigi Caruso' },   note: { zh: '337 次　制动员', en: 'Train 337 — brakeman' } }
+      { id: 'e1', no: '一', role: { zh: '一等车乘客', en: 'First-class passenger' }, title: { zh: '朱塞平娜·布鲁诺', en: 'Deposition of Giuseppina Bruno' }, note: { zh: '一等车 6 号包厢　乘客', en: 'First-class, compartment 6 — passenger' } },
+      { id: 'e2', no: '二', role: { zh: '三等车乘客', en: 'Third-class passenger' }, title: { zh: '马里诺·隆戈', en: 'Deposition of Marino Longo' },     note: { zh: '三等车厢　免票乘客', en: 'Third class — free-pass passenger' } },
+      { id: 'e3', no: '三', role: { zh: '检票员', en: 'Ticket inspector' }, title: { zh: '朱塞佩·卡罗洛', en: 'Deposition of Giuseppe Carollo' },   note: { zh: '337 次　检票员', en: 'Train 337 — ticket inspector' } },
+      { id: 'e4', no: '四', role: { zh: '站长', en: 'Stationmaster' }, title: { zh: '卡洛·迪莱蒂', en: 'Deposition of Carlo Diletti' },     note: { zh: '特尔米尼站　站长', en: 'Termini station — stationmaster' } },
+      { id: 'e5', no: '五', role: { zh: '车长', en: 'Conductor' }, title: { zh: '卡尔梅洛·格雷科', en: 'Deposition of Carmelo Greco' }, note: { zh: '337 次　车长', en: 'Train 337 — conductor' } },
+      { id: 'e6', no: '六', role: { zh: '司机', en: 'Driver' }, title: { zh: '罗萨里奥·伦蒂尼', en: 'Deposition of Rosario Lentini' }, note: { zh: '随车　司机', en: 'On board — assistant brakeman' } },
+      { id: 'e7', no: '七', role: { zh: '制动员', en: 'Brakeman' }, title: { zh: '路易吉·卡鲁索', en: 'Deposition of Luigi Caruso' },   note: { zh: '337 次　制动员', en: 'Train 337 — brakeman' } }
     ]
   },
   correct: { w1: 'e1', w2: 'e2', w3: 'e3', w4: 'e4', w5: 'e5', w6: 'e6', w7: 'e7' },
@@ -615,18 +616,18 @@ const VOL_5 = {
     volumes: [VOL_1, VOL_2, VOL_4, VOL_3, VOL_5],
     sandboxVolIndex: 3,
     ending: { next: 2, href: 'archive.html?case=2', delay: 3200, passage: { no: 'I', step: 1 } },   // 宗一演完直接接宗二(用户 2026-11-30);镜后那页(mirror.html)不再经过,文件留着
-    /* 宗末的「几格戏」(scripts/window-play.js):封缄最后一卷之后、进终局之前,在左墙的窗格里把这一路摆出来。
-       vol=取材的文书在哪一卷(VOLUMES 下标);docs=托盘里的文书(按笔录编号排);pieces=能提炼出来的东西(type:man/prop/time);
-       picks=哪份文书的哪几个字能点(at:'head' 表示在抬头的姓名里);panes=六格,从左到右、先上后下,正好是时间先后。
-       intro=开场交代(各人的分工);每格:loc 地点(宗一预置)、set 布景、time+items 该放什么(items 有几件,这一格就有几个位置)、from 取材的文书、cap 演对以后的一句、acts 演起来时谁做什么动作、
-       alts 放错时的专门提示、given 整格预置。 */
+    /* 宗末的格子戏(scripts/window-line.js;canon A25,用户 2026-12-16 重做):整扇窗上画着铁路,火车一处一处停,每一处把人物摆进对话框。
+       pieces=人物(man,壁炉里烧出来的)和自己出现的东西(prop);picks=哪份笔录烧出哪个人;
+       stops=一处一处:at 线上哪一处、loc 对话框的题头、set 布景、men 该摆谁(x=各人站的位置,百分比)、props 摆对以后自己出现的东西、acts 谁做什么动作、cap 说明文字(可以几段)、
+       box 对话框左上角(玻璃 1590×610 的坐标)、auto=自己演不用摆、show=自己演时出场的、没有 set=只停一停、sky 开往这一处时天色变成什么;end=最后四句(stops=说的是哪几处)。 */
     windowPlay: {
+      mode: 'line',
       vol: 4,
       sky: { time: 'dusk', weather: 'none' },
-      ask: '从夏拉站到库雷里桥，这一路上谁在什么时候、站在哪儿？',
+      ask: '从夏拉站到巴勒莫，这一路上谁站在哪儿？',
       intro: '337 次列车上，车长格雷科管全车，也帮着检票；检票员朱塞佩查票、巡视各节车厢；制动员路易吉管制动，也保管工具箱；伦蒂尼是司机，平日听他差遣。特尔米尼站的发车和电报，归站长迪莱蒂。',
-      tip: '翻开亮着的笔录，把里面的人、物、钟点点出来，再拖进窗格。最后一格是前面两卷已经查明的。',
-      wrong: '这几样东西，在口供里凑不成这一幕。',
+      tip: '把窗台上的人物拖进对话框。想不起来，就翻窗下的文书。',
+      wrong: '没有还原。',
       docs: [
         { id: 'w4', no: '笔录一', who: '卡洛·迪莱蒂', role: '特尔米尼站站长' },
         { id: 'w5', no: '笔录二', who: '卡尔梅洛·格雷科', role: '337 次车长' },
@@ -639,46 +640,37 @@ const VOL_5 = {
       pieces: {
         brak: { type: 'man', name: '制动员路易吉' }, insp: { type: 'man', name: '检票员朱塞佩' }, lent: { type: 'man', name: '司机伦蒂尼' },
         master: { type: 'man', name: '站长迪莱蒂' }, bruno: { type: 'man', name: '布鲁诺女士' }, longo: { type: 'man', name: '乘客隆戈' }, shadows: { type: 'man', name: '两名乘客' },
-        body: { type: 'prop', name: '尸体' }, wrench: { type: 'prop', name: '扳手' }, nut: { type: 'prop', name: '松动的螺母' },
-        t_sciara: { type: 'time', name: '停靠夏拉站' }, t_arrive: { type: 'time', name: '减速进站' }, t_13: { type: 'time', name: '停车十三分钟' },
-        t_trabia: { type: 'time', name: '停靠特拉比亚' }, t_before: { type: 'time', name: '上桥之前' }, t_bridge: { type: 'time', name: '过库雷里桥' }
+        body: { type: 'prop', name: '尸体' }, wrench: { type: 'prop', name: '扳手' }, nut: { type: 'prop', name: '松动的螺母' }
       },
       picks: [
         { doc: 'w7', at: 'head', find: '路易吉·卡鲁索', piece: 'brak' },
-        { doc: 'w7', find: '列车减速进站时', piece: 't_arrive' },
-        { doc: 'w7', find: '固定螺母松了', piece: 'nut' },
-        { doc: 'w7', find: '夏拉站', piece: 't_sciara' },
-        { doc: 'w7', find: '扳手还在', piece: 'wrench' },
         { doc: 'w6', at: 'head', find: '罗萨里奥·伦蒂尼', piece: 'lent' },
-        { doc: 'w6', find: '13 分钟', piece: 't_13' },
         { doc: 'w4', at: 'head', find: '卡洛·迪莱蒂', piece: 'master' },
         { doc: 'w4', find: '两名乘客登上一等车', piece: 'shadows' },
         { doc: 'w1', at: 'head', find: '朱塞平娜·布鲁诺', piece: 'bruno' },
-        { doc: 'w1', find: '特拉比亚', piece: 't_trabia' },
         { doc: 'w3', at: 'head', find: '朱塞佩·卡罗洛', piece: 'insp' },
-        { doc: 'w3', find: '库雷里桥', piece: 't_bridge' },
-        { doc: 'w2', at: 'head', find: '马里诺·隆戈', piece: 'longo' },
-        { doc: 'w2', find: '列车快要上桥', piece: 't_before' }
+        { doc: 'w2', at: 'head', find: '马里诺·隆戈', piece: 'longo' }
       ],
-      panes: [
-        { loc: '车上的工具箱', set: 'toolbox', time: 't_sciara', items: ['brak', 'wrench'], from: ['w7'],
+      stops: [
+        { at: 'sciara', loc: '夏拉站　车上的工具箱', set: 'toolbox', men: ['brak'], x: [34], props: [['wrench', 66]], box: [1010, 40],
           cap: '在夏拉站清点的时候，扳手还在工具箱里。工具箱归制动员保管，平时并不上锁。' },
-        { loc: '车底的制动部位', set: 'brake', time: 't_arrive', items: ['brak', 'nut'], from: ['w7'],
-          cap: '列车减速进特尔米尼站，制动员说他听见了异响，查出一颗松动的螺母。那声响只有他一个人听见。' },
-        { loc: '特尔米尼站台', set: 'platform', time: 't_13', items: ['brak', 'lent', 'master', 'shadows'], from: ['w7', 'w6', 'w4'], acts: { lent: 'leave', shadows: 'board' },
-          cap: '列车停在特尔米尼站。制动员路易吉留在车下检修，司机伦蒂尼去机务段借扳手，站长迪莱蒂在电报室里给特拉比亚站发报。就在这十三分钟里，有两个人登上了一等车。' },
-        { loc: '一等车 5 号包厢门口', set: 'door', time: 't_trabia', items: ['bruno', 'insp'], from: ['w1', 'w3'], acts: { insp: 'point' },
+        { at: 'termini', loc: '特尔米尼站', set: 'platform', men: ['brak', 'lent', 'master', 'shadows'], x: [15, 38, 61, 85], props: [['nut', 26]], acts: { lent: 'leave', shadows: 'board' }, box: [1000, 20],
+          cap: ['列车减速进特尔米尼站，制动员说他听见了异响，查出一颗松动的螺母。那声响只有他一个人听见。',
+            '列车停在特尔米尼站。制动员路易吉留在车下检修，司机伦蒂尼去机务段借扳手，站长迪莱蒂在电报室里给特拉比亚站发报。就在这十三分钟里，有两个人登上了一等车。'] },
+        { at: 'trabia', loc: '特拉比亚站　一等车 5 号包厢门口', set: 'door', men: ['bruno', 'insp'], x: [25, 78], acts: { insp: 'point' }, box: [740, 8, .8],
           cap: '布鲁诺女士走错到 5 号包厢，敲门没有人应，门也推不动。检票员把她领去了 6 号，没有查那扇门。' },
-        { loc: '三等车厢的平台', set: 'vestibule', time: 't_before', items: ['longo', 'insp'], from: ['w2', 'w3'], acts: { longo: 'away', insp: 'point' },
-          alts: [{ time: 't_bridge', note: '「过桥时」是检票员自己的说法。隆戈说他看见列车快要上桥就往回走了，那时候还在平路上。' }],
+        { at: 'plain', loc: '上桥之前　三等车厢的平台', set: 'vestibule', men: ['longo', 'insp'], x: [40, 74], acts: { longo: 'away', insp: 'point' }, box: [190, 306],
           cap: '隆戈在平台上透气，列车还在平路上，检票员就把他赶回了车厢，还收走了他的免票凭证。' },
-        { loc: '库雷里桥', set: 'bridge', time: 't_bridge', items: ['shadows', 'body'], given: true, acts: { body: 'fall' },
-          cap: '列车驶过库雷里桥的时候，尸体从一等车的车窗被抛了下去。' }
+        { at: 'bridge', loc: '库雷里桥', set: 'bridge', auto: true, show: [['shadows', 32], ['body', 70]], acts: { body: 'fall' }, box: [650, 306], sky: { time: 'night' },
+          cap: '列车驶过库雷里桥的时候，尸体从一等车的车窗被抛了下去。' },
+        { at: 'altavilla', auto: true, wait: 2000 },
+        { at: 'palermo', loc: '巴勒莫站　一等车 5 号包厢', set: 'blood', auto: true, show: [['insp', 86]], box: [60, 200],
+          cap: '行至一等车厢五号包厢，检票员已站在门口；包厢内可见明显血迹，分布于座椅、门侧及窗框等处，却不见乘客。' }   // 照抄卷四《站务记事》
       ],
       end: [
-        { panes: [0, 1, 2], text: '异响只有制动员一个人听见，后来找不到的那把扳手也归他保管，列车就这样在特尔米尼多停了十三分钟。' },
-        { panes: [2], text: '那两个人正是在这十三分钟里登上一等车的，而特尔米尼站当天并没有售出一等车票。' },
-        { panes: [3, 4, 5], text: '检票员没有查那扇推不动的门，又在列车上桥之前把平台上的人赶回了车厢，所以抛尸的时候没有人看得见。' },
+        { stops: [0, 1], text: '异响只有制动员一个人听见，后来找不到的那把扳手也归他保管，列车就这样在特尔米尼多停了十三分钟。' },
+        { stops: [1], text: '那两个人正是在这十三分钟里登上一等车的，而特尔米尼站当天并没有售出一等车票。' },
+        { stops: [2, 3, 4], text: '检票员没有查那扇推不动的门，又在列车上桥之前把平台上的人赶回了车厢，所以抛尸的时候没有人看得见。' },
         { text: '动手的是后来上车的那两个人，可是替他们留出时间、支开旁人的，是车上的这两名乘务。' }
       ]
     }

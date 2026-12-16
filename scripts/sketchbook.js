@@ -328,7 +328,8 @@
   }
   function restPen() { var r = tray.getBoundingClientRect(), k = K(); pen.style.transform = o.penRest ? o.penRest(r, k) : 'translate(' + (r.left + 14) + 'px,' + (r.top + 30) + 'px) rotate(-33deg) scale(.66)'; pen.classList.add('rest'); }
   function restRub() { var r = tray.getBoundingClientRect(), k = K(); rub.style.transform = o.rubRest ? o.rubRest(r, k) : 'translate(' + (r.right - 76) + 'px,' + (r.top + 20) + 'px) rotate(-10deg)'; rub.classList.add('rest'); }
-  function putBack() { restPen(); restRub(); tool = null; down = false; last = null; carry = false; clearTimeout(landT); }
+  var auto = false;                                  // 笔是移到纸上自动拿起来的(canon G66):移开就自己回笔架
+  function putBack() { auto = false; restPen(); restRub(); tool = null; down = false; last = null; carry = false; clearTimeout(landT); }
   function local(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
   function onPaper(p) { return p[0] >= 0 && p[1] >= 0 && p[0] <= W && p[1] <= H; }
   function take(which, e) {
@@ -355,7 +356,11 @@
     var p = local(e); if (onPaper(p)) land(p);
   }, CAP);
   document.addEventListener('pointermove', function (e) {
-    if (!live || !tool) return; place(e.clientX, e.clientY);
+    if (!live) return;
+    if (o.autoPen) { var ok = onPaper(local(e)) && o.autoPen(e);
+      if (!tool && ok && !e.buttons) { putBack(); tool = 'pen'; auto = true; pen.classList.remove('rest'); }
+      else if (auto && !down && !ok) { putBack(); return; } }
+    if (!tool) return; place(e.clientX, e.clientY);
     var p = local(e);
     if (carry && !down) {                              // 按住拖过来:在纸上停稳一下(约 0.15 秒)就算落笔
       clearTimeout(landT);
@@ -379,6 +384,7 @@
     clearTimeout(landT); carry = false;
     if (down && !(o.block && o.block())) { if (tool === 'pen') targets().forEach(check); if (tool === 'eraser') checkErase(); }
     down = false; last = null; strokeOK = false;
+    if (auto && o.autoPen && !o.autoPen(null)) putBack();   // 画完了:笔自己回笔架
   }, CAP);
   document.addEventListener('keydown', function (e) { if (live && e.key === 'Escape' && tool) { putBack(); say('放回笔架了。'); } });
   window.addEventListener('resize', function () { if (live && !tool) putBack(); });

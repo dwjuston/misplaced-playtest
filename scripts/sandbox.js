@@ -743,7 +743,7 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
         __mpNav('archive','archive.html');
       }
     };
-    if(!sbRereadActive && !skipFresh){ go(); }   // 宗一改版:沙盘封缄直接回归档页,由归档页抬头看墙揭示本卷入簿(见 archive-multi wallSettle)
+    if(!sbRereadActive && !skipFresh){ wallFile(go); }   // 宗一改版:沙盘封缄直接回归档页,由归档页抬头看墙揭示本卷入簿(见 archive-multi wallSettle)
     else if(window.EventBook){   // 重阅/返回:旧路径(不做逐卷揭示)
       window.EventBook.open(go, (sbRereadActive||skipFresh) ? null : { case: window.MP_ACTIVE_CASE, vol: D.volIndex });
     } else if(window.DossierDock){
@@ -751,6 +751,42 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
       DossierDock.open(D.volIndex, instant);                // instant：重阅返回瞬开、无弹出动效（总览本就开着）
       if(!sbRereadActive && !skipFresh) DossierDock.fresh(D.volIndex);   // 重阅/重阅返回时总览直接实色，不做由虚变实（仅首次封缄才上色）
     } else setTimeout(go, 400);
+  }
+  /* 卷末入簿(用户 2026-12-16:卷四收官画面有问题——原先是切黑换页,墙一出来文书已经全在格里):
+     就在这一页收尾。本卷的文书从桌上一份份立起来,跟着镜头到墙前,再各自进格;点「继续」才换页去放卷末过场。 */
+  function wallFile(go){
+    var EB=window.EventBook, world=$('sbWorld'), wall=$('sbWall3d'), host=$('sbBoardBd'), reader=$('docsReader'), L=window.MP_LIFT;
+    if(!EB || !EB.onWall || !EB.onWall() || !EB.wallChip || !world || !wall || !host || !reader || !L){ go(); return; }
+    var done=function(){ try{ sessionStorage.setItem('mp_sb_filed','1'); }catch(e){} go(); };      // 归档页见到它就不再抬一遍墙
+    canvas.classList.add('sb-filing');
+    var mph=document.querySelector('.page-hint.ph-map'); if(mph) mph.style.display='none';
+    var rp=centerOf(reader), x0=rp.x-rp.w/2, y0=rp.y-rp.h/2, layer=document.createElement('div'); layer.id='sbPapers';
+    var els=DOCS.map(function(d,i){
+      var box=document.createElement('div'); box.innerHTML=renderDoc(d);
+      var el=box.querySelector('.paper'); if(!el) return null;
+      el.style.left=(x0+i*4)+'px'; el.style.top=(y0+i*3)+'px'; el.style.width=(rp.w-30)+'px'; el.style.maxHeight='900px'; el.style.overflow='hidden';
+      el._head=((d.title&&d.title.zh)||'').replace(/<[^>]+>/g,''); layer.appendChild(el); return el;
+    }).filter(Boolean);
+    world.appendChild(layer); reader.style.visibility='hidden'; var tb=$('docsTabs'); if(tb) tb.style.visibility='hidden';
+    sfx('riffle');
+    var t=L.lift(els);
+    setTimeout(function(){ world.classList.add('tilt'); canvas.classList.add('sb-wall-on'); }, t.turnAt);
+    EB.open(null, { case: window.MP_ACTIVE_CASE||1, vol: D.volIndex });
+    var held=Array.prototype.slice.call(host.querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
+    held.forEach(function(c){ c.style.animationDelay='0ms'; c.style.animationPlayState='paused'; });
+    var release=function(c){ if(c && c.style.animationPlayState==='paused') c.style.animationPlayState='running'; };
+    var T0=t.readyAt+260, GAP=190;
+    els.forEach(function(el,i){ setTimeout(function(){
+      var c=EB.wallChip(el._head) || (held[0]?EB.wallChip(held[0]):null);
+      L.toCell(el, L.cellOf(wall, host, c?c.x:host.clientWidth/2, c?c.y:host.clientHeight/2, c?c.size:30), 800); sfx('paper');
+      setTimeout(function(){ if(c) release(c.el); sfx('pin'); }, 740);
+    }, T0+i*GAP); });
+    setTimeout(function(){
+      held.forEach(release); layer.remove(); canvas.classList.remove('sb-filing');
+      var dn=$('sbLookDown'); if(dn) dn.textContent=MP.L({ zh:'继续', en:'Continue' })+' ▶';
+      var say=$('sbSay'); if(say){ say.innerHTML=MP.L({ zh:'本卷文书已入簿——点方块可以重读', en:'Filed in the event book — click a tile to reread' }); say.classList.add('on'); }
+      window.MP_SB_FILED=function(){ canvas.style.pointerEvents='none'; canvas.style.transition='opacity .5s ease'; canvas.style.opacity='0'; setTimeout(done, 520); };
+    }, T0+els.length*GAP+1000);
   }
   function runTrain(done){
     // 沿地图铁路线（经各站点，行程序）行驶
@@ -801,8 +837,8 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
   function toast(msg, bad){
     if(msg && typeof msg==='object') msg = (window.MP&&MP.L?MP.L(msg):'')||'';   // 双语对象兜底：不渲染成 [object Object]
     var t=$('toast'); t.innerHTML=msg; t.classList.toggle('bad', !!bad);
-    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
-    clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('show'); }, 2800);
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); canvas.classList.add('sb-toasting');
+    clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('show'); canvas.classList.remove('sb-toasting'); }, 2800);
   }
 
   /* ===========================================================

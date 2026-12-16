@@ -2,7 +2,7 @@
    规则:一卷的文书全部上架后,这一卷要添的东西以很浅的痕迹印在页上;拿笔沿浅痕描,描过的变墨线,地名跟着笔一个字一个字擦出来(浅痕里没有地名);
         这一卷的浅痕都描完,系统接管钢笔,把批注一条一条写在下半页(批注是莱昂自己的几个字,不要紧的地方不写);
         没描完也能封卷,浅痕留着,以后随时接着描;特殊卷(地图卷宗一卷二、沙盘卷宗一卷四——这些卷没有画本)带来的不用描,下一卷起连同批注直接在页上(auto)。
-   at=[宗, 卷序号(从0数)]。auto=地图卷带来的。same=补在哪一处上(共用一个编号)。
+   at=[宗, 卷序号(从0数)]。auto=地图卷带来的。pre=和案子无关的底图(海岸、铁路、街道、大路):不用描,翻到这一页时已经印好(用户 2026-12-16)。same=补在哪一处上(共用一个编号)。
    MP_SMAP.mount({ host, saved, onSave(o), onChange(), penAt(clientX, clientY), penDone() })
      → { sync(cur), print(cur), has(cur), left(), stroke(x,y), show(on), busy(), flush(), snapshot(), state(), traceAll(), reset() }   cur=[宗, 卷序号] */
 (function () {
@@ -32,8 +32,8 @@
   function elems() {
     seed = 7;
     return [
-      { id: 'coast', at: [1, 0], lines: [sk(coastPts)].concat(waves()), w: 1.7 },
-      { id: 'rail', at: [1, 0], lines: [railPts(50, 496)].concat(ties(50, 496)), w: 1.6, raw: true },
+      { id: 'coast', at: [1, 0], pre: true, lines: [sk(coastPts)].concat(waves()), w: 1.7 },
+      { id: 'rail', at: [1, 0], pre: true, lines: [railPts(50, 496)].concat(ties(50, 496)), w: 1.6, raw: true },
       { id: 'sciara', at: [1, 0], hot: [486, 177], lab: '夏拉', la: [506, 175], lab2: '门多利拉庄园', la2: [406, 268],   // 夏拉是线上的一站,从站上引一条小路到庄园(和阿尔塔维拉—农舍一个画法;用户 2026-12-15)
         lines: [].concat(station(486, 173), [sk([[486, 183], [476, 213], [464, 238], [460, 251]])], house(452, 240, 1.2), tree(432, 240), tree(472, 240), [[[424, 246], [480, 246]]]), note: '诺塔的庄园，他从这里上的车。', nu: [-50, 41] },
       { id: 'palermo', at: [1, 0], hot: [50, 112], lab: '巴勒莫', la: [24, 82], lines: [].concat(town(50, 110), [[[22, 88], [78, 88], [78, 126], [22, 126], [22, 88]]]) },
@@ -69,11 +69,11 @@
   function steps() { var o = [], y; for (y = 162; y < 312; y += 11) o.push([[mq(y) + 6, y], [mq(y + 5) + 6, y + 5]]); for (var x = 258; x > 184; x -= 11) { var yy = 318 + (266 - x) * 12 / 88 + 6; o.push([[x, yy], [x - 5, yy + .7]]); } return o; }   // 夜里走的这一路:一串短划
   function cityElems() {
     return [
-      { id: 'c_roads', at: [2, 0], w: 1.7, lines: [[[236, 36], [247, 140], [257, 238], [268, 330], [278, 428]], [[36, 268], [150, 252.5], [257, 238], [380, 221], [506, 204]],
+      { id: 'c_roads', at: [2, 0], pre: true, w: 1.7, lines: [[[236, 36], [247, 140], [257, 238], [268, 330], [278, 428]], [[36, 268], [150, 252.5], [257, 238], [380, 221], [506, 204]],
           [[524, 28], [516, 70], [522, 112], [514, 154], [520, 196], [512, 238], [518, 280], [512, 322], [520, 364], [514, 406], [522, 432]]] },
-      { id: 'c_station', at: [2, 0], hot: [244, 414], lab: '中央车站', la: [164, 419], lines: station(244, 421) },
-      { id: 'c_police', at: [2, 0], hot: [70, 247], lab: '皇家警察局', la: [26, 231], lines: block(70, 255, 30, 16).concat([[[66, 255], [66, 247], [74, 247], [74, 255]]]) },
-      { id: 'c_prison', at: [2, 3], hot: [430, 74], lab: '乌恰尔多内监狱', la: [380, 104], lines: prison(430, 84) },
+      { id: 'c_station', at: [2, 0], pre: true, hot: [244, 414], lab: '中央车站', la: [164, 419], lines: station(244, 421) },
+      { id: 'c_police', at: [2, 0], pre: true, hot: [70, 247], lab: '皇家警察局', la: [26, 231], lines: block(70, 255, 30, 16).concat([[[66, 255], [66, 247], [74, 247], [74, 255]]]) },
+      { id: 'c_prison', at: [2, 3], pre: true, hot: [430, 74], lab: '乌恰尔多内监狱', la: [380, 104], lines: prison(430, 84) },
       { id: 'c_hosp', at: [3, 0], hot: [130, 330], lab: '福瑞医院', la: [99, 360], lines: hosp(130, 340), note: '诺塔在筹办的医院。', nu: [24, -16] },
       { id: 'c_teresa', at: [3, 3], hot: [452, 342], lab: '圣特雷莎堂', la: [356, 350], lines: church(452, 352), note: '孩子下了教理课，在门口被带走。', nu: [16, -14] },
       { id: 'c_out', at: [3, 3], hot: [486, 392], lab: '往维拉巴特', la: [410, 419], lines: [[[463, 357], [478, 376], [492, 396], [503, 424]], [[497, 416], [503, 424], [506, 414]]], note: '蒙着眼，往维拉巴特去。', nu: [-30, 6] },
@@ -84,9 +84,9 @@
         note: '侯爵夜里走这条路，停在巷底的绿门前。', nu: [-21, -12] },
       { id: 'c_verdura', at: [3, 4], hot: [150, 236], lab: '韦尔杜拉公爵府', la: [112, 212], lines: palace(150, 244) },
       { id: 'c_door', at: [4, 0], hot: [159, 331], lines: [[[168, 324], [149, 324]], [[168, 338], [149, 338]]], note: '绿门是医院的后门。', nu: [21, 24] },
-      { id: 'c_hall', at: [4, 0], hot: [300, 262], lab: '市政厅', la: [320, 268], lines: hall(300, 270) },
+      { id: 'c_hall', at: [4, 0], pre: true, hot: [300, 262], lab: '市政厅', la: [320, 268], lines: hall(300, 270) },
       { id: 'c_bank', at: [4, 0], hot: [410, 200], lab: '西西里银行', la: [372, 184], lines: bank(410, 208), note: '诺塔二月一日上任总经理。', nu: [22, 6] },
-      { id: 'c_politeama', at: [4, 3], hot: [205, 62], lab: '波利泰阿马剧院', la: [74, 66], lines: theatre(205, 70) },
+      { id: 'c_politeama', at: [4, 3], pre: true, hot: [205, 62], lab: '波利泰阿马剧院', la: [74, 66], lines: theatre(205, 70) },
       { id: 'c_court', at: [5, 0], hot: [468, 238], lab: '法院档案室', la: [424, 266], lines: court(468, 246), note: '莱奥波多来认金戒，死在这里。', nu: [-30, -4] }
     ].map(function (e) { e.pg = 1; return e; });
   }
@@ -117,7 +117,7 @@
           [[[14, 206], [58, 205], [170, 203], [300, 205], [370, 204], [410, 203]]]) },
       { id: 'v_mont', at: [2, 1], hot: [236, 102], lab: '蒙塔尼奥拉庄园', la: [181, 74], lines: [].concat(palace(236, 112), tree(208, 112), [[[202, 120], [218, 122], [256, 122], [272, 119]], [[236, 122], [238, 162], [236, 203]]]), note: '马焦雷家的婚宴设在这里。', nu: [-50, 4] },
       { id: 'v_tavern', at: [2, 2], hot: [150, 220], lab: '卡鲁索酒馆', la: [130, 258], lines: [].concat(house(150, 230, 1), [[[160, 218], [168, 218], [168, 224]]]), note: '路易吉家的酒馆在维拉巴特开了二十多年，正好是维拉巴特帮兴风作浪的时候。', nu: [26, 6] },
-      { id: 'v_roads', at: [3, 0], w: 1.6, labs: [['石路', [66, 420]], ['往海边', [474, 392]]],
+      { id: 'v_roads', at: [3, 0], pre: true, w: 1.6, labs: [['石路', [66, 420]], ['往海边', [474, 392]]],
         lines: [[[58, 40], [60, 205], [58, 370], [60, 446]], [[58, 370], [214, 372], [370, 369], [532, 371]],
           [[170, 44], [172, 120], [170, 203]], [[300, 44], [298, 120], [300, 205]], [[410, 44], [412, 120], [410, 203]], [[214, 204], [216, 290], [214, 372]], [[370, 204], [372, 290], [370, 369]]] },
       { id: 'v_casa', at: [3, 0], hot: [292, 288], lab: '卡萨罗萨', la: [261, 332], lines: [].concat(palace(292, 298), tree(264, 298), [[[258, 306], [272, 308], [312, 308], [328, 305]], [[328, 305], [350, 304], [370, 304]]]), note: '卡萨罗萨是米尔托亲王新买的。', nu: [-58, -42] },
@@ -162,6 +162,24 @@
     { fix: function (g) { el(g, 'path', { d: 'M512 74 v-30 M506 54 l6 -11 l6 11', fill: 'none', stroke: '#2b2114', 'stroke-width': 1.2 }); el(g, 'text', { x: 494, y: 52, 'text-anchor': 'middle', class: 'sm-fix' }, '北'); }, notes: 'left:48px;width:472px;top:466px;bottom:4px;font-size:16px;line-height:25px;' },
     { fix: function (g) { el(g, 'path', { d: 'M30 72 v-30 M24 52 l6 -11 l6 11', fill: 'none', stroke: '#2b2114', 'stroke-width': 1.2 }); el(g, 'text', { x: 48, y: 50, 'text-anchor': 'middle', class: 'sm-fix' }, '北'); }, notes: 'left:48px;width:472px;top:476px;bottom:4px;font-size:16px;line-height:25px;' }
   ];
+  /* 每一处出自哪份文书的哪一句(canon G66):玩家点到那份文书,这几处才印出浅痕;描到几成,那一句就亮到几成。
+     不在表里的=那一卷的文书里没有对应的句子,文书全部上架时直接印好(连批注)。
+     只是抬头、落款、职衔里带到、和案情没有关系的地方(中央车站、警察局、监狱、市政厅、剧院)不让玩家画,pre 直接印好(canon G67)。 */
+  var SRC = {
+    sciara: ['d1', '夏拉　门多利拉庄园'], palermo: ['d1', '待我抵达巴勒莫，我们父子再当面详谈。'],
+    body: ['m1', '本区河岸工人于库雷里桥下作业时，发现一具男性遗体'], siding: ['m5', '阿尔塔维拉车站侧道发现一具男性遗体，经确认，死者系车站巡夜人马泰奥·卢索。'],
+    farm: ['d6', '见菲利佩洛、丰塔纳沿小路走向附近的一处农舍。'],
+    villabate: ['d1', '婚礼于上午十时在维拉巴特圣堂举行'], v_town: ['d1', '婚礼于上午十时在维拉巴特圣堂举行'], v_mont: ['d1', '礼成后移步蒙塔尼奥拉庄园设宴'],
+   
+    c_hosp: ['d1', '诺塔巴尔托洛先生倡办之福瑞医院'], v_tre: ['d5', '近闻亲王于蒙塔尼奥拉庄园与特雷波齐酒庄之间'], v_casa: ['d5', '新购田庄一处，名曰卡萨罗萨'],
+    v_pharm: ['d1', '敝行维拉巴特药材行，经营药材有年'],
+    caccamo: ['d1', '逃往通向卡卡莫的山路'], v_casa2: ['d1', '正门封闭，后院侧门可供出入'], c_teresa: ['d2', '那天我在卡尔萨的圣特雷莎堂上完教理课，在门口等家里的车。'], c_out: ['d2', '他就把我推进马车，蒙住了我的眼睛。'],
+    c_mirto: ['d10', '米尔托亲王府延请庄园守卫一名'], s_tun: ['d7', '近年赴突尼斯谋生的意大利商人渐多。'],
+    c_march: ['d4', '八月二十八日清早，府门上钉着一只信封，里头是空的。'], c_night: ['d2', '车走马克达街，过了四角广场往南，拐进橄榄园巷，停在巷底一扇绿漆小门前头。'], c_verdura: ['d8', '韦尔杜拉公爵府仆役一律新制号衣'], s_route: ['d9', '往突尼斯班轮每旬一班'],
+    c_bank: ['d2', '兹正式任命阁下为西西里银行总经理'],
+    v_casa3: ['d4', '被处分人任卡萨罗萨庄园安保负责人'], s_ledger: ['d1', '苏塞果品商行'],
+    s_alibi: ['d5', '丰塔纳曾以苏塞果品商行的账簿为凭，称案发期间身在突尼斯']
+  };
   function cmp(a, b) { return a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]; }   // <0:a 在 b 之前
 
   function mount(o) {
@@ -192,7 +210,7 @@
       /* 读档:D=描完的,W=批注写过的(按写的先后),P=印了浅痕还没描完的(各自描到了哪几段) */
       (sv.D || []).forEach(function (id) { var e = by[id]; if (e) { e.printed = true; fill(e); } });
       (sv.W || []).forEach(function (id) { var e = by[id]; if (e && e.done) addNote(e, true); });
-      Object.keys(sv.P || {}).forEach(function (id) { var e = by[id]; if (!e || e.done) return; e.printed = true; e.gT.style.display = ''; (sv.P[id] || []).forEach(function (i) { var s = e.segs[i]; if (s) { s.on = true; s.el.classList.add('on'); } }); });
+      Object.keys(sv.P || {}).forEach(function (id) { var e = by[id]; if (!e || e.done) return; e.printed = true; if (e.pre) { fill(e); return; } e.gT.style.display = ''; (sv.P[id] || []).forEach(function (i) { var s = e.segs[i]; if (s) { s.on = true; s.el.classList.add('on'); } }); });
       pick();
     }
     function fill(e) { e.segs.forEach(function (s) { s.on = true; s.el.classList.add('on'); }); e.done = true; e.gT.style.display = 'none'; if (e.hotEl) e.hotEl.style.display = ''; }
@@ -249,16 +267,25 @@
     /* 进了一卷:前面各卷的浅痕补印上(跳卷/旧存档);地图卷带来的,过了那一卷就直接在页上 */
     function sync(cur) { var ch = false, owed = 0;
       E.forEach(function (e) { if (cmp(e.at, cur) >= 0) return;
-        if (e.auto) { if (!e.done) { e.printed = true; fill(e); ch = true; } if (e.note && !e.wrote) { addNote(e, true); ch = true; } }   // 特殊卷带来的:图和批注都直接在页上
-        else if (!e.printed) { e.printed = true; e.gT.style.display = ''; ch = true; owed++; } });
+        if (e.auto || e.pre) { if (!e.done) { e.printed = true; fill(e); ch = true; } if (e.note && !e.wrote) { addNote(e, true); ch = true; } }   // 特殊卷带来的:图和批注都直接在页上
+        else if (!e.printed) { e.printed = true; ch = true; if (SRC[e.id]) { e.gT.style.display = ''; owed++; } else { fill(e); if (e.note && !e.wrote) addNote(e, true); } } });
       if (ch) { save(); pick(); } return owed; }   // owed=有几处是在没有画本的卷里添的,还没给玩家看过:下一卷文书上架时一并弹出
+    /* 点到了一份文书:把出自它的那几处印上浅痕(连同那一页的底图),翻到那一页。返回这份文书还有几处没描 */
+    function printDoc(cur, doc) { var mine = E.filter(function (e) { return cmp(e.at, cur) === 0 && !e.auto && !e.pre && SRC[e.id] && SRC[e.id][0] === doc; }), n = 0;
+      mine.forEach(function (e) { if (e.printed) return; e.printed = true; e.gT.style.display = ''; n++; });
+      if (n) E.forEach(function (e) { if (e.pre && !e.done && cmp(e.at, cur) <= 0 && mine.some(function (m) { return m.pg === e.pg; })) { e.printed = true; fill(e); } });
+      var left = mine.filter(function (e) { return !e.done; }); if (left.length && !left.some(function (e) { return e.pg === pgCur; })) { if (busy) flush(); pgCur = left[0].pg; } if (n) save(); paint(); return left.length; }
+    /* 这一卷里没有对应句子的那几处:直接印好 */
+    function printFree(cur) { var n = 0; E.forEach(function (e) { if (cmp(e.at, cur) !== 0 || e.auto || e.done || (SRC[e.id] && !e.pre)) return; e.printed = true; fill(e); if (e.note && !e.wrote) addNote(e, true); n++; }); if (n) { save(); paint(); } return n; }
+    /* 这一卷里要描的各处描到几成了,给外面在原文里跟着亮 */
+    function traces(cur) { return E.filter(function (e) { return e.printed && SRC[e.id] && cmp(e.at, cur) === 0; }).map(function (e) { var on = 0; if (!e.done) e.segs.forEach(function (s) { if (s.on) on++; }); return { id: 'm_' + e.id, doc: SRC[e.id][0], txt: SRC[e.id][1], p: e.done ? 1 : Math.min(.97, on / (e.segs.length * .82)) }; }); }
     /* 这一卷的文书全部上架:把这一卷的浅痕印上,翻到印了东西的那一页。返回印了几处 */
-    function print(cur) { var n = 0; E.forEach(function (e) { if (cmp(e.at, cur) !== 0 || e.auto || e.printed) return; e.printed = true; e.gT.style.display = ''; n++; }); if (n) { save(); pick(); } return n; }
-    function due(cur) { return E.filter(function (e) { return cmp(e.at, cur) === 0 && !e.auto && !e.printed; }).length; }   // 这一卷还有没印上的
+    function print(cur) { var n = 0; E.forEach(function (e) { if (cmp(e.at, cur) !== 0 || e.auto) return; if (e.pre) { if (!e.done) { e.printed = true; fill(e); n++; } return; } if (e.printed) return; e.printed = true; e.gT.style.display = ''; n++; }); if (n) { save(); pick(); } return n; }
+    function due(cur) { return E.filter(function (e) { return cmp(e.at, cur) === 0 && !e.auto && !e.pre && !e.printed; }).length; }   // 这一卷还有没印上的
     function has() { return E.some(function (e) { return e.printed; }); }                                                    // 页上有没有东西(没有就不必露出这一页)
     build(o.saved);
     return {
-      sync: sync, print: print, due: due, has: has, stroke: stroke, flush: flush, snapshot: snapshot,
+      sync: sync, print: print, printDoc: printDoc, printFree: printFree, traces: traces, due: due, has: has, stroke: stroke, flush: flush, snapshot: snapshot,
       left: function () { return pending().length; }, leftHere: function () { return pending(pgCur).length; }, busy: function () { return busy; },
       page: function () { return pgCur; }, setPage: setPage,
       show: function (on) { shown = !!on; root.classList.toggle('on', shown); if (!on) { flush(); hover(null, false); } else { if (!pending(pgCur).length) pick(); if (!pending(pgCur).length) writeAll(); } },
@@ -271,5 +298,5 @@
       notes: function () { return [].map.call(G[pgCur].notes.querySelectorAll('.sm-note'), function (p) { return p.textContent; }); }
     };
   }
-  window.MP_SMAP = { mount: mount };
+  window.MP_SMAP = { mount: mount, SRC: SRC };
 })();

@@ -908,6 +908,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* —— 给线人的信 —— */
   /* 标签要等文书收齐才由最后一只筒送来：在那之前右栏的标签不出现 */
   #d2Rack{ transition:opacity .4s ease; }
+  body.eb-away #eb-root{ display:none !important; }   /* 黑场里不露旧夹子(事件簿可能还没挂上,所以用 body 的类) */
   #canvas.d2-nolab #d2Rack{ opacity:0; pointer-events:none; }
   #canvas.d2-labin #d2Rack .d2-label{ animation:labIn .5s cubic-bezier(.2,.8,.3,1) both; animation-delay:calc(var(--i,0) * 110ms); }
   @keyframes labIn{ from{ opacity:0; transform:translate(var(--fx,-40px),var(--fy,-220px)) scale(.3) rotate(-8deg); } to{ opacity:1; } }
@@ -985,7 +986,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.qb-drag #fileLayer{ z-index:70; }
   #qTab{ display:none; position:absolute; left:1876px; top:236px; width:44px; height:150px; z-index:59; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:6px; font-size:22px;   /* 画本/手记/窗/门 四枚签:44×150、22px、字距 6px、圆角 12(用户 2026-12-15) */
     background:linear-gradient(90deg,#7a251c,#5c1a13); color:#f0e0bf; border-radius:12px 0 0 12px; box-shadow:-4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #canvas:is(.desk2,.map3d).qb-has:not(.ask-on):not(.d2-up):not(.d2-court) #qTab{ display:flex; }
+  #canvas:is(.desk2,.map3d).qb-has:not(.sb-on):not(.d2-up):not(.d2-court) #qTab{ display:flex; }
   #canvas.qb-on #qTab{ left:1320px; }   /* 本子摊开:同一枚签贴到本子左边,再点一下合上(用户 2026-12-14);原来的「合上」签撤掉 */   /* 地图卷也放签 */
   #qTab:hover{ filter:brightness(1.15); }
   /* —— 画本(凶手的画像):摊在桌子左侧拉出来的抽板上,在画面之外;镜头向左平移(#d2World.panl)才看得到。画图在 scripts/sketchbook.js —— */
@@ -1011,7 +1012,8 @@ body,#canvas{font-family:var(--fam-ui);}
   #sBook .sb-page::before{ content:''; position:absolute; left:0; right:0; top:-12px; height:15px; background:#3a2415; border-radius:5px 5px 0 0; z-index:4; }   /* 装订在上边:画本是上翻的(用户 2026-12-11) */
   #sBook .sb-page::after{ content:''; position:absolute; left:0; top:-26px; width:546px; height:44px; z-index:5; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='546' height='44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='109' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='273' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='437' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 三只活页环(环扣式活页夹 1886 年已有;线圈本要到 1920 年代,不用) */
   /* 说相貌的那几句:在原文里描红,画到几成描到几成(范围由 archive-multi.js 的 sbTrace 给) */
-  ::highlight(sb-trace){ color:#a3261a; background-color:rgba(190,60,40,.16); text-decoration:underline; text-decoration-color:#b3301f; }
+  .xh-img{ display:block; width:100%; height:auto; margin:4px 0 12px; }   /* 文书里的证物图示(scripts/exhibit-art.js) */
+  ::highlight(sb-trace){ color:#a3261a; background-color:rgba(190,60,40,.16); }   /* 只留高亮,不加下划线:下划线只属于要收集的词条(canon G67) */
   #sBook .sb-page canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
   #sBook .sb-over{ display:none; position:absolute; left:0; right:0; top:-254px; height:242px; z-index:3; box-sizing:border-box; padding:0 20px 14px; align-items:flex-end; font-size:15px; letter-spacing:.1em; color:#6a573a; background:linear-gradient(180deg,#d9cdae,#e6dbbe 70%,#ddd1b2); box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 50px rgba(120,90,50,.18); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }   /* 翻上去的那几张:整张纸背面朝上摊在线环上方,和纸一样宽,一直伸出画面上沿(纸没撕、没短,只是画面装不下整张)。页码写在靠环的一头 */
   #sBook .sb-over.show{ display:flex; }
@@ -1068,14 +1070,15 @@ body,#canvas{font-family:var(--fam-ui);}
   #sbRub{ width:58px; height:30px; z-index:75; border-radius:5px; background:linear-gradient(90deg,#d2aca0 0 60%,#56627c 60%); box-shadow:0 5px 8px rgba(0,0,0,.5), inset 0 -4px 6px rgba(0,0,0,.18), inset 0 3px 4px rgba(255,255,255,.25); }
   body:has(#canvas.sb-on) #sbPen, body:has(#canvas.sb-on) #sbRub{ display:block; }
   #sbPen.rest, #sbRub.rest{ pointer-events:auto; cursor:grab; }
+  body:has(#canvas.sb-on):has(#sbPen:not(.rest)) #sBook .sb-page, body:has(#canvas.sb-on):has(#sbPen:not(.rest)) #sBook .sb-page *, body:has(#canvas.sb-on):has(#sbRub:not(.rest)) #sBook .sb-page *{ cursor:none !important; }   /* 工具在手里:光标就是那支笔/那块橡皮 */
   #sbRub.rest{ z-index:77; }   /* 搁在笔架上时橡皮压在笔上面:笔那张图的方框很大,不这样点橡皮会拿起笔 */
   #sTab{ display:none; position:absolute; left:0; top:236px; width:44px; height:150px; z-index:59;   /* 要压在 #sBook(58)上面:本子放大后它的透明边盖到了签上,点不到 */ align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:6px; font-size:22px;
     background:linear-gradient(270deg,#2f4a5c,#213543); color:#f0e0bf; border-radius:0 12px 12px 0; box-shadow:4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
-  #canvas:is(.desk2,.map3d).sb-has:not(.qb-on):not(.ask-on):not(.d2-up):not(.d2-court) #sTab{ display:flex; }   /* 打开时也留着:同一枚签,点一下开、再点一下合 */
+  #canvas:is(.desk2,.map3d).sb-has:not(.qb-on):not(.d2-up):not(.d2-court) #sTab{ display:flex; }   /* 打开时也留着:同一枚签,点一下开、再点一下合 */
     #sTab.alt, #sBook .sb-idx span[data-v=line]{ background:linear-gradient(270deg,#d6c69c,#bfae82); color:#3a2c1a; }   /* 写「画本」的那枚始终是蓝的;另一枚(画像/地图)是纸色 */
   #sTab.cue::after{ content:''; position:absolute; right:4px; top:5px; width:8px; height:8px; border-radius:50%; background:#c43a2b; box-shadow:0 0 0 1.5px rgba(255,240,210,.7); }
   #sTab:hover{ filter:brightness(1.15); }
-  #canvas.sb-on .d2-look-left, #canvas.sb-on .d2-look-right, #canvas.sb-on #qTab{ display:none !important; }   /* 画本打开:窗、门、手记的签都不出现 */
+  #canvas.sb-on .d2-look-right, #canvas.qb-on .d2-look-left{ display:none !important; }   /* 四枚签常驻(canon G67):手记打开时,窗和画本收起;画本打开时,门和手记收起 */
   #canvas.ask-on .d2-note .d2-slip{ pointer-events:none; }
   #canvas.ask-on .d2-note .d2-slip.used{ opacity:.55; box-shadow:none; background:none; border-bottom:1px dashed #9a7a3e; border-radius:0; color:#4a3a22; }   /* 已经贴到文书上的疑点：留一行字作记录 */
   #d2Letter.book .rs-pager{ display:none !important; }
@@ -1120,6 +1123,16 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 复原卷的信：整封信比写信的两三句长得多，字收小一档，信纸占上面大半、词条区在下 */
   #d2Letter.rest .rs-report{ flex:2.7; padding:12px 42px 16px 20px; }
   #d2Letter.rest .rs-ttl{ font-size:21px; }
+  #canvas.ask-on:not(.qb-on) #qTab{ z-index:61; }            /* 信纸铺到桌子右沿:「手记」签压在它上面,照样点得到 */
+  #canvas.qb-on #d2Letter.rest{ opacity:0; pointer-events:none; }  /* 翻开手记时信纸让开,合上再回来 */
+  #d2Letter.rest{ transition:opacity .25s ease; }
+  /* 复原卷的报告:点纸角翻页(和文书、手记同一种折角),不用滚轮(用户 2026-12-16,canon B26) */
+  .rs-dogs .rs-pager{ position:static; }
+  .rs-dogs .rs-pg-n{ display:none; }
+  .rs-dogs .rs-pg-b{ position:absolute; bottom:0; width:58px; height:58px; padding:0; border:none !important; font-size:0; z-index:4; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:transform .15s ease; }
+  .rs-dogs .rs-pg-b:first-child{ left:0; border-bottom-left-radius:8px; background:linear-gradient(to bottom left,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:0 100%; }
+  .rs-dogs .rs-pg-b:last-child{ right:0; border-bottom-right-radius:8px; background:linear-gradient(to bottom right,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:100% 100%; }
+  .rs-dogs .rs-pg-b:hover{ transform:scale(1.12); }
   #d2Letter.rest .rs-sub{ font-size:14px; margin:4px 0 10px; }
   #d2Letter.rest .rs-line{ font-size:21px; line-height:1.66; text-align:left; }
   #d2Letter.rest .rs-sign{ font-size:17px; }
@@ -1157,10 +1170,18 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.d2-court #stageWrap, #canvas.d2-court .zone-hint{ display:none !important; }
   html.mp-court #eb-root .eb-dock, html.mp-court #eb-root .eb-hot{ display:none !important; }   /* 庭审卷:事件簿只在墙上,从上沿落下的夹子不出现 */
   #canvas.d2-lev .d2-look-hint{ bottom:auto; top:36px; }                             /* 扳手特写：提示挪到上沿，别盖住托槽里的筒 */
-  #d2Plane{ position:absolute; left:0; top:0; width:1920px; height:1080px; background:#7a2d16 var(--art-desk) center/cover no-repeat; }
+  /* 桌面分两层(canon G67):#d2Top 是木面和桌布;#d2Plane 是透明的,装着文书、本子、标签,略高一点。
+     筒架和架上的筒夹在中间:低头看桌时把它们压扁(scale 的第三个数),只高出桌布一点点,文书、本子盖得住它们,不再互相穿插;
+     镜头一离开桌面,再恢复成真的高度。躺在管口的、正被拖着的筒不压。 */
+  #d2Top{ position:absolute; left:0; top:0; width:1920px; height:1080px; background:#7a2d16 var(--art-desk) center/cover no-repeat; }
+  #d2Plane{ position:absolute; left:0; top:0; width:1920px; height:1080px; transform:translateZ(5px); pointer-events:none; }
+  :where(#d2Plane > *){ pointer-events:auto; }
+  #d2World .rack, #d2World .w3.up:not(.lab):not(.drag){ transition:scale .5s ease; }
+  #canvas:not(.d2-up) #d2World .rack, #canvas:not(.d2-up) #d2World .w3.up:not(.lab):not(.drag){ scale:1 1 .02; transition:scale .35s ease 1s; }
+  #canvas:not(.d2-up) #d2World .w3.up.mv:not(.lab):not(.drag){ transition:left .26s cubic-bezier(.3,.9,.4,1), top .26s cubic-bezier(.3,.9,.4,1), scale .35s ease 1s; }
   /* 桌面图拉到延长后的整张桌长(-668…2588,用户 2026-12-11):左右各 170 的边框和角花不拉伸,只拉中间的木面;
      放画本、线人本的两侧于是和中间是同一张桌面,描金边框落在桌子真正的两端 */
-  #d2Plane::before{ content:''; position:absolute; left:-668px; top:0; width:3256px; height:1080px; box-sizing:border-box; border-style:solid; border-width:0 170px; border-image:var(--art-desk) 0 170 fill / 0 170px stretch; pointer-events:none; }
+  #d2Top::before{ content:''; position:absolute; left:-668px; top:0; width:3256px; height:1080px; box-sizing:border-box; border-style:solid; border-width:0 170px; border-image:var(--art-desk) 0 170 fill / 0 170px stretch; pointer-events:none; }
   #qShelf, #sShelf{ background:none !important; box-shadow:none !important; }
   #canvas.d2-up #d2Plane, #canvas.d2-up #d2Plane *{ pointer-events:none !important; }      /* 抬着头时桌上的东西不能碰 */
   #canvas.d2-up .zone-hint{ opacity:0 !important; }
@@ -1372,8 +1393,8 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2 #eb-root .eb-peek, #canvas.desk2 #eb-root .eb-hot, #canvas.desk2 #eb-root .eb-dock{ display:none; }   /* 标准卷里事件簿挂在墙上（抬头看），从上沿落下的那只夹子不用 */
   #fileLayer .file > .d2-rollbar{ display:none; position:absolute; left:-5px; right:-5px; top:0; height:28px; border-radius:14px; z-index:30; pointer-events:none;   /* 文书展开/卷起时走在前头的那一卷纸 */
     background:linear-gradient(180deg,#e9dcb8,#fffaf0 28%,#e3d4ac 62%,#b9a779); box-shadow:0 4px 7px rgba(0,0,0,.35), inset 0 0 0 1px rgba(120,96,60,.5); }
-  .board-wrap.fly3d{ transform-style:preserve-3d; transform:translateZ(1px); pointer-events:none; }   /* 地图卷收尾:整张地图提进立体场景,飞上墙 */
-  #fileLayer.fly3d{ transform-style:preserve-3d; transform:translateZ(1px); }      /* 收尾：文书层临时提进立体场景，文书才能飞离桌面、立起来贴到墙上 */
+  .board-wrap.fly3d{ transform-style:preserve-3d; transform:translateZ(6px); pointer-events:none; }   /* 地图卷收尾:整张地图提进立体场景,飞上墙 */
+  #fileLayer.fly3d{ transform-style:preserve-3d; transform:translateZ(6px); }      /* 收尾：文书层临时提进立体场景，文书才能飞离桌面、立起来贴到墙上 */
   #canvas.desk2 .d2-note{ top:84px; }                                              /* 本子让开右栏顶上的邮管站 */
   #canvas.desk2 .stage-wrap, #canvas.desk2 .board-wrap, #canvas.desk2 #orderLayer{ display:none; }
   #canvas.desk2 .bundle-wrap{ display:none; }                                         /* 卷宗包退场：改由左缘卷轴出纸，收尾也不再封缄 */
@@ -1559,6 +1580,25 @@ body,#canvas{font-family:var(--fam-ui);}
     cursor:url("assets/cursor-point.png") 14 4,pointer;
     background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.28);
     transition:left .3s cubic-bezier(.3,.8,.3,1), top .3s cubic-bezier(.3,.8,.3,1), opacity var(--t2) ease, transform var(--t2) ease, box-shadow var(--t1) ease; }
+  /* 撕破的标签(宗一卷五):三块碎片是同一张牌面裁出来的;拼好以后留两道裂纹 */
+  .d2-label.torn, .tl-i{ width:330px; height:54px; }
+  .d2-label.torn{ display:block; }
+  .d2-label.unjoined{ visibility:hidden; pointer-events:none; }
+  .tl-p{ position:absolute; width:330px; height:54px; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(5,5,13,.45)); transition:left .34s cubic-bezier(.3,.8,.3,1), top .34s cubic-bezier(.3,.8,.3,1), rotate .25s ease, filter var(--t1) ease; }
+  .tl-i{ position:relative; background:linear-gradient(180deg,#f8efd6,#e7d5a8); color:var(--ink); }
+  .tl-p:not(.p-a) .tl-i{ pointer-events:auto; touch-action:none; cursor:url("assets/cursor-grab.png") 23 26,grab; }
+  .tl-p:not(.p-a):hover{ filter:drop-shadow(0 7px 8px rgba(5,5,13,.5)); }
+  .tl-p.dragging{ transition:none; z-index:6; filter:drop-shadow(0 14px 14px rgba(5,5,13,.5)); }
+  .tl-p.dragging .tl-i{ cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
+  .tl-p.join{ z-index:4; filter:drop-shadow(0 2px 2px rgba(5,5,13,.45)); }
+  .tl-p.fly{ transition:left .46s cubic-bezier(.5,0,.2,1), top .46s cubic-bezier(.5,0,.2,1), rotate .46s ease; }
+  .tl-p.nope{ animation:d2Nudge .36s ease; }
+  .tl-r, .tl-n{ position:absolute; top:0; line-height:54px; font-weight:700; white-space:nowrap; font-family:var(--fam-ui); }
+  .tl-r{ left:54px; font-size:18px; letter-spacing:1px; color:var(--seal); }
+  .tl-n{ left:var(--nx,120px); right:8px; text-align:center; font-size:21px; letter-spacing:.5px; }
+  .tl-crack{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:hidden; }
+  .tl-crack path{ fill:none; stroke:rgba(90,58,28,.62); stroke-width:1.3; }
+  #canvas.d2-labin #d2Rack .tl-p{ animation:labIn .5s cubic-bezier(.2,.8,.3,1) both; animation-delay:calc(var(--i,0) * 110ms); }
   .d2-label.gone{ opacity:0; pointer-events:none; transform:translateX(-46px) scale(.9); }   /* 已登记：牌子化进文书的抬头 */
   .d2-label.dragging{ transition:box-shadow var(--t1) ease; z-index:5; box-shadow:0 14px 26px rgba(5,5,13,.5), inset 0 0 0 1px rgba(122,48,34,.28); cursor:url("assets/cursor-grabbing.png") 23 23,grabbing; }
   .d2-label.dragging.snapped{ transition:left .12s ease, top .12s ease, box-shadow var(--t1) ease; }
@@ -2601,28 +2641,30 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n.js?v=f332"></script>
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
-<script src="scripts/archive-vols.js?v=f364"></script>
-<script src="scripts/archive-vols-case2.js?v=f96"></script>
-<script src="scripts/archive-vols-case3.js?v=f139"></script>
+<script src="scripts/archive-vols.js?v=f367"></script>
+<script src="scripts/archive-vols-case2.js?v=f98"></script>
+<script src="scripts/archive-vols-case3.js?v=f140"></script>
 <script src="scripts/archive-vols-case4.js?v=f135"></script>
 <script src="scripts/archive-vols-case5.js?v=f104"></script>
 <script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
-<script src="scripts/restore.js?v=16"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
+<script src="scripts/restore.js?v=17"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=11"></script>
-<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=77"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
+<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=78"></script><script src="scripts/window-line.js?v=1"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
 <script src="scripts/sfx.js?v=f183"></script>
 <script src="scripts/sfx-samples.js?v=f184"></script>
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
-<script src="scripts/case-docs.js?v=48"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=140"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
-<script src="scripts/sketchbook.js?v=21"></script>
-<script src="scripts/sketch-map.js?v=26"></script>
+<script src="scripts/case-docs.js?v=49"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
+<script src="scripts/event-book.js?v=143"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/sketchbook.js?v=22"></script>
+<script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
+<script src="scripts/sketch-map.js?v=29"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
-<script src="scripts/archive-multi.js?v=f678"></script>
+<script src="scripts/paper-lift.js?v=1"></script>
+<script src="scripts/archive-multi.js?v=f688"></script>
 <script src="scripts/pager.js?v=f235"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

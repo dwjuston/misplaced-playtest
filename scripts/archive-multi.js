@@ -658,6 +658,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       '<div class="reg-row"><span class="reg-main">' + MP.L(l.main) + '</span>' +
       '<span class="reg-note">' + MP.L(l.note) + '</span></div>').join('') + '</div>';
   }
+  const xhHtml = d => d.xh && window.MP_EXHIBIT ? MP_EXHIBIT.html(d.xh) : '';   // 证物图示(scripts/exhibit-art.js):登记表放在最前面,信和告示另起一页
   function fullBody(d) {
     const kicker = d.kicker ? '<div class="doc-kicker">' + MP.L(d.kicker) + '</div>' : '';
     const sign = d.sign ? '<div class="f-sign">' + MP.L(d.sign) + '</div>' : '';
@@ -665,7 +666,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       case 'letter': {
         // 信件：渲染抬头(kicker) + 正文 + 落款(sign)，日期(cap)置于落款之下（中式书信体例）
         const letterDate = d.cap ? '<div class="f-letterdate">' + MP.L(d.cap) + '</div>' : '';
-        return wrapTerms(d.paras.map(p => p.brk ? letterDate + '<div class="f-pgbreak"></div>' : '<p>' + MP.L(p) + '</p>').join('') + sign + (d.paras.some(p => p.brk) ? '' : letterDate), d.terms) + (d.pic && window.MP_HUNT ? '<div class="f-pgbreak"></div>' + MP_HUNT.html() : '') + (d.encl || []).map(t => '<div class="f-pgbreak"></div>' + enclHtml(t)).join('');   // 落款下的日期也可能是词条;pic=信里夹的一张图,另起一页
+        return wrapTerms(d.paras.map(p => p.brk ? letterDate + '<div class="f-pgbreak"></div>' : '<p>' + MP.L(p) + '</p>').join('') + sign + (d.paras.some(p => p.brk) ? '' : letterDate), d.terms) + (d.pic && window.MP_HUNT ? '<div class="f-pgbreak"></div>' + MP_HUNT.html() : '') + (d.xh ? '<div class="f-pgbreak"></div>' + xhHtml(d) : '') + (d.encl || []).map(t => '<div class="f-pgbreak"></div>' + enclHtml(t)).join('');   // 落款下的日期也可能是词条;pic=信里夹的一张图,另起一页
       }
       case 'ticket':
         return '' +
@@ -678,7 +679,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           (d.note ? '<p class="t-note">' + MP.L(d.note) + '</p>' : '') +
           '<div class="t-foot">' + [MP.L(d.date), MP.L(d.no), MP.L(d.kindline)].filter(Boolean).join('　') + '</div>';
       case 'register':   // 登记表：可带红词条(terms)，供复原卷抽词
-        return wrapTerms((d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') + regList(d.lines), d.terms);
+        return wrapTerms((d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') + xhHtml(d) + regList(d.lines), d.terms);
       case 'report':
         return '<ol class="rep-list">' + d.items.map(it => '<li>' + MP.L(it) + '</li>').join('') + '</ol>' +
           (d.tail ? '<p class="rep-tail">' + MP.L(d.tail) + '</p>' : '');
@@ -690,7 +691,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           ).join('') + '</div>' + sign, d.terms);   // 问答体也能点取词条
       default: { // news / regulation / note / notice —— 统一段落（可在段落前带一张登记表 lines）
         const topK = (d.kind === 'note') ? '' : kicker;   // 便条：抬头(kicker)已作 f-title 标题，正文不再重复 doc-kicker
-        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign, d.terms);   // pic:'photo'=案卷里夹的一张存档相片
+        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign + (d.xh ? '<div class="f-pgbreak"></div>' + xhHtml(d) : ''), d.terms);   // pic:'photo'=案卷里夹的一张存档相片
       }
     }
   }
@@ -1317,7 +1318,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     canvas.classList.add('ask-on');
     const box = document.createElement('div'); box.id = 'd2Letter'; box.className = 'rest'; (d2PlaneEl || canvas).appendChild(box); restBox = box;
     MP_RESTORE.mount(Object.assign({}, VOL.restore, { checkLabel: '补齐，复原封存',
-      srcHint: '把文书上划线的词拖进空格里', emptyHint: '（拖到这里可以先收着）' }), { L: MP.L, container: box, stick: true, noTray: true,   // 和别的卷写信一样:不设词条区,黄签直接贴进空里,全对了自己化成字(用户 2026-12-10)
+      srcHint: '把文书上划线的词拖进空格里', emptyHint: '（拖到这里可以先收着）' }), { L: MP.L, container: box, stick: true, noTray: true, paged: true, dogs: true,   // 和别的卷写信一样:不设词条区,黄签直接贴进空里,全对了自己化成字(用户 2026-12-10)
       onChange: () => { if (state.vol !== vol0 || !window.MP_RESTORE || !MP_RESTORE.getState) return; state.restSave = MP_RESTORE.getState(); persist(); },
       onDone: () => { if (state.vol === vol0) restDone(); } });
     if (state.restSave) MP_RESTORE.setState(state.restSave);
@@ -1566,7 +1567,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (d2WorldEl) return d2WorldEl;
     const w = d2WorldEl = document.createElement('div'); w.id = 'd2World';
     w.innerHTML = '<div id="d2Floor"></div><div id="d2Ceil"></div><div id="d2Wall"><svg id="d2WallSvg" viewBox="0 0 1920 1200" aria-hidden="true"></svg>' +
-      '<div class="d2-board eb-split" id="d2Board"><i class="bgL"></i><i class="bgR"></i><div class="d2-board-hd">' + MP.L({ zh: '事件簿', en: 'Event book' }) + '</div><div class="d2-board-bd" id="d2BoardBd"></div></div><div class="d2-chase" id="d2Chase"><i class="pl">' + MP.L({ zh: '气送', en: 'TUBES' }) + '</i></div></div><div id="d2RWall"><i></i></div><div id="d2LWall"><div id="d2Win"></div></div><div id="d2BWall"></div><div id="d2Plane"></div>';
+      '<div class="d2-board eb-split" id="d2Board"><i class="bgL"></i><i class="bgR"></i><div class="d2-board-hd">' + MP.L({ zh: '事件簿', en: 'Event book' }) + '</div><div class="d2-board-bd" id="d2BoardBd"></div></div><div class="d2-chase" id="d2Chase"><i class="pl">' + MP.L({ zh: '气送', en: 'TUBES' }) + '</i></div></div><div id="d2RWall"><i></i></div><div id="d2LWall"><div id="d2Win"></div></div><div id="d2BWall"></div><div id="d2Top"></div><div id="d2Plane"></div>';
     canvas.insertBefore(w, $('readerWrap'));
     d2PlaneEl = w.querySelector('#d2Plane');
     d2xInit();
@@ -1582,18 +1583,19 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (window.MP_WINDOW) MP_WINDOW.mount($('d2Win'));
     if (window.MP_WINDOW && MP_WINDOW.mountHearth) MP_WINDOW.mountHearth($('d2BWall'));
     document.addEventListener('wheel', e => {                                   // 滚轮向上＝抬头，向下＝回到桌面（读文书弹窗、总览、暂停里滚动时不管）
-      if ((!D2 && !(DESK2_ON && isMap())) || d2Fin || Math.abs(e.deltaY) < 12) return;                         // 收尾看事件簿的那一段不认滚轮（怕误触就跳过去了），要点「继续」
+      if ((!D2 && !(DESK2_ON && isMap())) || d2Fin || canvas.classList.contains('wp-on') || Math.abs(e.deltaY) < 12) return;   // 格子戏演着的时候镜头不归滚轮管(滚轮是在翻文书)；收尾看事件簿的那一段不认滚轮（怕误触就跳过去了），要点「继续」
       if (e.target && e.target.closest && e.target.closest('#eb-modal, #eb-root, #archiveOverlay, #pause, #tweaks')) return;
       d2Look(e.deltaY < 0);
     }, { passive: true });
-    window.addEventListener('keydown', e => { if (!D2 && !(DESK2_ON && isMap())) return; if (e.key === 'PageUp') d2Look(true); else if (e.key === 'PageDown') d2Look(false); });
+    window.addEventListener('keydown', e => { if ((!D2 && !(DESK2_ON && isMap())) || canvas.classList.contains('wp-on')) return; if (e.key === 'PageUp') d2Look(true); else if (e.key === 'PageDown') d2Look(false); });
     return w;
   }
   /* 进/出标准卷：把平放在桌上的那几层挪进（或挪出）桌面平面。旧布局的卷不进立体场景——它们的文书层要和棋盘、绳子等按原层级叠放 */
   function d2Mount(on) {
     if (on) {
       ensureWorld();
-      ['readerWrap', 'd2Side', 'd2Apron', 'd2Pill', 'd2Tube'].forEach(id => { const e = $(id); if (e && e.parentNode !== d2PlaneEl) d2PlaneEl.appendChild(e); });
+      { const rw = $('readerWrap'), tp = $('d2Top'); if (rw && tp && rw.parentNode !== tp) tp.appendChild(rw); }            // 桌布躺在最底下一层,筒架压在它上面(canon G67)
+      ['d2Side', 'd2Apron', 'd2Pill', 'd2Tube'].forEach(id => { const e = $(id); if (e && e.parentNode !== d2PlaneEl) d2PlaneEl.appendChild(e); });
       if (fileLayer.parentNode !== d2PlaneEl) d2PlaneEl.appendChild(fileLayer);
       const dk = $('d2Dock'); if (dk && dk.parentNode !== d2PlaneEl) d2PlaneEl.appendChild(dk);
       const st = canvas.querySelector('.d2-strings'); if (st && st.parentNode !== d2WorldEl) d2WorldEl.appendChild(st);   // 线不躺在桌面上（见 ensureStrings）
@@ -2530,6 +2532,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       else if (state.stage !== 'tag') scheduleHint('', 'hintDesk');
       else if (state.tube.at.some(Boolean) && !deskIds().length) scheduleHint(MP.L({ zh: '邮管送来了一只筒……把它<b>拖到右边的架子上</b>。', en: 'A carrier has come down the tube… <b>drag it onto the rack</b> on the right.' }), 'hintDesk');
       else if (isRestore() && restBox) scheduleHint(MP.L({ zh: '这一份缺了几处字……把<b>文书上划线的词</b>拖进空格里。', en: 'The letter has gaps… <b>click an underlined word</b> on the papers, then click a gap to fill it.' }), 'hintDesk');
+      else if (state.labOut && tornLeft()) scheduleHint(MP.L({ zh: '标签都撕破了……撕口对得上的两块，先<b>拼到一起</b>。', en: 'The tags are torn… fit the two halves <b>whose edges match</b> together first.' }), 'hintDesk');
       else if (hit && !isRestore()) scheduleHint(MP.L({ zh: '它是哪一类，就把右边那块<b>标签牌拖到它的筒旁边</b>。', en: 'Whatever it is — <b>drag that tag over to its carrier</b>.' }), 'hintDesk');
       else if (state.tube.next >= state.pileOrder.length && !state.tube.at.some(Boolean) && Object.keys(state.cellFill).length < ARCHIVE_NODES.length)   // 都送到了、标签还没挂完：提一句事件簿
         scheduleHint(MP.L({ zh: '拿不准的时候，<b>抬头</b>看看墙上的事件簿。', en: 'When in doubt, <b>look up</b> at the event book on the wall.' }), 'hintDesk');
@@ -2718,13 +2721,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   function deskHit(id) {
     if (state.phase !== 'spread' || state.off[id] || state.cap[id]) return;
     state.peek = null;
+    if (state.selected === id && deskIsTop(id) && !sb.on && sbWant(id)) return;   // 这份还有没画的:再点一下是把画本叫出来,不是放下
     if (state.selected === id && deskIsTop(id)) {     // 已在最上、也已命中：再点一下＝放下（取消命中）。大字版已停用，钢笔勾画的代码保留待迁。
       state.selected = null; sfx('lift'); render(); return;
     }
     state.selected = id; deskToTop(id);                // 其余情况一律先翻到最上并命中
     sfx('pageTurn');
     render();
-    sbDocHit(id);
+    sbDocHit(id); sbWant(id);
     emitTut('pick', { id: id });
   }
   /* 点壳子：把文书收进去 / 再取出来摊开。收着的文书不占桌面，标签仍系在壳子上看得见。 */
@@ -2740,7 +2744,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       delete state.cap[id]; deskToTop(id);
       state.peek = null; state.selected = id;             // 开筒即命中这份文书(用户 2026-12-11):接着点标签/疑点就落在它身上
       if (w) { w._lidWait = 0; w._lidKeep = 0; }
-      render(); rollOpen(id, 0); sbDocHit(id);
+      render(); rollOpen(id, 0); sbDocHit(id); sbWant(id, 900);
       sfx('lidOpen', .45); setTimeout(() => sfx('spread'), 300);
       if (id === ASK_DOC) qbReplyOut();
     } else if (!deskIsTop(id)) {                           // 被别的文书压着:先把它翻到这一叠的最上面;再点一次筒才收回去
@@ -2975,6 +2979,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     state.tube.next = state.pileOrder.length;
     const all = DOCS.filter(d => !state.cellOf[d.id] && !state.off[d.id] && !keepDoc(d.id)).map(d => d.id);
     const ids = deskIds().filter(id => all.indexOf(id) !== -1).sort((a, b) => state.desk[a].x - state.desk[b].x);
+    const with2 = stay ? deskIds().filter(id => state.cellOf[id] && !keepDoc(id)).sort((a, b) => state.desk[a].x - state.desk[b].x) : [];   // 接着就收尾的卷:归了档的这几份也一起立起来,先停在墙前等着
+    ids.concat(with2).forEach(id => { delete state.cap[id]; });                 // 收在筒里的取出来,一起立
     const settle = () => { all.forEach(id => { state.off[id] = true; capDrop(id); }); state.tube.at = [null, null, null]; };
     if (!all.length || !EB || !EB.onWall || !EB.onWall()) { settle(); render(); if (done) done(); return; }
     const L = looseRun = { vol: vol0 }, alive = () => D2 && looseRun === L && state.vol === vol0;
@@ -2982,16 +2988,17 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     render(); persist();
     setTimeout(() => {
       if (!alive()) return;
-      d2Look(true, true);
+      const go = d2Lift(with2.concat(ids));
+      setTimeout(() => { if (alive()) d2Look(true, true); }, go.turnAt);
       EB.open(null, { case: window.MP_ACTIVE_CASE, vol: vol0, loose: true });
       const held = Array.from($('d2BoardBd').querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
       held.forEach(c => { c.style.animationDelay = '0ms'; c.style.animationPlayState = 'paused'; });
       const release = c => { if (c && c.style.animationPlayState === 'paused') c.style.animationPlayState = 'running'; };
-      const T0 = 1250, GAP = 170;
+      const T0 = go.readyAt + 260, GAP = 170;
       ids.forEach((id, i) => setTimeout(() => { if (alive()) d2FlyToWall(id, [], release, true); }, T0 + i * GAP));
       setTimeout(() => {
         if (!alive()) return;
-        held.forEach(release); settle(); d2FlyEnd(); looseRun = null;
+        held.forEach(release); settle(); d2FlyEnd(true); looseRun = null;
         render(); persist();
         if (stay) { if (done) done(); return; }
         setTimeout(() => { if (state.vol === vol0 && D2 && state.stage === 'lock') d2Look(false, true); }, 350);
@@ -3000,8 +3007,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           canvas.classList.remove('d2-lock');
           if (done) done();
         }, 350 + 1500);
-      }, T0 + Math.max(0, ids.length - 1) * GAP + 1250);
-    }, 300);
+      }, T0 + Math.max(0, ids.length - 1) * GAP + 1150);
+    }, 360);
   }
   /* 把写好的信发走:那只深色的筒从架上拿起、放进管口，玩家扳一下扳手，它被吸走——和送回无关文书是同一套动作。 */
   let askBusy = false;                                     // 写信/寄信途中(存档按「疑点阶段」记,读档后会重新走到这一步)
@@ -3022,13 +3029,122 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   let labRun = null;
   const LAB_KEY = 'missplaced_s' + SL + CASE_NS + '_lab_v1';   // 本宗哪一卷的标签已经取出来了
   const labAllDocked = () => DOCS.length > 0 && DOCS.every(d => d.late || state.loc[d.id] === 'pile');
+  /* ===== 撕破的标签(catalog.torn;宗一卷五,canon A24) =====
+     每张标签撕成三块:带孔的一小块、身份、姓名。玩家把身份和姓名两块凑到一起,撕口对得上就合拢,带孔的那一小块自己飞来补齐,成了一张能挂的标签;
+     撕口对不上的拼不起来。三块其实都是同一张牌面按撕口裁出来的,所以拼好以后严丝合缝,只留两道裂纹。 */
+  const TORN_KEY = 'missplaced_s' + SL + CASE_NS + '_torn_v1';
+  let torn = null;                                          // { vol, done:{nodeId}, el:{ 'n|a' }, cell:{ key:'行,列' }, at:{ key:{left,top} } }
+  const TN = { w: 330, h: 54, rows: 8, lx: 1342, rx: 1652 };
+  const tornOn = () => !!(D2 && torn && torn.vol === state.vol);
+  const tornLeft = () => tornOn() ? NODES.filter(n => !torn.done[n.id]).length : 0;
+  function tornEdge(seed, x) {                              // 一道撕口:每张标签的起伏都不一样
+    let r = seed * 7919 + 13; const R = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; }; R(); R();
+    const o = []; for (let y = 0; y <= TN.h; y += TN.h / 6) o.push([+(x + (R() - .5) * 19).toFixed(1), +y.toFixed(1)]); return o;
+  }
+  function tornFace(ent) { return '<span class="d2-hole"></span><span class="tl-r">' + (MP.L(ent.role) || '') + '</span><span class="tl-n">' + (MP.L(ent.title) || '') + '</span>'; }
+  function tornCut(n, i) { const len = (MP.L(entryById(n.entry).role) || '').length, en = !/[\u4e00-\u9fff]/.test(MP.L(entryById(n.entry).role) || ''); return { a: tornEdge(i * 2 + 1, 42), b: tornEdge(i * 2 + 2, 60 + len * (en ? 7 : 19)) }; }
+  function tornBuild() {
+    torn = null; document.querySelectorAll('#d2Rack .tl-p').forEach(e => e.remove());
+    if (!D2 || !VOL.catalog || !VOL.catalog.torn) return;
+    const T = torn = { vol: state.vol, done: {}, el: {}, cell: {}, at: {} };
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(TORN_KEY) || 'null'); } catch (e) {}
+    const had = {}; try { if (localStorage.getItem(LAB_KEY) === String(state.vol) && sv && sv.v === state.vol) sv.j.forEach(x => { had[x] = 1; }); } catch (e) {}
+    const rack = $('d2Rack'), poly = P => P.map(q => q[0] + 'px ' + q[1] + 'px').join(',');
+    NODES.forEach((n, i) => {
+      const lab = nodeEls[n.id], ent = entryById(n.entry), C = tornCut(n, i), L0 = [[-4, 0], [-4, TN.h]], R0 = [[TN.w + 4, 0], [TN.w + 4, TN.h]];
+      const crack = P => '<path d="M' + P.map(q => q.join(' ')).join('L') + '"/>';
+      lab.classList.add('torn'); lab.innerHTML = tornFace(ent) + '<svg class="tl-crack" viewBox="0 0 ' + TN.w + ' ' + TN.h + '">' + crack(C.a) + crack(C.b) + '</svg>';
+      lab.style.setProperty('--nx', (C.b.reduce((m, q) => Math.max(m, q[0]), 0) + 6) + 'px');
+      const done = had[n.id] || state.cellFill[n.id] || state.stage !== 'tag'; if (done) { T.done[n.id] = true; return; }
+      lab.classList.add('unjoined');
+      [['a', L0, C.a], ['b', C.a, C.b], ['c', C.b, R0]].forEach(q => {
+        const e = document.createElement('div'); e.className = 'tl-p p-' + q[0]; e.dataset.k = n.id + '|' + q[0];
+        e.style.setProperty('--nx', lab.style.getPropertyValue('--nx'));
+        e.innerHTML = '<div class="tl-i" style="clip-path:polygon(' + poly(q[1]) + ',' + poly(q[2].slice().reverse()) + ')">' + tornFace(ent) + '</div>';
+        e._x0 = Math.min.apply(0, q[1].map(v => v[0])); e._x1 = Math.max.apply(0, q[2].map(v => v[0])); e._r = ((i * 37 + q[0].charCodeAt(0) * 11) % 9 - 4) * .9; e.style.rotate = e._r + 'deg';
+        e.style.transformOrigin = ((e._x0 + e._x1) / 2) + 'px 50%';
+        if (q[0] !== 'a') e.addEventListener('pointerdown', ev => tornDown(ev, n.id, q[0]));
+        e.addEventListener('click', ev => ev.stopPropagation());
+        rack.appendChild(e); T.el[n.id + '|' + q[0]] = e;
+      });
+    });
+    tornPlace();
+  }
+  function tornSave() { try { localStorage.setItem(TORN_KEY, JSON.stringify({ v: state.vol, j: Object.keys(torn.done) })); } catch (e) {} }
+  /* 右栏分成 8 行 × 左右两列。挂在筒旁的标签占它那一行的左格;拼好还没挂的占一个左格(字宽,压到右格一点);碎片占剩下的格。谁的格被占了才挪,别的不动。 */
+  function tornPlace() {
+    if (!tornOn()) return;
+    const T = torn, used = {}, rowY = r => capSeenY(DOCK.top + r * DOCK.pitch) - LAB.sideT - TN.h / 2;
+    NODES.forEach(n => { const d = labBoundDoc(n); if (d) used[state.dock.indexOf(d) + ',0'] = 1; });
+    const grab = (key, cols, order) => {
+      let c = T.cell[key]; if (c && !used[c] && cols.indexOf(+c.split(',')[1]) !== -1) { used[c] = 1; return c; }
+      for (const r of order) for (const k of cols) if (!used[r + ',' + k]) { c = r + ',' + k; T.cell[key] = c; used[c] = 1; return c; }
+      return c;
+    };
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7], J = NODES.filter(n => T.done[n.id] && !labBoundDoc(n));
+    J.forEach(n => { grab('L' + n.id, [0], rows.slice().reverse()); });
+    T.rest = {}; J.forEach(n => { const c = (T.cell['L' + n.id] || '7,0').split(','); T.rest[n.id] = { left: TN.lx - 12 - LAB.sideL, top: rowY(+c[0]) }; used[c[0] + ',1'] = used[c[0] + ',1'] || 0; });
+    const un = NODES.filter(n => !T.done[n.id]), m = un.length, mix = rows.map((r, i) => (i * 3) % 8);
+    un.forEach((n, i) => {
+      ['b', 'c'].forEach(k => {
+        const key = n.id + '|' + k, e = T.el[key]; if (!e) return;
+        if (!T.cell[key]) { const i0 = NODES.indexOf(n), o = k === 'b' ? (i0 * 3 + 1) % 7 : (i0 * 5 + 3) % 7, col = (i0 + (k === 'b' ? 0 : 1)) % 2; if (!used[o + ',' + col]) T.cell[key] = o + ',' + col; }
+        const c = grab(key, [0, 1], mix).split(','), x = +c[1] ? TN.rx : TN.lx, jx = ((i + 1) * 23 + (k === 'b' ? 0 : 17)) % 34;
+        if (tornDrag && tornDrag.key === key) return;
+        const at = T.at[key];
+        e.style.left = (at ? at.left : Math.min(x + jx, 1866 - (e._x1 - e._x0)) - e._x0 - LAB.sideL) + 'px'; e.style.top = (at ? at.top : rowY(+c[0])) + 'px';
+      });
+      const a = T.el[n.id + '|a']; if (a) { const s = NODES.indexOf(n); a.style.left = (1360 + s * 66 - LAB.sideL) + 'px'; a.style.top = (968 + (s % 2) * 12 - LAB.sideT) + 'px'; }
+    });
+  }
+  let tornDrag = null;
+  function tornDown(e, id, k) {
+    if (!tornOn() || state.phase !== 'spread' || state.stage !== 'tag' || (e.button != null && e.button !== 0)) return;
+    e.preventDefault(); e.stopPropagation();
+    const el = torn.el[id + '|' + k], r = canvas.getBoundingClientRect(), sc = (r.width / 1920) || 1;
+    const g = tornDrag = { key: id + '|' + k, id: id, k: k, el: el, sc: sc, sx: e.clientX, sy: e.clientY, L: parseFloat(el.style.left) || 0, T: parseFloat(el.style.top) || 0, moved: false };
+    const mv = ev => {
+      const dx = (ev.clientX - g.sx) / sc, dy = (ev.clientY - g.sy) / sc; if (!g.moved && Math.hypot(dx, dy) < 5) return;
+      if (!g.moved) { g.moved = true; el.classList.add('dragging'); el.style.rotate = '0deg'; el.parentNode.appendChild(el); sfx('pickup'); }
+      el.style.left = (g.L + dx) + 'px'; el.style.top = (g.T + dy) + 'px';
+    };
+    const up = ev => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      tornDrag = null; el.classList.remove('dragging'); if (!g.moved || !tornOn()) return;
+      const L = parseFloat(el.style.left), Tp = parseFloat(el.style.top), want = k === 'b' ? 'c' : 'b';
+      /* 落在哪一块旁边:看两块的撕口离得多近;直接压在另一块上也算 */
+      let hit = null, bd = 1e9;
+      Object.keys(torn.el).forEach(q => { const o = torn.el[q], z = q.split('|'); if (z[1] !== want || !o.parentNode) return;
+        const oL = parseFloat(o.style.left), oT = parseFloat(o.style.top), gapX = k === 'b' ? (oL + o._x0) - (L + el._x1) : (L + el._x0) - (oL + o._x1), dy = Math.abs(oT - Tp);
+        const over = (() => { const b = o.querySelector('.tl-i').getBoundingClientRect(), x0 = b.left + o._x0 * sc, x1 = b.left + o._x1 * sc; return ev.clientX > x0 && ev.clientX < x1 && ev.clientY > b.top && ev.clientY < b.bottom; })();
+        if (!(over || (dy < 34 && gapX > -70 && gapX < 34))) return; const d = over ? 0 : Math.abs(gapX) + dy; if (d < bd) { bd = d; hit = z[0]; } });
+      if (hit === id) { tornJoin(id); return; }
+      el.style.rotate = el._r + 'deg';
+      if (hit) { delete torn.at[g.key]; el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); sfx('miss'); setTimeout(() => { el.classList.remove('nope'); tornPlace(); }, 380); return; }   // 撕口对不上:晃一下,退回去
+      const gx = L + el._x0 + LAB.sideL, gy = Tp + LAB.sideT;
+      if (gx > 1320 && L + el._x1 + LAB.sideL < 1900 && gy > 210 && gy < 960) torn.at[g.key] = { left: L, top: Tp }; else delete torn.at[g.key];   // 搁在右栏空处就留在那儿;搁到别处退回原位
+      sfx('lift'); tornPlace();
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  function tornJoin(id, quick) {
+    if (!tornOn() || torn.done[id]) return;
+    const T = torn, a = T.el[id + '|a'], b = T.el[id + '|b'], c = T.el[id + '|c'], lab = nodeEls[id], L = c.style.left, Tp = c.style.top;
+    T.done[id] = true; tornSave();
+    const fin = () => { [a, b, c].forEach(e => e.remove()); ['a', 'b', 'c'].forEach(k => { delete T.el[id + '|' + k]; }); if (torn !== T) return;
+      lab.style.transition = 'none'; if (!state.cellFill[id]) { lab.style.left = L; lab.style.top = Tp; } lab.classList.remove('unjoined'); void lab.offsetWidth; lab.style.transition = ''; if (!quick) { sfx('ting'); setTimeout(labPlace, 260); } };
+    if (quick) { fin(); return; }
+    [b, c].forEach(e => { e.classList.add('join'); e.style.rotate = '0deg'; e.style.left = L; e.style.top = Tp; }); sfx('metalTap');
+    setTimeout(() => { a.classList.add('join', 'fly'); a.style.rotate = '0deg'; a.style.left = L; a.style.top = Tp; sfx('drop'); }, 230);   // 带孔的那一小块自己合上
+    setTimeout(fin, 760);
+  }
   function labClass() { canvas.classList.toggle('d2-nolab', !!D2 && !state.labOut); }
   function labSync() {                                     // 进卷/读档:不演动画,直接按进度决定标签在不在
     document.querySelectorAll('#d2World .w3.lab').forEach(e => e.remove()); labRun = null;
     // 标签已经出来过(记在存档里)、或已经有文书挂了标签、或不在挂标签阶段 → 标签在;否则不在(文书收齐后等玩家点那只筒)
     let seen = false; try { seen = localStorage.getItem(LAB_KEY) === String(state.vol); } catch (e) {}
     state.labOut = !(D2 && state.phase === 'spread' && state.stage === 'tag') || isRestore() || seen || Object.keys(state.cellOf || {}).some(k => state.cellOf[k]);
-    labClass();
+    tornBuild(); labClass();
   }
   function labCheck() {
     try { smPop(); } catch (e) {}
@@ -3043,8 +3159,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       if (!state.labOut && !labRun) labArrive();
     } }
   function labReveal(from) {
-    document.querySelectorAll('#d2Rack .d2-label').forEach((el, i) => {
-      el.style.setProperty('--i', i);
+    document.querySelectorAll('#d2Rack .d2-label:not(.unjoined), #d2Rack .tl-p').forEach((el, i) => {
+      el.style.setProperty('--i', tornLeft() ? i * .4 : i);
       if (from) {                                          // 从筒口那一点吐出来,各自飞到自己的位置
         const r = el.getBoundingClientRect();
         el.style.setProperty('--fx', ((from.x - (r.left + r.width / 2)) / from.sc) + 'px');
@@ -3205,10 +3321,11 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   }
   function labRestXY(nodeId, rest) { const r = (rest || labRows())[nodeId] || 0; return { left: LAB.ux - LAB.sideL, top: capSeenY(DOCK.top + r * DOCK.pitch) - LAB.sideT - LAB.h / 2 }; }
   function labPlace() {                                 // 把所有牌子（正拖着的那块除外）摆到各自该在的位置
+    tornPlace();
     const rest = labRows();
     NODES.forEach(n => { const el = nodeEls[n.id]; if (!el) return;
       if (labDrag && labDrag.moved && labDrag.node === n.id) return;
-      const d = labBoundDoc(n), xy = d ? labBoundXY(d) : labRestXY(n.id, rest);
+      const d = labBoundDoc(n), xy = d ? labBoundXY(d) : (tornOn() && torn.rest && torn.rest[n.id]) || labRestXY(n.id, rest);
       el.style.left = xy.left + 'px'; el.style.top = xy.top + 'px'; });
   }
   function labSnapAt(cx, cy, L) {                       // 牌子进了哪只壳子的热区：牌子左缘 L 已经靠到壳子旁，且指针在那只壳子的那一行
@@ -3818,7 +3935,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      玩家可以点方块重读，点「继续」才低头、接卷末过场。 */
   let d2Fin = null;            // 收尾进行中：{ vol, ids, wall, cont, ready }
   let d2FlyHome = null;
-  function ebOff(on) { const r = document.getElementById('eb-root'); if (r) r.style.display = on ? 'none' : ''; }   // 庭审散庭到下一卷载入之间,从上沿落下的旧事件簿整个藏起
+  function ebOff(on) { const r = document.getElementById('eb-root'); if (r) r.style.display = on ? 'none' : ''; document.body.classList.toggle('eb-away', !!on); }   // 庭审散庭到下一卷载入之间,从上沿落下的旧事件簿整个藏起
   function d2EbWall() {        // 标准卷：事件簿挂到墙上那块板里；其余卷还原成从上沿落下的夹子
     const EB = window.EventBook; if (!EB) return;
     ebOff(false);
@@ -3831,6 +3948,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     state.phase = 'done'; state.stage = 'lock'; state.selected = null; gate2.bad = null;
     hideTip(); judgeSay(''); hideFullRead();
     const keepAll = !!(isRestore() && VOL.restore);
+    DOCS.forEach(d => { if (state.cellOf[d.id] && !keepDoc(d.id)) delete state.cap[d.id]; });   // 收在筒里的也取出来,一起立起来上墙
     DOCS.forEach(d => { if (!keepAll && !state.cellOf[d.id] && !keepDoc(d.id)) state.off[d.id] = true; });   // 弃置件扫出桌面(线人的信不算)；复原卷没有弃置件
     if (keepAll) DOCS.forEach(d => { if (d.again) state.off[d.id] = true; });   // 随附的旧件(前几卷已入簿)不再上墙
     if (keepAll) DOCS.forEach(d => { if (d.id !== ASK_DOC && state.cap[d.id]) delete state.cap[d.id]; });   // 收在筒里的也取出来，好一起飞上墙
@@ -3855,14 +3973,16 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     F.wall = true; F.cont = cont; F.ready = false;
     const alive = () => D2 && d2Fin === F && state.vol === vol0;
     canvas.classList.add('d2-lock'); d2Say('');                                // 这一段镜头由流程带着走
-    d2Look(true, true);
+    const up0 = F.ids.filter(id => fileEls[id] && fileEls[id]._hover);         // 已经停在墙前的(刚和没用上的那几份一起立起来的):不再来一遍
+    const go = up0.length ? { turnAt: 0, readyAt: 200 } : d2Lift(F.ids);
+    setTimeout(() => { if (alive()) d2Look(true, true); }, go.turnAt);
     EB.open(null, { case: window.MP_ACTIVE_CASE, vol: archIdx });              // 重绘：本卷文书的标识已经在板上了，先按住（等各自的文书飞到再长出来）
     const host = $('d2BoardBd');
     const held = Array.from(host.querySelectorAll('.eb-chip.eb-grow, .eb-chip.eb-pulse'));
     held.forEach(c => { c.style.animationDelay = '0ms'; c.style.animationPlayState = 'paused'; });
     const release = c => { if (c && c.style.animationPlayState === 'paused') c.style.animationPlayState = 'running'; };
     const spare = held.slice();                                                // 按标题对不上号的文书（静态文书表与引擎标题不一致的宗）：依次落到还没人认领的新标识上
-    const T0 = 1250, GAP = 190;
+    const T0 = go.readyAt + 260, GAP = 190;
     F.ids.forEach((id, i) => setTimeout(() => { if (alive()) d2FlyToWall(id, spare, release); }, T0 + i * GAP));
     setTimeout(() => {
       if (!alive()) return;
@@ -4003,10 +4123,18 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     }, 900);
   }
   /* 一份文书从桌上飞进墙上事件簿里它那枚标识：文书层临时从桌面平面里提到立体场景里，文书才能真的离开桌面、立起来贴到墙上。 */
+  /* 桌上的文书一起立起来,跟着镜头到墙前(见 paper-lift.js) */
+  function d2ToWorld() { if (fileLayer.parentNode === d2PlaneEl) { d2FlyHome = fileLayer.nextSibling; d2WorldEl.appendChild(fileLayer); fileLayer.classList.add('fly3d'); } }
+  function d2Lift(ids) {
+    const els = ids.map(id => fileEls[id]).filter(Boolean);
+    if (!els.length) return MP_LIFT.lift([]);
+    d2ToWorld(); sfx('riffle');
+    return MP_LIFT.lift(els);
+  }
   function d2FlyToWall(id, spare, release, loose) {
     const el = fileEls[id], d = DOCS.find(x => x.id === id), EB = window.EventBook, wall = $('d2Wall'), host = $('d2BoardBd');
     if (!el || !d || !wall || !host) return;
-    if (fileLayer.parentNode === d2PlaneEl) { d2FlyHome = fileLayer.nextSibling; d2WorldEl.appendChild(fileLayer); fileLayer.classList.add('fly3d'); }
+    d2ToWorld();
     const head = d.headKey != null ? d.headKey : String((d.title && d.title.zh) || '').replace(/<\/?em>/g, '');
     let c = EB.wallChip(head, loose);
     if (c) { const k = spare.indexOf(c.el); if (k !== -1) spare.splice(k, 1); }
@@ -4014,25 +4142,16 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     else if (spare.length) c = EB.wallChip(spare.shift());
     let hx = host.clientWidth / 2, hy = host.clientHeight / 2, size = 30;
     if (c) { hx = c.x; hy = c.y; size = c.size; }
-    let n = host; while (n && n !== wall) { hx += n.offsetLeft; hy += n.offsetTop; const op = n.offsetParent; if (op && op !== wall) { hx += op.clientLeft; hy += op.clientTop; } n = op; }
-    const X = wall.offsetLeft + hx, Y = wall.offsetTop + wall.offsetHeight + 3, Z = wall.offsetHeight - hy;   // 墙立在桌面上沿之后：墙面上的 (hx,hy) 在场景里的位置
-    const L = parseFloat(el.style.left) || 0, T = parseFloat(el.style.top) || 0, w = el.offsetWidth || DCARD_W, h = el.offsetHeight || 400;
-    const s = size / w, tx = X - L - size / 2, ty = Y - T, tz = Z + h * s / 2;
-    el.classList.add('flying'); el.style.transition = 'none'; el.style.transformOrigin = '0 0';
-    const end = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateX(-90deg) scale(' + s.toFixed(4) + ')';
-    const an = el.animate([
-      { transform: 'translate3d(0px,0px,2px) rotateX(0deg) scale(1)', opacity: 1 },
-      { transform: 'translate3d(' + (tx * .3).toFixed(1) + 'px,' + (ty * .3).toFixed(1) + 'px,' + Math.max(240, tz * .55).toFixed(1) + 'px) rotateX(-55deg) scale(.5)', opacity: 1, offset: .42 },
-      { transform: end, opacity: 1, offset: .93 },
-      { transform: end, opacity: 0 }
-    ], { duration: 860, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
-    el._fly = an; sfx('paper');
+    MP_LIFT.toCell(el, MP_LIFT.cellOf(wall, host, hx, hy, size), 800); sfx('paper');
     const nth = (d2Fin && d2Fin.ids) ? Math.max(0, d2Fin.ids.indexOf(id)) : 0;
-    setTimeout(() => { if (c) release(c.el); sfx('pin', nth, -.2); }, 800);
+    setTimeout(() => { if (c) release(c.el); sfx('pin', nth, -.2); }, 740);
   }
-  function d2FlyEnd() {                                                        // 收拾：飞行动画撤掉，文书层放回桌面平面
+  function d2FlyEnd(keep) {                                                    // 收拾：飞行动画撤掉，文书层放回桌面平面。keep=还停在墙前的那几份留着(紧接着归档那一飞)
+    let left = 0;
     Object.keys(fileEls).forEach(id => { const el = fileEls[id]; if (!el || !el._fly) return;
-      try { el._fly.cancel(); } catch (e) {} el._fly = null; el.classList.remove('flying'); el.style.transition = ''; el.style.transformOrigin = ''; });
+      if (keep && el._hover) { left++; return; }
+      MP_LIFT.drop(el); });
+    if (left) return;
     if (d2PlaneEl && fileLayer.parentNode === d2WorldEl) {
       fileLayer.classList.remove('fly3d');
       if (d2FlyHome && d2FlyHome.parentNode === d2PlaneEl) d2PlaneEl.insertBefore(fileLayer, d2FlyHome); else d2PlaneEl.appendChild(fileLayer);
@@ -4906,6 +5025,19 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const done = sb.api.steps().filter(s => sbHere(s) && s.doc === id && s.done); if (!done.length) return;
     sbGo(sb.api.pageOf(done[done.length - 1].id));          // 都画过了:翻回画它的那一页(用户 2026-12-11)
   }
+  /* 玩家点到一份文书、它到了最上面:这份里有要画的相貌或地方,画本就从左边滑出来(canon G66)。先画相貌,画完自己翻到地图页。返回有没有要画的。 */
+  function sbWant(id, wait) {
+    if (!D2 || state.phase !== 'spread' || !window.MP_SKETCH || !sbEnsure()) return false;
+    const f = sbDocIds(id).length, m = sb.map ? sb.map.printDoc(smCur(), id) : 0; if (!f && !m) return false;
+    canvas.classList.toggle('sb-has', sbHas()); clearInterval(sbWant.t);
+    if (sb.on) { if (f && sb.view === 'line') sbView('face'); else if (!f) sbView('line'); return true; }
+    const v0 = state.vol, t0 = Date.now() + (wait || 480);      // 等文书翻到最上面站稳了再滑出来
+    sbWant.t = setInterval(() => {
+      if (state.vol !== v0 || !deskIsTop(id) || state.cap[id] || Date.now() > t0 + 6000) { clearInterval(sbWant.t); return; }
+      if (Date.now() < t0 || qb.on || askBusy || visitLock || deskDrag || d2Cam !== 'desk') return;
+      clearInterval(sbWant.t); sb.popped[id] = true; if (f) sb.doc = id; sb.view = f ? 'face' : 'line'; if (!sb.on) sbOpen();
+    }, 80); return true;
+  }
   /* 画本是上翻的:往后翻＝眼下这张从底边掀起来翻到上面去;往前翻＝前面那张从上面落回来盖住。 */
   function sbSheet() {
     const pg = sb.el.querySelector('.sb-page'), cv = pg.querySelector('canvas'), sh = document.createElement('div'); sh.className = 'sb-sheet';
@@ -4933,26 +5065,6 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     sbFlip(i > pg.at, () => { sb.api.page(i); sbPaint(); });
     sb.el.querySelector('.sb-msg').textContent = i < pg.n - 1 ? '前面的一页，只能看，画不上东西。' : '眼下这一页，接着画。';
   }
-  function sbSees(el, id) {                                  // 说相貌的那句话,眼下是不是就在这张卡翻开的这一页上
-    const sc = el.querySelector('.f-scroll') || el, c = sc.getBoundingClientRect(); if (!c.height) return false;
-    const here = MP_SKETCH.STEPS.filter(s => sbHere(s) && s.doc === id), inPg = n => { const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= c.top - 4 && r.top < c.bottom - 8 && getComputedStyle(n).visibility !== 'hidden'; };
-    if (here.some(s => s.see && [...el.querySelectorAll(s.see)].some(inPg))) return true;   // see=不是一句话而是一样东西(信里夹的秋猎图):翻到它那一页就算读到
-    const keys = here.filter(s => !s.see).map(s => s.txt.replace(/[「」]/g, '').slice(0, 4)); if (!keys.length) return false;
-    return [...el.querySelectorAll('p, .qa-a, .f-para, li, div')].some(n => {
-      const t = n.textContent || ''; if (!keys.some(k => t.indexOf(k) >= 0) || [...n.children].some(ch => keys.some(k => (ch.textContent || '').indexOf(k) >= 0) && !/^(SPAN|EM|B|I|MARK)$/.test(ch.tagName))) return false;
-      const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= c.top - 4 && r.top < c.bottom - 8 && getComputedStyle(n).visibility !== 'hidden';
-    });
-  }
-  setInterval(() => {                                        // 读到说相貌的那一页(摊开就看得到,或翻页翻到),画本才自己弹出来;每份只弹头一回
-    if (!D2 || sb.on || qb.on || askBusy || d2Cam !== 'desk' || state.phase !== 'spread' || deskDrag) return;
-    if (!window.MP_SKETCH || !MP_SKETCH.STEPS.some(sbHere)) return;
-    for (const d of DOCS) {
-      const id = d.id, el = fileEls[id];
-      if (sb.popped[id] || !el || el._roll || state.loc[id] !== 'pile' || state.cap[id] || state.off[id]) continue;
-      if (!MP_SKETCH.STEPS.some(s => sbHere(s) && s.doc === id) || !sbDocIds(id).length || !sbSees(el, id)) continue;
-      sb.popped[id] = true; sb.doc = id; sb.view = 'face'; sbOpen(); break;
-    }
-  }, 400);
   function sbSeen(sp) {                                      // 在线人本里翻到了那张图:合上线人本以后画本弹出来(桌上那封信没翻到第二页就贴走的也不落下)
     if (!D2 || !window.MP_SKETCH || sb.popped[ASK_DOC] || !sbDocIds(ASK_DOC).length) return;
     sb.popped[ASK_DOC] = true; sb.doc = ASK_DOC;
@@ -4963,7 +5075,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       const d = DOCS.find(x => state.loc[x.id] === 'pile' && !state.cap[x.id] && !state.off[x.id] && sbDocIds(x.id).length); if (d) sb.doc = d.id;
       else { const g = sb.api.steps().find(s => sbHere(s) && !s.done && s.doc && state.loc[s.doc] !== 'pile'); if (g) sb.doc = g.doc; }   // 那份文书已经不在桌上了(线人的信贴进了本子):照样能画,不至于卡住结卷
     }
-    const ids = sb.doc ? sbDocIds(sb.doc) : []; sb.api.focus(ids);
+    const ids = sb.doc ? sbDocIds(sb.doc) : []; sb.api.focus(ids); if (sb.on && ids.length) sb.owe = true;
     const nd = ids.length ? sb.api.need(ids) : {};
     sb.el.querySelector('.sb-msg').textContent = ids.length ? (nd.eraser && !nd.pen ? '这一处和画上的对不上，拿橡皮把它擦掉。' : '文书里说的是哪里，就到纸上哪里落笔。') : (sbVolLeft() ? '先去读文书。' : '眼下没有要画的。');
     sbPaint();
@@ -4990,7 +5102,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   const bookDesk = () => !!(D2 || (DESK2_ON && isMap()));   // 两本本子(画本、线人本)能翻看的卷:普通桌面卷,加上地图卷(桌子是同一张,只是不归档)
   const smAny = () => !!(sb.map && sb.map.has());           // 地图页上有没有东西(印了浅痕就算)
   const sbFace = () => !!(window.MP_SKETCH && MP_SKETCH.STEPS.some(sbAvail));
-  const sbHas = () => !!(bookDesk() && window.MP_SKETCH && (sbFace() || smAny()));
+  const sbHas = () => !!(bookDesk() && window.MP_SKETCH);   // 「画本」签常驻(canon G67):还没画过东西也能翻开
   function sbEnsure() {
     if (sb.el || !d2PlaneEl || !d2WorldEl || !window.MP_SKETCH) return !!sb.el;
     const sh = sb.shelf = document.createElement('div'); sh.id = 'sShelf'; d2WorldEl.insertBefore(sh, d2PlaneEl);
@@ -5006,11 +5118,18 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       canvas: cvEl, pen: pen, eraser: rub, tray: b.querySelector('.sb-tray'), capture: true, saved: sv, avail: sbAvail,
       block: () => sb.view === 'line', onTake: () => sbMsg(),
       onStroke: (a, c) => { if (!sb.map) return; const n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 8)); for (let i = 1; i <= n; i++) sb.map.stroke((a[0] + (c[0] - a[0]) * i / n) * 546 / 620, (a[1] + (c[1] - a[1]) * i / n) * 704 / 800); },   // 画本的画布是 620×800,地图页按 546×704 算
-      say: tx => { msg.textContent = tx; },
+      say: tx => { if (sb.view !== 'line') msg.textContent = tx; },
       onTurn: () => { if (sb.on) sbFlip(true); },             // 一页画完:眼下这张掀上去,露出新的一页
-      onSteps: () => { if (!sb.api) return; if (sb.on) { sbPaint(); try { sbCueIdx(); } catch (e) {} } if (!sbVolLeft()) { judgeSay(''); try { gate1Schedule(); } catch (e) {} } },
+      onSteps: () => { if (!sb.api) return; if (sb.on && sb.view === 'face' && sb.doc && sb.map && !sbDocIds(sb.doc).length && sb.map.printDoc(smCur(), sb.doc)) { const d0 = sb.doc; clearTimeout(sb.turnT); sb.turnT = setTimeout(() => { if (sb.on && sb.view === 'face' && sb.doc === d0 && !sbDocIds(d0).length) sbView('line'); }, 1500); }   // 这份的相貌画完了、还有地方没描:翻到地图页
+        if (sb.on) { sbPaint(); try { sbCueIdx(); } catch (e) {} } sbAuto(); if (!sbVolLeft()) { judgeSay(''); try { gate1Schedule(); } catch (e) {} } },
       onSave: o => { try { localStorage.setItem(SB_KEY, JSON.stringify(o)); } catch (e) {} },
       scale: () => cvEl.getBoundingClientRect().width / 546,
+      autoPen: e => {                                       // 鼠标移到纸面上、这一页又有要画的:光标自己变成整支钢笔。要先擦的那句不拿笔,橡皮会自己晃
+        if (!sb.on || d2WorldEl.classList.contains('panning') || sb.smPen) return false;
+        if (e && !(e.target && e.target.closest && e.target.closest('#sBook .sb-page') && !e.target.closest('.sm-dog, .sb-over'))) return false;
+        if (sb.view === 'line') return !!sb.map && !sb.map.busy() && sb.map.leftHere() > 0;
+        const pg = sb.api.pages(); if (pg.at < pg.n - 1) return false; const nd = sb.api.need(sb.doc ? sbDocIds(sb.doc) : []); return nd.pen;
+      },
       inside: el => !!(el && el.closest && el.closest('#sBook')),
       penRest: (r, k) => 'translate(' + (r.left + 14 * k) + 'px,' + (r.top + 34 * k) + 'px) rotate(-33deg) scale(' + (.8 * k) + ')',
       rubRest: (r, k) => 'translate(' + (r.left + 262 * k) + 'px,' + (r.top + 12 * k) + 'px) rotate(-8deg) scale(' + k + ')'
@@ -5018,7 +5137,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     let msv = null; try { msv = JSON.parse(localStorage.getItem(SM_KEY) || 'null'); } catch (e) {}
     sb.map = window.MP_SMAP ? MP_SMAP.mount({ host: b.querySelector('.sb-page'), saved: msv,
       onSave: o => { try { localStorage.setItem(SM_KEY, JSON.stringify(o)); } catch (e) {} },
-      onChange: () => { canvas.classList.toggle('sb-has', sbHas()); if (sb.on) { sbMsg(); sbCueIdx(); } },
+      onChange: () => { canvas.classList.toggle('sb-has', sbHas()); if (sb.on) { sbMsg(); sbCueIdx(); if (sb.map && sb.map.left()) sb.owe = true; sbAuto(); } },
       penAt: (x, y) => { if (!sb.smPen) { sb.smPen = true; sb.api.putBack(); pen.classList.remove('rest'); } const k = cvEl.getBoundingClientRect().width / 546; pen.style.transform = 'translate(' + (x - 11.7 * k) + 'px,' + (y - 12.7 * k) + 'px) scale(' + k + ')'; },   // 批注由系统接管钢笔来写
       penDone: () => { sb.smPen = false; if (sb.api) sb.api.putBack(); } }) : null;
     try { if (window.MP_HUNT) MP_HUNT.setFace(sb.api.still({ body: 'd', hair: 'd', face: 'd', beard: 'd', eyes: 'd', mark: 'd' })); } catch (e) {}   // 秋猎图里那张年轻的脸:画本的脸,去掉皱纹
@@ -5043,23 +5162,39 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      用 CSS Custom Highlight(只给文字范围上色,不改文书的 DOM——词条、翻页、钢笔划线都不受影响);文书重画、翻页后每一拍重新找一遍。 */
   const sbHL = (window.CSS && CSS.highlights && window.Highlight) ? new Highlight() : null;
   if (sbHL) CSS.highlights.set('sb-trace', sbHL);
+  const sbLit = {};                                         // 每一句眼下亮到第几个字:跟着画的进度一个字一个字往前亮
+  function sbTurnTo(el, r, card) {                           // 这一句不在眼前这一页:文书缓缓翻过去。返回 true=就在眼前,可以亮
+    const sc = r.startContainer.parentElement && r.startContainer.parentElement.closest('.f-scroll'); if (!sc || !sc.__pages || sc.__pages.length < 2 || !window.MPPager) return true;
+    const c = sc.getBoundingClientRect(), q = r.getClientRects()[0]; if (!q || !c.height) return true;
+    const y = (q.top + q.height / 2 - c.top) / ((c.height / sc.offsetHeight) || 1) + sc.scrollTop; let pg = 0; for (let i = sc.__pages.length - 1; i >= 0; i--) if (y >= sc.__pages[i]) { pg = i; break; }
+    if (pg === (sc.__idx || 0)) return !sc.__turning; if (sc.__turning) return false;
+    sc.__turning = 1; sc.style.transition = 'opacity .42s ease'; sc.style.opacity = '0'; sfx('pageTurn');
+    setTimeout(() => { sc.__turning = 0; MPPager.show(el, pg); sc.__turning = 1; sc.style.opacity = '1'; setTimeout(() => { sc.style.transition = ''; sc.__turning = 0; }, 460); }, 440);
+    return false;
+  }
   function sbTrace() {
     if (!sbHL) return; sbHL.clear();
-    if (!D2 || !sb.api || !window.MP_SKETCH || state.phase !== 'spread') return;
-    sb.api.steps().forEach(s => {
-      if (!sbHere(s) || !s.doc || !s.txt) return; const st = MP_SKETCH.STEPS.find(x => x.id === s.id); if (!st || st.see) return;
-      const el = fileEls[s.doc]; if (!el) return;
-      const key = s.txt.replace(/[「」]/g, ''), k = s.done ? key.length : Math.floor(sb.api.progress(s.id) * key.length); if (k <= 0) return;
-      const root = el.querySelector('.f-scroll') || el, tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = []; let all = '', n;
+    if (!D2 || !sb.api || !window.MP_SKETCH || state.phase !== 'spread') { Object.keys(sbLit).forEach(k => delete sbLit[k]); return; }
+    const L = []; sb.api.steps().forEach(s => { if (sbHere(s) && s.doc) { const st = MP_SKETCH.STEPS.find(x => x.id === s.id); if (st) L.push({ id: s.id, doc: s.doc, txt: s.txt || '', see: st.see, p: s.done ? 1 : sb.api.progress(s.id) }); } });
+    if (sb.map) L.push.apply(L, sb.map.traces(smCur()));
+    L.forEach(s => {
+      const el = fileEls[s.doc], lk = state.vol + s.id; if (!el) return;
+      const key = s.txt.replace(/[「」]/g, ''), to = s.p >= 1 ? key.length : Math.floor(s.p * key.length);
+      if (sbLit[lk] == null) sbLit[lk] = s.p >= 1 ? to : 0;    // 读档进来已经画完的:整句直接亮着
+      if (state.loc[s.doc] !== 'pile' || state.cap[s.doc]) { sbLit[lk] = to; return; }
+      const live = sb.on && deskIsTop(s.doc);
+      if (s.see) { const im = el.querySelector(s.see); if (im && live && s.p > 0 && s.p < 1) { const r = document.createRange(); r.selectNode(im); sbTurnTo(el, r); } return; }   // 对着的是图不是字:翻到有图的那一页
+      if (to <= 0 && sbLit[lk] <= 0) return;
+      const root = el.querySelector('.file-inner') || el, tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = []; let all = '', n;
       while ((n = tw.nextNode())) { nodes.push([n, all.length]); all += n.nodeValue; }
       const at = (off) => { for (let i = nodes.length - 1; i >= 0; i--) if (nodes[i][1] <= off) return [nodes[i][0], off - nodes[i][1]]; return null; };
-      for (let i = all.indexOf(key); i >= 0; i = all.indexOf(key, i + key.length)) {
-        const a = at(i), b = at(i + k - 1); if (!a || !b) continue;
-        try { const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); sbHL.add(r); } catch (e) {}
-      }
+      const rg = (i, k) => { const a = at(i), b = at(i + k - 1); if (!a || !b) return null; try { const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1] + 1); return r; } catch (e) { return null; } };
+      const hits = []; for (let i = all.indexOf(key); i >= 0 && key; i = all.indexOf(key, i + key.length)) hits.push(i); if (!hits.length) return;
+      if (sbLit[lk] < to) { const r0 = live ? rg(hits[0], 1) : null; if (!r0 || sbTurnTo(el, r0)) sbLit[lk]++; }
+      if (sbLit[lk] > 0) hits.forEach(i => { const r = rg(i, Math.min(sbLit[lk], key.length)); if (r) sbHL.add(r); });
     });
   }
-  setInterval(sbTrace, 120);
+  setInterval(sbTrace, 60);
   /* 画本翻在哪一部分:face=画像(原来的几页),line=地图「沿线」页。没有内容的那一部分,索引签不露出来。 */
   function sbView(v) {
     if (!sb.el) return; const fOk = sbFace(), mOk = smAny();
@@ -5076,15 +5211,11 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   function sbCueIdx() { if (!sb.el) return; let f = 0, m = 0; try { f = sbVolLeft(); } catch (e) {} m = sb.map ? sb.map.left() : 0;
     sb.el.querySelectorAll('.sb-idx span').forEach(n => n.classList.toggle('cue', n.dataset.v === 'line' && sb.view !== 'line' && m > 0));
     if (sb.tab) sb.tab.classList.toggle('cue', sb.on && sb.view === 'line' && f > 0); }
-  function sbMsg() { if (!sb.el || sb.view !== 'line' || !sb.map) return; sb.el.querySelector('.sb-msg').textContent = sb.map.busy() ? '' : sb.map.leftHere() ? '拿笔沿着纸上的浅痕描。' : sb.map.left() ? '另一页还有要描的，点页脚的折角翻过去。' : '眼下没有要描的。'; }
-  /* 这一卷的文书全部上架:把这一卷的浅痕印上,画本翻到地图页弹出来(时机有意和人像页不同;没描完不卡结卷)。来人照常来,不等。 */
+  function sbMsg() { if (!sb.el || sb.view !== 'line' || !sb.map) return; if (sb.on && sb.map.leftHere()) sb.owe = true; sb.el.querySelector('.sb-msg').textContent = sb.map.busy() ? '' : sb.map.leftHere() ? '拿笔沿着纸上的浅痕描。' : sb.map.left() ? '另一页还有要描的，点页脚的折角翻过去。' : '眼下没有要描的。'; }
+  /* 这一卷的文书全部上架:原文里没有对应句子的那几处直接印好,不弹画本(canon G66;要描的那些由 sbWant 在点到文书时带出来) */
   function smPop() {
     if (!D2 || !window.MP_SMAP || state.phase !== 'spread' || !labAllDocked()) return;
-    if (!sbEnsure() || !sb.map || (!sb.map.due(smCur()) && !sb.smOwed)) return;
-    sb.smOwed = false; sb.map.print(smCur()); canvas.classList.toggle('sb-has', sbHas());
-    const v0 = state.vol; clearInterval(smPop.t);
-    smPop.t = setInterval(() => { if (state.vol !== v0) { clearInterval(smPop.t); return; } if (qb.on || askBusy || d2Cam !== 'desk' || deskDrag || visitLock) return; clearInterval(smPop.t); if (sb.on && sb.view !== 'line' && sbFace()) { sbView('face'); return; }   // 正开着画本画人像:不抢着翻到地图页,「沿线」签上点个记号
-      sb.view = 'line'; if (!sb.on) sbOpen(); else sbView('line'); }, 300);
+    if (!sbEnsure() || !sb.map) return; if (sb.map.printFree(smCur())) canvas.classList.toggle('sb-has', sbHas());
   }
   function sbPaint() {                                        // 页码:换过妆造才有第二页
     if (!sb.el || !sb.api) return;
@@ -5100,8 +5231,20 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     sb.api.setAvail(sbAvail); sb.api.open(); sfx('pageTurn');
     sbFocus(); sbView(sb.view || 'face');
   }
+  /* 一份文书里要画的都画完了:画本自己收回去,等玩家点到下一份有描述的文书再出来(canon G67)。
+     sb.owe=这回打开以后确实有要画的;玩家自己翻开来看的不收。 */
+  function sbAuto() {
+    clearTimeout(sb.autoT); if (!sb.on || !sb.owe) return;
+    sb.autoT = setTimeout(() => {
+      if (!sb.on || !sb.owe || (sb.map && sb.map.busy())) return;
+      if (sb.map && sb.view === 'line' && sb.map.left()) { if (!sb.map.leftHere()) sb.map.show(true); return; }   // 另一页地图上还有要描的:翻过去
+      if (sb.doc && sbDocIds(sb.doc).length) return;
+      if (sb.view === 'face' && sb.doc && sb.map && sb.map.printDoc(smCur(), sb.doc)) { sbView('line'); return; }
+      sbClose();
+    }, 1600);
+  }
   function sbClose() {
-    if (!sb.on) return; sb.on = false; if (sb.map) sb.map.show(false); sb.api.close(); canvas.classList.remove('sb-on'); sbTabTxt(); if (sb.tab) sb.tab.classList.remove('cue');
+    if (!sb.on) return; sb.on = false; sb.owe = false; clearTimeout(sb.autoT); if (sb.map) sb.map.show(false); sb.api.close(); canvas.classList.remove('sb-on'); sbTabTxt(); if (sb.tab) sb.tab.classList.remove('cue');
     d2WorldEl.classList.add('panning'); d2WorldEl.classList.remove('panl'); clearTimeout(sbOpen.t); sbOpen.t = setTimeout(() => { if (d2WorldEl) d2WorldEl.classList.remove('panning'); }, 720);
   }
   canvas.addEventListener('click', e => {                    // 镜头移到左边时:点右边的桌面=合上本子移回来
@@ -5167,7 +5310,13 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       d2Snap(() => { if (d2Cam === 'left') d2LookSide('left', false, true); else if (d2Cam !== 'desk') d2Look(false, true); });
       canvas.classList.remove('wp-on', 'wp-dream'); if (onDone) onDone(); setTimeout(() => wpBlack(false, 900), 250);
     });
-    const play = have => { if (dead) return; MP_WINPLAY.start(data, { canvas, doc: docOf, have, off, onDone: () => { wpCtl = null; finish(); } }); };
+    const play = have => { if (dead) return; MP_WINPLAY.start(data, { canvas, doc: docOf, have, off,
+      vols: VOLUMES.map((v, i) => ({ no: '卷' + '一二三四五'[i], docs: (v.docs || []).filter(d => (v.correct || {})[d.id] !== 'reject').map(d => ({ id: d.id, title: titleOf(d) })) })),          // 宗一:窗下黑洞里的柜子,本宗入了簿的文书都在(弃置的不在)
+      card: (vi, id) => { const d = (VOLUMES[vi].docs || []).find(x => x.id === id); if (!d) return null; const c = document.createElement('div');
+        c.className = 'file in-read desk ' + (d.kind === 'ticket' ? 'card-ticket' : 'card-letter') + ' k-' + d.kind + ' doc-' + d.id; c.innerHTML = cardInnerHTML(d);
+        c.style.cssText = 'position:relative;left:0;top:0;width:' + DCARD_W + 'px;height:auto;transform:none;transition:none;pointer-events:none;';
+        const a = c.querySelector('.file-inner'), b = c.querySelector('.f-scroll'); if (a) a.style.cssText = 'position:relative;inset:auto;height:auto;overflow:visible;'; if (b) b.style.cssText = 'flex:none;max-height:none;height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none;'; return c; },
+      onDone: () => { wpCtl = null; finish(); } }); };
     /* 调试面板:跳步=替玩家填一步(墙上收摘抄条那一段=一键收齐);速通本卷=整出格子戏不演了,直接黑场醒来,接后面正常的转场换宗 */
     wpCtl = {
       step: () => { const all = document.querySelector('#wpCollect .wc-all'); if (all && !all.disabled) { all.click(); return 'collect'; } return MP_WINPLAY.busy() ? MP_WINPLAY.step() : 'wait'; },
@@ -6063,8 +6212,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (isBook()) { if (!restored) { state.phase = 'spread'; DOCS.forEach(d => { state.loc[d.id] = 'bundle'; }); } mbMount(); }
     map3dMount();   // 册子版地图卷：没有「拆封」，进卷即可翻册子
     askBusy = false; qbClose(); canvas.classList.toggle('qb-has', bookDesk() && askOn()); if (bookDesk() && askOn()) qbEnsure();
-    sbClose(); sb.doc = null; sb.popped = {}; clearInterval(smPop.t);
-    if (bookDesk() && window.MP_SMAP && sbEnsure() && sb.map && sb.map.sync(smCur())) sb.smOwed = true;   // 地图页:前面各卷的浅痕补上;地图卷带来的直接在页上
+    sbClose(); sb.doc = null; sb.popped = {}; clearInterval(sbWant.t);
+    if (bookDesk() && window.MP_SMAP && sbEnsure() && sb.map && sb.map) sb.map.sync(smCur());   // 地图页:前面各卷没描的浅痕补上;地图卷带来的、没有原文句子的直接在页上
     canvas.classList.toggle('sb-has', sbHas()); if (sbHas()) sbEnsure();
     if (restored && D2) setTimeout(() => { if (state.vol === i) gate2Schedule(); }, 1500);
     setTimeout(() => { if (state.vol === i) { labSync(); labCheck(); } }, 60);   // 标签:文书没收齐就先不摆出来   // 疑点早已贴对(上次停在写信途中):自动接着走
@@ -6132,7 +6281,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     /* 调试钩子(供 archive.html 的「调试·跳宗」面板):速通=当前卷直接封缄→过场→下一卷，不必解谜。 */
     window.__mpDev = {
       ask: function (cb) { askCompose(state.vol, cb || function () {}); },   // 调试:直接打开本卷给线人的信
-      sm: function () { sbEnsure(); return sb.map; }, smSeed: function (cur) { if (!sbEnsure() || !sb.map) return false; sb.map.seed(cur); sb.smOwed = false; canvas.classList.toggle('sb-has', sbHas()); try { sbCueIdx(); sbMsg(); } catch (e) {} return true; },   // 跳宗/跳卷:前面各卷的地图都算描完
+      sm: function () { sbEnsure(); return sb.map; }, smSeed: function (cur) { if (!sbEnsure() || !sb.map) return false; sb.map.seed(cur); canvas.classList.toggle('sb-has', sbHas()); try { sbCueIdx(); sbMsg(); } catch (e) {} return true; },   // 跳宗/跳卷:前面各卷的地图都算描完
       smView: function (v) { sbView(v); return sb.view; },
       sb: { open: function () { sbOpen(); }, close: function () { sbClose(); }, api: function () { sbEnsure(); return sb.api; }, on: function () { return sb.on; } },
       qb: { dock: function () { askEnsureDocked(); render(); }, out: function () { capToggle(ASK_DOC); }, open: function (i, pan) { qbOpen(i, pan); }, close: function () { qbClose(); }, info: function () { return { on: qb.on, pan: qb.pan, idx: qb.idx, n: qbSpreads().length, ref: qbCurRef(), can: qbCanPaste(), store: qbLoad() }; } },   // 调试:问本子
@@ -6206,6 +6355,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
             return 'wait';
           }
           const jobs = [];
+          if (tornLeft()) { const ids = NODES.filter(n => !torn.done[n.id]).map(n => n.id); if (!state.labOut) { ids.forEach(x => tornJoin(x, true)); } else { run(ids.map(x => () => tornJoin(x)), 420, () => {}); return 'torn'; } }   // 撕破的标签:先替玩家拼好
           ARCHIVE_NODES.forEach(n => { const id = (DOCS.find(d => CORRECT[d.id] === n.entry) || {}).id;
             if (id && state.cellFill[n.id] !== id) jobs.push(() => stringAttach(n.id, id)); });
           if (!jobs.length) {
@@ -6394,7 +6544,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         // 好让「眼睑张开(睁眼)」这段眨眼过渡露出来(旧 520ms 会把整段睁眼盖住＝卷四缺了眨眼过渡)；撤幕后底下是过场黑场，不会露桌面。
         if (_bo) setTimeout(() => { _bo.classList.remove('show'); _bo.style.transition = ''; }, 120);
       };
-      if (!_rrRet && DESK2_ON && window.EventBook) {                     // 沙盘封缄回来：先抬头看墙(本卷新件入簿)，再播卷末过场
+      let _filed = false; try { _filed = sessionStorage.getItem('mp_sb_filed') === '1'; sessionStorage.removeItem('mp_sb_filed'); } catch (e) {} if (_filed) ebOff(true);   // 文书在沙盘页已经当着玩家的面入了簿:不再抬一遍墙
+      if (!_rrRet && !_filed && DESK2_ON && window.EventBook) {                     // 沙盘封缄回来：先抬头看墙(本卷新件入簿)，再播卷末过场
         if (_bo) { _bo.classList.remove('show'); _bo.style.transition = ''; }  // wallSettle 自带黑场
         setTimeout(() => wallSettle(pend, startInter), 120);
       } else setTimeout(startInter, 200);

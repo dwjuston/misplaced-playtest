@@ -61,6 +61,8 @@
     vestibule: function () { return bg('<path opacity=".5" fill-rule="evenodd" d="M-10 60 H130 V262 H-10 Z M40 96 H104 V250 H40 Z"/><g opacity=".75"><path d="M130 250 H360 V262 H130 Z M130 176 H360 V184 H130 Z"/><path d="M176 180 h7 v72 h-7z M226 180 h7 v72 h-7z M276 180 h7 v72 h-7z M326 180 h7 v72 h-7z M352 150 h8 v102 h-8z"/></g>'); },
     bridge: function () { return bg('<path opacity=".65" fill-rule="evenodd" d="M0 150 H430 V262 H0 Z M26 262 V214 A44 44 0 0 1 114 214 V262 Z M170 262 V214 A44 44 0 0 1 258 214 V262 Z M314 262 V214 A44 44 0 0 1 402 214 V262 Z"/><path opacity=".8" fill-rule="evenodd" d="M30 100 H400 V150 H30 Z M52 112 H92 V134 H52 Z M112 112 H152 V134 H112 Z M172 112 H212 V134 H172 Z M232 112 H272 V134 H232 Z M292 112 H332 V134 H292 Z"/>'); }
   };
+  /* 宗一巴勒莫站:五号包厢里头——两排座椅、敞着的窗,座椅、门侧、窗框上的血迹(站务记事) */
+  SETS.blood = function () { return bg('<path opacity=".4" fill-rule="evenodd" d="M0 0 H430 V262 H0 Z M150 54 H280 V156 H150 Z"/><path opacity=".75" d="M0 150 H44 V206 H120 V262 H0 Z M430 150 H386 V206 H310 V262 H430 Z"/><path opacity=".6" d="M142 46 H288 V54 H142 Z M142 156 H288 V164 H142 Z M142 46 H150 V164 H142 Z M280 46 H288 V164 H280 Z"/>').replace('</svg>', '<g fill="#8e1f16" opacity=".88"><path d="M62 206 q10 -8 26 -3 q16 4 22 3 q-2 10 -8 9 q-3 16 -6 1 q-8 4 -14 0 q-4 22 -8 1 q-10 1 -12 -11 Z"/><path d="M232 158 q16 -7 34 0 q-4 8 -9 6 q-2 24 -6 2 q-12 3 -19 -8 Z"/><path d="M372 96 q9 -4 11 8 q-1 12 -6 14 q-1 18 -4 1 q-7 -9 -1 -23 Z"/><circle cx="128" cy="226" r="3"/><circle cx="140" cy="238" r="4"/><circle cx="300" cy="186" r="3"/><circle cx="270" cy="196" r="2.6"/></g></svg>'); };
   /* 宗四摆放版:柜台、主管办公室、经纪人事务所、出纳处、竞选事务处、账桌 */
   SETS.counter = function () { return bg('<path opacity=".45" d="M0 0 H430 V40 H0 Z"/><g opacity=".6"><path d="M0 172 H430 V190 H0 Z"/><path d="M0 190 H430 V262 H0 Z" opacity=".7"/></g><g opacity=".55" fill="none" stroke="' + INK + '" stroke-width="5"><path d="M30 40 V172 M90 40 V172 M150 40 V172 M210 40 V172 M270 40 V172 M330 40 V172 M390 40 V172"/><path d="M0 96 H430"/></g>'); };
   SETS.office = function () { return bg('<path opacity=".4" fill-rule="evenodd" d="M250 30 H400 V150 H250 Z M262 42 H319 V138 H262 Z M331 42 H388 V138 H331 Z"/><path opacity=".7" d="M40 196 H330 V214 H40 Z M56 214 H76 V262 H56 Z M294 214 H314 V262 H294 Z"/><path opacity=".5" d="M60 60 H150 V160 H60 Z"/><path opacity=".85" d="M150 180 h46 v16 h-46z"/>'); };
@@ -150,6 +152,7 @@
     '.wh-all:disabled{opacity:0}' +
     '.wh-rise{position:absolute;top:860px;transform:translate(-50%,0);padding:3px 14px;font-size:22px;white-space:nowrap;color:#fff3c8;text-shadow:0 0 12px #ffb040,0 0 4px #ff7a20,0 1px 2px #000;opacity:0;animation:wh-rise 4.6s linear forwards;pointer-events:none}' +
     '@keyframes wh-rise{0%{opacity:0;transform:translate(-50%,40px) scale(.7);animation-timing-function:ease-out}10%{opacity:1}46%{opacity:1;transform:translate(-50%,var(--up,-420px)) scale(1);animation-timing-function:ease-in}100%{opacity:1;transform:translate(1500px,calc(var(--up,-420px) - 60px)) scale(1)}}' +
+    '.wh-rise.man{text-align:center;font-size:20px}.wh-rise.man svg{display:block;height:150px;margin:0 auto 4px;filter:drop-shadow(0 0 1px #ffdf9a) drop-shadow(0 0 3px #ffb04a) drop-shadow(0 0 14px rgba(255,130,30,.9))}' +
     '#wpUI.nodocs .wp-docs{display:none}' +
     '#wpUI.nodocs .wp-pieces{background:none;border:0;justify-content:center;gap:18px 40px;padding:26px 60px 0}#wpUI.nodocs .wp-pieces>h5{display:none}' +
     '.wp-tok.fire{width:auto;height:auto;padding:4px 6px;background:none;box-shadow:none;border-radius:0;animation:none}.wp-tok.fire svg{display:none}' +
@@ -827,8 +830,8 @@
             if (w.MP_WINDOW && w.MP_WINDOW.flare) w.MP_WINDOW.flare();
             if (!pp.id) return;
             data.picks.filter(function (p) { return p.doc === pp.id; }).map(function (p) { return p.piece; }).filter(function (id) { return out.indexOf(id) < 0; }).forEach(function (id, m, arr) {
-              out.push(id); var s = document.createElement('div'); s.className = 'wh-rise'; s.textContent = L(data.pieces[id].name);
-              s.style.left = (960 + (m - (arr.length - 1) / 2) * 190 + (Math.random() * 60 - 30)) + 'px'; s.style.animationDelay = (m * 0.18) + 's'; s.style.setProperty('--up', -(300 + Math.random() * 300) + 'px'); ui.appendChild(s);
+              out.push(id); var s = document.createElement('div'); s.className = 'wh-rise'; s.textContent = L(data.pieces[id].name); if (data.mode === 'line') { s.classList.add('man'); s.insertAdjacentHTML('afterbegin', kit.art(data, id)); }   // 宗一:烧出来的是人
+              s.style.left = (data.mode === 'line' ? 960 + (out.length - 4) * 170 : 960 + (m - (arr.length - 1) / 2) * 190 + (Math.random() * 60 - 30)) + 'px'; s.style.animationDelay = (m * 0.18) + 's'; s.style.setProperty('--up', -(300 + Math.random() * 300) + 'px'); ui.appendChild(s);
               setTimeout(function () { s.remove(); }, 4700 + m * 180);
             });
           }, 760));
@@ -872,7 +875,9 @@
   }
 
   /* ---------- 开演 / 收场 ---------- */
+  var LINE = function () { return w.MP_WINLINE && w.MP_WINLINE.active() ? w.MP_WINLINE : null; };   // 宗一那套(窗上的铁路)在 window-line.js
   function start(data, opts) {
+    if (data.mode === 'line') { stop(); w.MP_WINLINE.start(data, opts); return; }
     stop(); css(); opts = opts || {};
     var canvas = opts.canvas || document.getElementById('canvas'); if (!canvas || !w.MP_WINDOW) { if (opts.onDone) opts.onDone(); return; }
     var TABM = data.mode === 'tableau';
@@ -939,6 +944,7 @@
   function devStep() {
     if (H && H.now) { H.now(); return 'dream'; }
     if (H) { var hb = H.ui.querySelector('.wh-all'); if (hb && hb.style.display !== 'none' && !hb.disabled) { hb.click(); return 'burn'; } return 'wait'; }
+    if (LINE()) return LINE().step();
     if (!S) return false;
     if (S.fin && S.afterPaper) { S.ui.querySelector('.wp-shut').click(); return 'next'; }
     if (S.fin) { var nb = S.ui.querySelector('.wp-next'); if (nb && nb.classList.contains('on')) { nb.click(); return 'next'; } return 'wait'; }
@@ -958,7 +964,9 @@
     }
     return 'wait';
   }
-  w.MP_WINPLAY = { smoke: smoke, hearth: hearth, start: start, stop: function () { hearthStop(); stop(); }, active: function () { return !!S; }, busy: function () { return !!(S || H); }, step: devStep,
+  /* 借给 window-line.js:人偶、布景、样式 */
+  var kit = { css: css, art: function (data, id) { var p = data.pieces[id] || {}; return ART[p.art || id] ? ART[p.art || id]() : ''; }, set: function (n) { return SETS[n] ? SETS[n]() : ''; } };
+  w.MP_WINPLAY = { kit: kit, smoke: smoke, hearth: hearth, start: start, stop: function () { hearthStop(); stop(); if (w.MP_WINLINE) w.MP_WINLINE.stop(); }, active: function () { return !!(S || LINE()); }, busy: function () { return !!(S || H || LINE()); }, step: devStep,
     /* 调试用:把所有东西直接取齐并摆对 */
     solve: function () { if (!S) return; if (S.tab) { liveSteps().forEach(function (st) { if (!S.flags[st.flag]) { if (S.have.indexOf(st.piece) < 0) S.have.push(st.piece); S.fin = false; toss(st.spot, st.piece); } }); return; } S.data.panes.forEach(function (d, i) { if (S.panes[i].done) return; S.panes[i].time = d.time; S.panes[i].items = d.items.slice(); drawPane(i); check(i); }); } };
 })(window);

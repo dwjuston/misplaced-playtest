@@ -175,14 +175,32 @@
   .eb-wall.casel .eb-mx{position:absolute;left:0;right:.62%;top:5.3%;bottom:3.53%;width:auto}
   .eb-wall.casel .eb-corner{border:0;font-size:0}
   .eb-wall.casel .eb-th{align-self:center;justify-self:center;width:104px;height:22px;min-height:0;padding:0;border:0;border-radius:2px;font-size:13px;line-height:22px;white-space:nowrap;overflow:hidden;display:block;text-align:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .eb-wall.casel .eb-no{font-style:normal;font-family:'Times New Roman',serif;font-weight:700;letter-spacing:0}
+  .eb-wall.casel .eb-th .eb-no{margin-right:5px;font-size:14px}
+  .eb-wall.casel .eb-no0{align-self:center;justify-self:center;font-size:14px;line-height:22px;color:#3a2408}
+  .eb-wall.casel .eb-rail .eb-no{position:absolute;left:0;right:0;bottom:calc(50% + 15px);text-align:center;font-size:17px;line-height:1;color:#f0dcae;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+  .eb-index{position:absolute;left:66px;top:300px;width:240px;height:330px;box-sizing:border-box;padding:46px 26px 20px;background:linear-gradient(170deg,#f6ecd2,#e2cf9f);box-shadow:0 10px 16px rgba(0,0,0,.5);transform:rotate(-1.6deg);cursor:pointer;pointer-events:auto;transition:transform .2s ease,box-shadow .2s ease}
+  .eb-index:hover{transform:rotate(-1.6deg) translateY(-6px);box-shadow:0 18px 22px rgba(0,0,0,.5)}
+  .eb-index::before{content:"";position:absolute;left:50%;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f7e3a0,#9a7424 70%);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+  .eb-index b{display:block;text-align:center;font:700 36px/1.2 var(--fam-ui,"Songti SC",serif);letter-spacing:4px;text-indent:4px;color:#3a2610;margin-bottom:20px;white-space:nowrap}
+  .eb-index i{display:block;height:3px;margin:0 0 20px;background:linear-gradient(90deg,rgba(74,50,24,.5) 0 66%,transparent 66% 78%,rgba(122,48,34,.7) 78%)}
+  .eb-index i:nth-of-type(3n){background:linear-gradient(90deg,rgba(74,50,24,.5) 0 48%,transparent 48% 78%,rgba(122,48,34,.7) 78%)}
+  #eb-modal .eb-idxb{white-space:normal;padding:10px 40px 30px;line-height:1.5}
+  #eb-modal .eb-idxb h3{margin:22px 0 6px;padding-bottom:6px;border-bottom:1.5px solid var(--gold);font-size:22px;letter-spacing:2px}
+  #eb-modal .eb-idxb h4{margin:14px 0 4px;font-size:17px;color:#7a3022;letter-spacing:1px}
+  #eb-modal .eb-idxb p{display:flex;align-items:baseline;margin:0;padding:3px 0 3px 1em;font-size:18px}
+  #eb-modal .eb-idxb u{flex:1;min-width:24px;margin:0 8px;border-bottom:2px dotted rgba(106,90,68,.55);text-decoration:none}
+  #eb-modal .eb-idxb em{flex:none;font-style:normal;font-family:"Times New Roman","Songti SC",serif;font-weight:700;color:#3a2610}
+  #eb-modal .eb-idxb em.lo{font-weight:400;font-size:16px;color:var(--ink-soft)}
   .eb-wall.casel .eb-rail{position:relative;border:0;min-height:0;padding:0;justify-content:center;transform:translateX(5px)}
   .eb-wall.casel .eb-rail b{font-size:15px;color:#3a2408;line-height:1}
   .eb-wall.casel .eb-rail span{position:absolute;left:0;right:0;top:calc(50% + 17px);text-align:center;font-size:10px;color:#e8c98a}
-  .eb-wall.casel .eb-cell{border:0;background:none;min-height:0;padding:4px 12px 8px 8px;gap:2px 4px;align-content:flex-end;justify-content:center;overflow:visible}
+  .eb-wall.casel .eb-cell{border:0;background:none;min-height:0;padding:4px 7px 8px 5px;gap:2px 4px;align-content:flex-end;justify-content:center;overflow:visible}
   .eb-wall.casel .eb-cell.eb-cell-fresh,.eb-wall.casel .eb-cell.eb-open{background:rgba(224,185,74,.14);box-shadow:inset 0 0 0 2px rgba(224,185,74,.55)}
   .eb-wall.casel .eb-chip{width:92px;height:78px;border:0;border-radius:0;box-shadow:none;overflow:visible;background:url(assets/bundle_thin.png) center/135% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
   .eb-wall.casel .eb-chip.eb-b2{background-image:url(assets/bundle_mid.png);background-size:118%}
   .eb-wall.casel .eb-chip.eb-b3{background-image:url(assets/bundle_thick.png)}
+  .eb-wall.casel .eb-cell:where(:has(.eb-chip + .eb-chip)) .eb-chip{width:80px;height:66px}
   .eb-wall.casel .eb-chip:hover{transform:translateY(-3px)}
   .eb-wall.casel .eb-chip>svg{display:none}
   .eb-wall.casel .eb-chip:not(.file)>svg{display:block;position:absolute;left:0;bottom:0;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1.5px #3f2c17}
@@ -611,7 +629,7 @@
      try{
       if(isExcluded(d.no,d.head,d.text)) return;
       var th=threadOf(d.no,d.vol,d.head), fy=rowOf(d.no,d.vol,d.head), p=personOf(d.no,d.vol,d.head);
-      var base={ci:90,vi:90,di:90,head:d.head,text:d.text,cell:d.cell,no:d.no,fy:fy,problem:!!PROBLEMS[d.head],delivered:true};
+      var base={ci:90,vi:90,di:90,head:d.head,text:d.text,cell:d.cell,no:d.no,fy:fy,problem:!!PROBLEMS[d.head],delivered:true,vno:d.vol};
       if(p) add(th+'|'+eventYearOf(d.no,d.vol,d.head), Object.assign({kind:'face',person:p},base));
       else  add(th+'|'+fy, Object.assign({kind:'doc'},base));
      }catch(err){ try{console.warn('[EventBook] 跳过畸形送证件',d&&d.head,err);}catch(e){} }
@@ -673,7 +691,7 @@
       var sub = isMapG ? '<div class="eb-dvtabs"><span class="eb-dvtab on" data-d="'+curD+'">'+esc(BUNDLE_NAME[g.bundle]||'地图')+'</span></div>' : g.docs.length>1 ? '<div class="eb-dvtabs'+(g.docs[0].loose?' eb-dvtabs-loose':'')+'">'+g.docs.map(function(y,i){return '<span class="eb-dvtab '+(i===curD?'on':'')+(newSnap[y.head]?' eb-dvtab-new':'')+'" data-d="'+i+'">'+esc(y.head)+'</span>';}).join('')+'</div>' : '';
       var foot=presentMode?'<div class="eb-dvfoot"><button class="eb-present-btn" id="eb-present-btn">⚖ 出示此份</button></div>':'';
       var mapH=(g.bundle&&MAP_BUNDLE[g.bundle])?mapBundleHTML(g.bundle,g.docs,curD):'';   // 地图卷:先是那张摆好的地图,下面是点中那一处的那一页
-      dv.innerHTML='<div class="eb-dvh">'+bar+'<div class="eb-dvname">'+esc(m.name)+'</div></div>'+sub+'<div class="eb-dvb">'+mapH+(isMapG?'':((x.head==='【线人来信】秋猎图'&&w.MP_HUNT&&w.MP_HUNT.html)?w.MP_HUNT.html():rich(x.text)))+'</div>'+foot;   // 秋猎图:簿里看到的是那张剪报本身(刊头+画+图注)
+      dv.innerHTML='<div class="eb-dvh">'+bar+'<div class="eb-dvname">'+esc(m.name)+'</div></div>'+sub+'<div class="eb-dvb">'+mapH+(isMapG?'':((x.head==='【线人来信】秋猎图'&&w.MP_HUNT&&w.MP_HUNT.html)?w.MP_HUNT.html():((w.MP_EXHIBIT?w.MP_EXHIBIT.forHead(x.head):'')+rich(x.text))))+'</div>'+foot;   // 秋猎图:簿里看到的是那张剪报本身(刊头+画+图注)
       dv.querySelectorAll('.eb-map-pt').forEach(function(t){t.onclick=function(e){e.stopPropagation(); if(+t.dataset.d>=0){curD=+t.dataset.d;paint();}};});   // 不再显示"格:…"归档提示——事件簿里文书已归位,该提示失去意义
       dv.querySelectorAll('.eb-dvg').forEach(function(t){t.onclick=function(e){e.stopPropagation();curG=+t.dataset.g;curD=0;paint();};});
       dv.querySelectorAll('.eb-dvtab').forEach(function(t){t.onclick=function(e){e.stopPropagation();curD=+t.dataset.d;paint();};});
@@ -723,6 +741,34 @@
       b.onclick=function(e){ e.stopPropagation(); var p=b.dataset.p||null; _personFilter=(p&&_personFilter===p)?null:p; render(); };
     });
   }
+  /* 文书目录(canon G65):一张纸钉在格架中间的气送柜门上,点开按「第几宗→第几卷→文书」的顺序列出已入簿的每一份,
+     后面标它在哪一格:L=从左数第几列,R=从上数第几行(格架边上也刻着同样的号);没归类的写「未归类」。只列已入簿的,不提前露出后面的文书。 */
+  var _slotAt={};                                              // 格 key → 'L1R1',每次画格架时重算
+  function indexSheet(split){
+    var wall=split&&_wallHost&&_wallHost.parentNode.parentNode, door=wall&&wall.querySelector('.d2-chase'); if(!door) return;
+    if(door.querySelector('.eb-index')) return;
+    var sh=el('<div class="eb-index"><b>文书目录</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>');
+    ['pointerdown','mousedown'].forEach(function(t){ sh.addEventListener(t,function(e){ e.stopPropagation(); }); });
+    sh.addEventListener('click',function(e){ e.stopPropagation(); showIndex(); });
+    door.appendChild(sh);
+  }
+  function showIndex(){
+    if(!MX) MX=buildMatrix();
+    var all=[]; Object.keys(MX).forEach(function(k){ MX[k].forEach(function(en){ all.push({en:en,at:en.loose?'未归类':(_slotAt[k]||'')}); }); });
+    var html=''; getCases().forEach(function(c,ci){
+      var mine=all.filter(function(a){ return a.en.no===c.no; }); if(!mine.length) return;
+      html+='<h3>第'+c.no+'宗'+(c.name?'　'+esc(c.name):'')+'</h3>';
+      (c.vols||[]).forEach(function(v,vi){
+        var ds=mine.filter(function(a){ return a.en.delivered ? String(a.en.vno||'').replace(/^.*?卷([一二三四五]).*$/,'$1')===v.no : a.en.vi===vi; }); if(!ds.length) return;
+        ds.forEach(function(a){ a.used=1; }); ds.sort(function(a,b){ return a.en.vi-b.en.vi||a.en.di-b.en.di; });
+        html+='<h4>卷'+v.no+(v.name?'　'+esc(v.name):'')+'</h4>'+ds.map(line).join('');
+      });
+      var rest=mine.filter(function(a){ return !a.used; }); if(rest.length) html+='<h4>另附</h4>'+rest.map(line).join('');
+    });
+    function line(a){ return '<p><span>'+esc(a.en.head)+'</span><u></u><em'+(a.en.loose?' class="lo"':'')+'>'+a.at+'</em></p>'; }
+    els.dv.innerHTML='<div class="eb-dvh"><div class="eb-dvname">文书目录</div></div><div class="eb-dvb eb-idxb">'+(html||'<div class="eb-empty-note">还没有文书入簿。</div>')+'</div>';
+    els.modal.classList.add('show');
+  }
   function render(){
     if(!MX) MX=buildMatrix();
     renderFaces();
@@ -754,7 +800,7 @@
     if(_wallBox) _wallBox.style.setProperty('--casel-top', (45/cabH*100).toFixed(2)+'%');
     if(_wallBox) _wallBox.classList.toggle('casel-tight', casel && cN>7);
     if(casel) g.style.gridTemplateColumns = split ? '6.062% repeat(6,9.524%) 11.671% repeat(2,12.234%) .659%' : '7.37% repeat(8,minmax(0,1fr))';
-    g.innerHTML='';
+    g.innerHTML=''; _slotAt={}; indexSheet(split);
     cols.forEach(function(col,cix){
       var isNewCol = col.t!=='rail' && !_lastCols.has(col.th.k);   // 上次没有、这次才出现的列→长出动画
       var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+'">'+esc(col.th.name)+'</div>');
@@ -820,7 +866,11 @@
     });
     if(_lastCellKey){ var oc=g.querySelector('.eb-cell[data-cell="'+_lastCellKey+'"]'); if(oc) oc.classList.add('eb-open'); }   // 重绘后保留"看过"高亮
     if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='loose') return 10; return ++lf; });
-      Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1); }); }   // 格架:每格钉到图上的格口
+      Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1);
+        var r0=Math.floor(i/nC), L=cpos[i%nC]-(split&&cpos[i%nC]>8?2:1), ci0=i%nC;                      // 格架边上的号:上沿刻列号,左沿刻行号
+        if(r0===0&&ci0>0) ch.insertAdjacentHTML('afterbegin','<i class="eb-no">L'+L+'</i>'); else if(ci0===0&&r0>0) ch.insertAdjacentHTML('beforeend','<i class="eb-no">R'+r0+'</i>');
+        if(ch.dataset.cell) _slotAt[ch.dataset.cell]='L'+L+'R'+r0; });
+      for(var gc=2;gc<=(split?10:9);gc++){ if(cpos.indexOf(gc)>=0||(split&&gc===8)) continue; var e0=el('<i class="eb-no eb-no0">L'+(gc-(split&&gc>8?2:1))+'</i>'); e0.style.gridColumn=gc; e0.style.gridRow=1; g.appendChild(e0); } }   // 还没有题签的列也先刻着号   // 格架:每格钉到图上的格口
     wallFit();
   }
 
@@ -904,7 +954,7 @@
 
   function mount(parent){
     if(els.root) return;
-    var style=document.createElement('style'); style.id='eb-style'; style.textContent=CSS; document.head.appendChild(style);
+    var style=document.createElement('style'); style.id='eb-style'; style.textContent=CSS+'#eb-modal .xh-img{display:block;width:min(100%,560px);height:auto;margin:0 auto 14px;}'; document.head.appendChild(style);
     var root=el('<div id="eb-root" data-state="hidden">'+
       '<div class="eb-hot"></div>'+
       '<div class="eb-dock" data-state="hidden"><div class="eb-body"><div class="eb-scroll">'+

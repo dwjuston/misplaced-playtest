@@ -43,7 +43,7 @@
     if (S.noTray) root.classList.add('rs-notray');   // 不设词条区(用户 2026-12-07):文书上的词直接拖到空里,或点一下拿在手上、再点空格贴上
     if (S.stick) root.classList.add('rs-stick');   // 贴黄版(给线人的信):词条是黄签,贴进空里;全贴对了,黄签逐个化成印在信上的字,不用按钮
     if (S.paged) {   // 翻页版（给线人的信）：信纸不出滑杆，放不下就分页，底下一行「上一页 · 1/2 · 下一页」
-      rep.classList.add('rs-paged');
+      rep.classList.add('rs-paged'); if (opts.dogs) rep.classList.add('rs-dogs');   // dogs:和别的文书一样点纸角翻页,不写「上一页/下一页」
       var pg = document.createElement('div'); pg.className = 'rs-pager';
       pg.innerHTML = '<span class="rs-pg-b" data-d="-1">‹ 上一页</span><span class="rs-pg-n"></span><span class="rs-pg-b" data-d="1">下一页 ›</span>';
       rep.appendChild(pg);
@@ -63,7 +63,7 @@
     if (!S || !S.paged || !S.rep) return;
     var rep = S.rep, kids = Array.prototype.filter.call(rep.children, function (k) { return !k.classList.contains('rs-pager'); });
     kids.forEach(function (k) { k.style.display = ''; });
-    var cs = getComputedStyle(rep), avail = rep.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 34;
+    var cs = getComputedStyle(rep), avail = rep.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - (rep.classList.contains('rs-dogs') ? 44 : 34);
     if (avail < 80) return;
     if (S.fit && kids.length) {   // 一页写完:字号从 26 往下试,到整封信一页放得下为止(最小 20;再放不下才分页)
       for (var f = 26; f >= 20; f--) { rep.style.setProperty('--rf', f + 'px'); var lk = kids[kids.length - 1]; if (lk.offsetTop + lk.offsetHeight + 14 - kids[0].offsetTop <= avail + 1) break; }
