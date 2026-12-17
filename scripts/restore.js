@@ -116,7 +116,7 @@
     var me = S; bl.sort(function (a, b) { return (+a.dataset.b) - (+b.dataset.b); });
     bl.forEach(function (b, k) { setTimeout(function () { if (S !== me) return;
       if (S.paged) { var pg = pageOfBlank(b.dataset.b); if (pg >= 0 && pg !== S.pg) showPage(pg); }
-      b.classList.add('rs-inked'); try { if (window.SFX && SFX.pageTurn) SFX.pageTurn(); } catch (e) {} }, 300 + k * 520); });
+      b.classList.add('rs-inked'); try { if (window.SFX && SFX.inkWrite) SFX.inkWrite(+b.dataset.b || (k + 1)); } catch (e) {} }, 300 + k * 520); });   // 化成字＝手写声,一处一样(canon G72)
     setTimeout(function () { if (S !== me) return; if (S.paged) paginate();
       var fin = function () { if (S !== me) return; var done = S.onDone; if (done) done(); };
       if (S.onInked) S.onInked(fin); else fin(); }, 300 + bl.length * 520 + 500);

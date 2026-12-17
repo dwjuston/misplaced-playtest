@@ -11,6 +11,26 @@
 (function () {
   'use strict';
   var EPS = 4;
+  /* 分页线不许从中间穿过的东西(用户 2026-12-17:「待拾取词条和画取横线不应在两页,也不应出现一行文字上半截在前一页,下半截在后一页」):
+     词条、黄签空格、证物图示、相片。词条折成两行的,两行一起推到下一页。
+     画本要描的那几句由 window.MP_PAGE_KEEP(body) 额外报进来(它知道本卷哪几句要描,见 archive-multi)。
+     比一页还高的东西不保护——保护了就无从分页。 */
+  var KEEP_SEL = '.rs-term, .rs-blank, .xh-img, .hp, .hp-photo, .f-inl-sign, [data-keep]';
+  function keepSpans(body, fr, scale, avail) {
+    var out = [], els, i, j, rs, t, b, ex;
+    try { els = body.querySelectorAll(KEEP_SEL); } catch (e) { els = []; }
+    for (i = 0; i < els.length; i++) {
+      rs = els[i].getClientRects(); if (!rs.length) continue;
+      t = Infinity; b = -Infinity;
+      for (j = 0; j < rs.length; j++) { if (rs[j].height < .5) continue; t = Math.min(t, rs[j].top); b = Math.max(b, rs[j].bottom); }
+      if (!(b > t)) continue;
+      t = (t - fr.top) / scale; b = (b - fr.top) / scale;
+      if (b - t > 1 && b - t <= avail * .95) out.push({ t: t, b: b });
+    }
+    try { ex = window.MP_PAGE_KEEP ? (MP_PAGE_KEEP(body) || []) : []; } catch (e) { ex = []; }
+    for (i = 0; i < ex.length; i++) { if (ex[i].b - ex[i].t > 1 && ex[i].b - ex[i].t <= avail * .95) out.push(ex[i]); }
+    return out;
+  }
   var fontsReady = false;   // web 字体是否已就绪；未就绪前不分页，避免用回退字体算出「半截行」（见 init）
 
   // 量出各页起点(offset, =scrollTop)与底部裁切量(clip)。按真实行盒底边分页，绝不切行。
@@ -35,8 +55,13 @@
     }
     // 同一行里高矮不一的盒（如笔录的「问/答」小方章比文字矮）会留下落在行中间的假边界：页若断在那里，这一行就只露半截。
     // 凡是被某个行内盒跨过的边界都不算数，只留真正落在两行之间的。
+    /* 行盒留 ±2 的容差吸掉亚像素抖动;词条这类「不许切开」的只留 ±0.5——
+       词条底下那条红划线是 2px 的边框,挂在行底之下,容差一松就正好被分到下一页去(用户 2026-12-17 报的「一百里拉」)。 */
+    var keeps = keepSpans(body, fr, scale, avail);
     bottoms = bottoms.filter(function (y) {
-      for (var q = 0; q < boxes.length; q++) { if (boxes[q].t < y - 2 && boxes[q].b > y + 2) return false; }
+      var q;
+      for (q = 0; q < boxes.length; q++) { if (boxes[q].t < y - 2 && boxes[q].b > y + 2) return false; }
+      for (q = 0; q < keeps.length; q++) { if (keeps[q].t < y - 0.5 && keeps[q].b > y + 0.5) return false; }
       return true;
     });
     if (!bottoms.length && raw.length) bottoms = [raw[raw.length - 1]];
@@ -69,7 +94,11 @@
       // 注意跳过同一视觉行的近重复 rect（em/基线差异会留下相隔几像素的假边界），故以半个行高为界。
       var newStart = 0;
       for (var z = 0; z < bottoms.length; z++) { if (bottoms[z] <= bottoms[preIdx] - LH * 0.5) newStart = bottoms[z]; else break; }
+      /* 两条「防孤」规则(落款不单独占页、末页别只剩一两行)原先想退多远就退多远,为了凑末页的行数能把前一页
+         退空四行(用户 2026-12-17:「文章底部有大片空白,就切行了」)。现在都只肯退一行半;退不回来就让它孤着,
+         总好过正文页底下空出一大片。 */
       if (preIdx >= 1 && lastStart >= bottoms[preIdx] - 1 &&    // 末页起点=正文末行底 → 末页只剩落款
+          bottoms[preIdx] - newStart <= LH * 1.6 &&
           newStart > offsets[offsets.length - 2] + 1) {         // 且倒二页前移一行后仍有内容
         var contentEnd = bottoms[bottoms.length - 1];
         offsets[offsets.length - 1] = newStart;               // 末页起点前移一整行：正文末行随落款下移
@@ -87,7 +116,7 @@
       if (bodyEnd - ls < LH2 * 2.5) {
         var ns = -1;
         for (var u = 0; u < bottoms.length; u++) { if (bottoms[u] <= bodyEnd - LH2 * 3 + 2 && bottoms[u] > prev + LH2 * 2) ns = bottoms[u]; }
-        if (ns > 0 && ns < ls) {
+        if (ns > 0 && ns < ls && ls - ns <= LH2 * 1.6) {        // 同理:最多匀一行半过去,再多就让它孤着(见上)
           offsets[offsets.length - 1] = ns;
           clips[clips.length - 2] = Math.max(0, avail - (ns - prev));
           clips[clips.length - 1] = Math.max(0, avail - (endAll - ns));
@@ -97,12 +126,38 @@
     return { offsets: offsets, clips: clips };
   }
 
+  /* 排完当场验一遍:分页线有没有从词条/黄签/图示/要描的句子中间穿过,或者把某一行切成两半。
+     不再靠「签名变了才重排」去猜——排版随时可能在分页之后又被动过(标题缩字、字体换好、词条后包上、卡片换状态),
+     验出来不对就重排(用户 2026-12-17:「有一劳永逸的解法吗」)。 */
+  function violated(scroll) {
+    var offs = scroll.__pages; if (!offs || offs.length < 2) return false;
+    var body = scroll.querySelector('.f-body'); if (!body) return false;
+    var fr = body.getBoundingClientRect();
+    var scale = body.offsetWidth ? (fr.width / body.offsetWidth) : 1; if (!scale || !isFinite(scale)) scale = 1;
+    var LH = parseFloat(getComputedStyle(body).lineHeight) || 24, i, q, t, b;
+    var keeps = keepSpans(body, fr, scale, scroll.clientHeight || 1e5), lines = [];
+    var range = document.createRange(); range.selectNodeContents(body);
+    var rects = range.getClientRects();
+    for (i = 0; i < rects.length; i++) {
+      if (rects[i].height < 0.5) continue;
+      t = (rects[i].top - fr.top) / scale; b = (rects[i].bottom - fr.top) / scale;
+      if (b - t <= LH * 1.4) lines.push({ t: t, b: b });     // 单行的行盒:被横穿就是半截行
+    }
+    for (i = 1; i < offs.length; i++) {
+      for (q = 0; q < keeps.length; q++) if (keeps[q].t < offs[i] - 0.5 && keeps[q].b > offs[i] + 0.5) return true;
+      for (q = 0; q < lines.length; q++) if (lines[q].t < offs[i] - 2 && lines[q].b > offs[i] + 2) return true;
+    }
+    return false;
+  }
+
   function showPage(scroll, i) {
     var offs = scroll.__pages, clips = scroll.__clips;
     if (!offs) return;
     i = Math.max(0, Math.min(offs.length - 1, i));
     scroll.__idx = i;
-    scroll.scrollTop = offs[i];
+    /* 分页线是按 .f-body 的坐标量的,滚动却是按 .f-scroll 的内边距盒算的——两者差着正文块自己的那点偏移(__dy)。
+       不补上这几像素,每一页顶上都会露出上一行的下半截(用户 2026-12-17:「一行文字上半截在前一页,下半截在后一页」)。 */
+    scroll.scrollTop = offs[i] + (scroll.__dy || 0);
     var cp = clips[i] > 0.5 ? ('inset(0 0 ' + clips[i] + 'px 0)') : '';
     scroll.style.clipPath = cp;
     scroll.style.webkitClipPath = cp;
@@ -172,7 +227,8 @@
   function layoutPages(card, scroll, inner, body, title) {
     unsnap(scroll);                                       // 先还原，量自然尺寸
     var LH0 = parseFloat(getComputedStyle(body).lineHeight) || 24;
-    var TOPGAP = title ? title.offsetTop : 22;            // 标题距文件顶（=上留白）
+    var head = inner.querySelector('.f-ck') || title;     // 抬头排进正文以后(canon G71),上留白量到卡纸上印着的那行编号
+    var TOPGAP = head ? head.offsetTop : 22;
     var viewTop = scroll.offsetTop;
     var cardH = inner.offsetHeight;
     var avail = (cardH - TOPGAP) - viewTop;               // 正文区高：使纯正文末行距底 = 上留白 TOPGAP
@@ -184,6 +240,7 @@
     scroll.style.flex = 'none';
     scroll.style.height = Math.round(avail) + 'px';
 
+    scroll.__dy = body.offsetTop || 0;                    // 正文块在滚动容器里的偏移(见 showPage)
     var m = measurePages(body, avail, avail / K);
     if (m.offsets.length <= 1) { unsnap(scroll); teardown(card); return ''; }   // 一页放得下：不显折角
 
@@ -192,7 +249,7 @@
     // scrollHeight 会多算这段 → 补白少给 → 末页 scrollTop 被夹紧 → 末页显示上一页尾部(重复)且落款被裁。
     var curPad = parseFloat(getComputedStyle(body).paddingBottom) || 0;
     var contentH = scroll.scrollHeight - curPad;                 // 纯内容高（不含底 padding）
-    var need = m.offsets[m.offsets.length - 1] + avail;
+    var need = m.offsets[m.offsets.length - 1] + avail + (scroll.__dy || 0);   // 末页也要够得着:加上正文块的偏移
     var pad = need - contentH;
     body.style.paddingBottom = (pad > 0 ? pad : 0) + 'px';
 
@@ -218,7 +275,14 @@
 
     // 内容签名：同文书/同尺寸/同语言不重排——否则游戏每次改 fileLayer 都会重排、冲掉翻页位置
     var title = inner.querySelector('.f-title');
-    var sig = (title ? title.textContent : '') + '|' + body.textContent.length + '|' +
+    /* 签名里带上「不许切开的东西」有几个:词条是在卡片画好之后才包上的(文字没变、长度也没变),
+       不计数的话签名不变,分页就不会重算,上一轮算出的分页线可能正落在某个词条中间(canon G70)。 */
+    var keepN = 0; try { keepN = body.querySelectorAll(KEEP_SEL).length; } catch (e) {}
+    /* 抬头排进正文以后(canon G71),标题的自适应缩字(title-fit)是在分页之后才跑的,一缩就把底下的内容整体挪了几像素,
+       存好的分页线便对不上,断在行中间。把抬头那两块的高度也算进签名:它一变就重新分页。 */
+    var cap0 = inner.querySelector('.f-cap');
+    var headH = (title ? Math.round(title.offsetHeight) : 0) + '/' + (cap0 ? Math.round(cap0.offsetHeight) : 0);
+    var sig = (title ? title.textContent : '') + '|' + body.textContent.length + '|' + keepN + '|' + headH + '|' +
               inner.offsetHeight + '|' + (document.documentElement.lang || '');
     if (scroll.__sig === sig) {
       if (scroll.classList.contains('paged')) updateDogs(inner, scroll);
@@ -236,14 +300,16 @@
     // 开卡/切卡动画期间，卡片尺寸仍在变（→换行→行盒位移）；只在插入瞬间量一次，会用中途尺寸算错分页，
     // 稳定后 clip 卡在旧行位露出「半截行」，或事后一次性重排「卡」一下。
     // 做法：从现在起每帧重新分页，直到结果连续两帧一致才停——修正被开卡动画掩盖，动画结束时早已稳定，无二次跳动。
-    var stable = 0, lastKey = null, passes = 0;
+    scroll.__fixT = 0;
+    var stable = 0, lastKey = null, passes = 0, badN = 0;
     (function pass() {
       if (scroll.__sig !== sig) return;                   // 期间换了文书，交给新一轮
       var keep = scroll.__idx || 0;
       var key = layoutPages(card, scroll, inner, body, title);
       if (scroll.__pages) showPage(scroll, Math.min(keep, scroll.__pages.length - 1));
       updateDogs(inner, scroll);
-      if (key === lastKey) stable++; else { stable = 0; lastKey = key; }
+      var bad = violated(scroll); badN = bad ? badN + 1 : 0;   // 切开了就不算稳:再排一遍(这一遍按眼下的排版重新量)
+      if (key === lastKey && (!bad || badN > 6)) stable++; else { stable = 0; lastKey = key; }
       if (stable < 2 && ++passes < 90) RAF(pass);         // 上限 90 帧兜底，避免持续动画时空转
     })();
   }
@@ -252,11 +318,24 @@
   function scan() {
     if (scanning) return;
     scanning = true;
-    try { document.querySelectorAll('.file.in-read').forEach(build); } finally { scanning = false; }
+    try { document.querySelectorAll('.file.in-read, .file.desk').forEach(build); } finally { scanning = false; }
   }
 
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(scan, 60); }
+
+  /* 看门狗:排完之后版面还可能再动(标题缩字、字体换好、词条后包上、卡片在候选区↔阅读态之间换尺寸)。
+     每 0.6 秒复验一遍已分页的卡,切开了就清签名重排;同一张卡最多自救三次,免得遇上排不开的文书空转。 */
+  setInterval(function () {
+    var list = document.querySelectorAll('.file .f-scroll.paged'), hit = 0, i, sc;
+    for (i = 0; i < list.length; i++) {
+      sc = list[i];
+      if ((sc.__fixT || 0) >= 3 || !sc.offsetParent) continue;
+      try { if (!violated(sc)) continue; } catch (e) { continue; }
+      sc.__fixT = (sc.__fixT || 0) + 1; sc.__sig = null; hit++;
+    }
+    if (hit) scan();
+  }, 600);
 
   // 字体延迟加载竞态：build 若在 web 字体 swap 之前测行盒，字体到位后文字重排、行位置整体位移，
   // 但内容签名(用固定卡高)不变→不会重测→clip 卡在旧行位，页底/页顶露出半截行。
@@ -291,6 +370,7 @@
     build: function (card) { try { build(card); } catch (e) {} },
     turn: function (card, dir) { var sc = card.querySelector('.f-scroll'), inner = card.querySelector('.file-inner'); if (sc && inner) turnPage(sc, inner, dir); },
     show: function (card, i) { var sc = card.querySelector('.f-scroll'); if (sc) { showPage(sc, i); updateDogs(card.querySelector('.file-inner'), sc); } },
+    check: function (card) { var sc = card.querySelector('.f-scroll'); try { return sc ? violated(sc) : null; } catch (e) { return 'ERR ' + e; } },   // 调试:这张卡眼下有没有被切开
     info: function (card) { var sc = card.querySelector('.f-scroll'); return { n: (sc && sc.__pages) ? sc.__pages.length : 1, i: sc ? (sc.__idx || 0) : 0 }; }
   };
 

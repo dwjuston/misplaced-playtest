@@ -188,10 +188,16 @@
   #eb-modal .eb-idxb{white-space:normal;padding:10px 40px 30px;line-height:1.5}
   #eb-modal .eb-idxb h3{margin:22px 0 6px;padding-bottom:6px;border-bottom:1.5px solid var(--gold);font-size:22px;letter-spacing:2px}
   #eb-modal .eb-idxb h4{margin:14px 0 4px;font-size:17px;color:#7a3022;letter-spacing:1px}
-  #eb-modal .eb-idxb p{display:flex;align-items:baseline;margin:0;padding:3px 0 3px 1em;font-size:18px}
-  #eb-modal .eb-idxb u{flex:1;min-width:24px;margin:0 8px;border-bottom:2px dotted rgba(106,90,68,.55);text-decoration:none}
-  #eb-modal .eb-idxb em{flex:none;font-style:normal;font-family:"Times New Roman","Songti SC",serif;font-weight:700;color:#3a2610}
-  #eb-modal .eb-idxb em.lo{font-weight:400;font-size:16px;color:var(--ink-soft)}
+  /* 一行四栏:序号 / 文书名 / 年份 / 主题(canon G69)。年份和主题合起来就是它在格架上的行与列。 */
+  #eb-modal .eb-idxb p{display:grid;grid-template-columns:42px 1fr 72px 116px;align-items:center;gap:0 10px;margin:0;padding:5px 2px;font-size:18px;border-bottom:1px solid rgba(106,90,68,.16)}
+  #eb-modal .eb-idxb p:last-child{border-bottom:none}
+  #eb-modal .eb-idxb i{font-style:normal;font-family:"Times New Roman",serif;font-size:16px;color:var(--ink-soft);text-align:center;letter-spacing:1px}
+  #eb-modal .eb-idxb em{font-style:normal;font-family:"Times New Roman","Songti SC",serif;font-weight:700;color:#3a2610;text-align:center}
+  #eb-modal .eb-idxb em.lo{font-weight:400;color:var(--ink-soft)}
+  #eb-modal .eb-idxb b{justify-self:end;font-weight:400;font-size:15px;letter-spacing:1px;padding:3px 10px;border-radius:3px;white-space:nowrap;color:#fdf6e4;background:var(--tc,#6b6250)}
+  #eb-modal .eb-idxb b.lo{color:#6a5a44;background:none;box-shadow:inset 0 0 0 1px rgba(106,90,68,.4)}
+  #eb-modal .eb-idxb .eb-idxh{color:var(--ink-soft);font-size:13px;letter-spacing:2px;border-bottom:1.5px solid rgba(106,90,68,.4);padding-bottom:4px}
+  #eb-modal .eb-idxb .eb-idxh b{background:none;color:var(--ink-soft);font-size:13px;letter-spacing:2px;padding:0}
   .eb-wall.casel .eb-rail{position:relative;border:0;min-height:0;padding:0;justify-content:center;transform:translateX(5px)}
   .eb-wall.casel .eb-rail b{font-size:15px;color:#3a2408;line-height:1}
   .eb-wall.casel .eb-rail span{position:absolute;left:0;right:0;top:calc(50% + 17px);text-align:center;font-size:10px;color:#e8c98a}
@@ -742,8 +748,8 @@
     });
   }
   /* 文书目录(canon G65):一张纸钉在格架中间的气送柜门上,点开按「第几宗→第几卷→文书」的顺序列出已入簿的每一份,
-     后面标它在哪一格:L=从左数第几列,R=从上数第几行(格架边上也刻着同样的号);没归类的写「未归类」。只列已入簿的,不提前露出后面的文书。 */
-  var _slotAt={};                                              // 格 key → 'L1R1',每次画格架时重算
+     后面标它在哪一格:年份(行)＋主题(列),合起来就是格架上的那一格(canon G69,原先写的是 L列R行);没归类的年份留一横、主题写「未归类」。
+     只列已入簿的,不提前露出后面的文书。 */
   function indexSheet(split){
     var wall=split&&_wallHost&&_wallHost.parentNode.parentNode, door=wall&&wall.querySelector('.d2-chase'); if(!door) return;
     if(door.querySelector('.eb-index')) return;
@@ -754,18 +760,31 @@
   }
   function showIndex(){
     if(!MX) MX=buildMatrix();
-    var all=[]; Object.keys(MX).forEach(function(k){ MX[k].forEach(function(en){ all.push({en:en,at:en.loose?'未归类':(_slotAt[k]||'')}); }); });
+    var all=[]; Object.keys(MX).forEach(function(k){ MX[k].forEach(function(en){ all.push({en:en,key:k}); }); });
+    var HEAD='<p class="eb-idxh"><i></i><span>文书</span><em>年份</em><b>主题</b></p>';
     var html=''; getCases().forEach(function(c,ci){
       var mine=all.filter(function(a){ return a.en.no===c.no; }); if(!mine.length) return;
       html+='<h3>第'+c.no+'宗'+(c.name?'　'+esc(c.name):'')+'</h3>';
       (c.vols||[]).forEach(function(v,vi){
         var ds=mine.filter(function(a){ return a.en.delivered ? String(a.en.vno||'').replace(/^.*?卷([一二三四五]).*$/,'$1')===v.no : a.en.vi===vi; }); if(!ds.length) return;
         ds.forEach(function(a){ a.used=1; }); ds.sort(function(a,b){ return a.en.vi-b.en.vi||a.en.di-b.en.di; });
-        html+='<h4>卷'+v.no+(v.name?'　'+esc(v.name):'')+'</h4>'+ds.map(line).join('');
+        html+='<h4>卷'+v.no+(v.name?'　'+esc(v.name):'')+'</h4>'+HEAD+ds.map(line).join('');
       });
-      var rest=mine.filter(function(a){ return !a.used; }); if(rest.length) html+='<h4>另附</h4>'+rest.map(line).join('');
+      var rest=mine.filter(function(a){ return !a.used; }); if(rest.length) html+='<h4>另附</h4>'+HEAD+rest.map(line).join('');
     });
-    function line(a){ return '<p><span>'+esc(a.en.head)+'</span><u></u><em'+(a.en.loose?' class="lo"':'')+'>'+a.at+'</em></p>'; }
+    /* 年份＝格架上的行,主题＝格架上的列(canon G69,原先写的是 L列R行)。没归类的那一份年份留一横,主题写「未归类」。 */
+    function cellOf2(a){
+      if(a.en.loose) return {y:'—',name:'未归类',c:null};
+      var q=String(a.key||'').split('|'), th=null;
+      THREADS.forEach(function(t){ if(t.k===q[0]) th=t; });
+      var y=q[1]||'';
+      return { y: /^y\d+$/.test(y) ? y.slice(1) : (y==='trial' ? '审理期' : '—'), name: th?th.name:'—', c: th?th.c:null };
+    }
+    function line(a,i){
+      var c=cellOf2(a), nm=String(a.en.head).replace(/^【[^】]*】/,'');   // 目录里不写【信件】【车票】这类前缀:各宗写法不一,排成表反而花
+      return '<p><i>'+(i<9?'0':'')+(i+1)+'</i><span>'+esc(nm)+'</span><em'+(a.en.loose?' class="lo"':'')+'>'+c.y+'</em>'+
+        '<b'+(c.c?' style="--tc:'+c.c+'"':' class="lo"')+'>'+esc(c.name)+'</b></p>';
+    }
     els.dv.innerHTML='<div class="eb-dvh"><div class="eb-dvname">文书目录</div></div><div class="eb-dvb eb-idxb">'+(html||'<div class="eb-empty-note">还没有文书入簿。</div>')+'</div>';
     els.modal.classList.add('show');
   }
@@ -800,7 +819,7 @@
     if(_wallBox) _wallBox.style.setProperty('--casel-top', (45/cabH*100).toFixed(2)+'%');
     if(_wallBox) _wallBox.classList.toggle('casel-tight', casel && cN>7);
     if(casel) g.style.gridTemplateColumns = split ? '6.062% repeat(6,9.524%) 11.671% repeat(2,12.234%) .659%' : '7.37% repeat(8,minmax(0,1fr))';
-    g.innerHTML=''; _slotAt={}; indexSheet(split);
+    g.innerHTML=''; indexSheet(split);
     cols.forEach(function(col,cix){
       var isNewCol = col.t!=='rail' && !_lastCols.has(col.th.k);   // 上次没有、这次才出现的列→长出动画
       var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+'">'+esc(col.th.name)+'</div>');
@@ -868,8 +887,7 @@
     if(casel){ var nC=cols.length, lf=1, cpos=cols.map(function(col){ if(col.t==='rail') return 1; if(split && col.th.k==='archive') return 9; if(split && col.th.k==='loose') return 10; return ++lf; });
       Array.prototype.forEach.call(g.children,function(ch,i){ ch.style.gridColumn=cpos[i%nC]; ch.style.gridRow=(Math.floor(i/nC)+1);
         var r0=Math.floor(i/nC), L=cpos[i%nC]-(split&&cpos[i%nC]>8?2:1), ci0=i%nC;                      // 格架边上的号:上沿刻列号,左沿刻行号
-        if(r0===0&&ci0>0) ch.insertAdjacentHTML('afterbegin','<i class="eb-no">L'+L+'</i>'); else if(ci0===0&&r0>0) ch.insertAdjacentHTML('beforeend','<i class="eb-no">R'+r0+'</i>');
-        if(ch.dataset.cell) _slotAt[ch.dataset.cell]='L'+L+'R'+r0; });
+        if(r0===0&&ci0>0) ch.insertAdjacentHTML('afterbegin','<i class="eb-no">L'+L+'</i>'); else if(ci0===0&&r0>0) ch.insertAdjacentHTML('beforeend','<i class="eb-no">R'+r0+'</i>'); });
       for(var gc=2;gc<=(split?10:9);gc++){ if(cpos.indexOf(gc)>=0||(split&&gc===8)) continue; var e0=el('<i class="eb-no eb-no0">L'+(gc-(split&&gc>8?2:1))+'</i>'); e0.style.gridColumn=gc; e0.style.gridRow=1; g.appendChild(e0); } }   // 还没有题签的列也先刻着号   // 格架:每格钉到图上的格口
     wallFit();
   }

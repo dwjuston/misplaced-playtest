@@ -213,4 +213,28 @@
   setTimeout(function () {
     Object.keys(BANK).forEach(function (k) { BANK[k].forEach(function (f) { load(f).catch(function () {}); }); });
   }, 1200);
+
+  /* 贴进空里的黄签化成字时的手写声(用户 2026-12-17:「所有贴黄入空的音效都换成手写的声音,素材里有的,
+     注意区分每一处的手写音效。两个相邻空的音效不能一致」)。素材是 audio/sfx/pen-write.mp3,约十四秒连续写字声,
+     按空格序号从八个不同起点各切一小段,顺带给每一处一点笔压(播放速率)上的出入;相邻两个空取的段一定不同。 */
+  var PW_SEGS = [0.2, 2.1, 4.0, 5.9, 7.7, 9.6, 11.5, 12.9], _pwT = null, _pwLast = -1;
+  window.SFX.inkWrite = function (n) {
+    var a = document.getElementById('penWrite'); if (!a) { try { window.SFX.penMark(); } catch (e) {} return; }
+    var i = ((Math.max(1, n | 0) - 1) % PW_SEGS.length + PW_SEGS.length) % PW_SEGS.length;
+    if (i === _pwLast) i = (i + 3) % PW_SEGS.length;                       // 真撞上了(空格不按号码顺序化字)再错开
+    _pwLast = i;
+    var v = 70; try { v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); if (isNaN(v)) v = 70; } catch (e) {}
+    clearTimeout(_pwT);
+    try {
+      a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+      a.playbackRate = 0.94 + ((n * 37) % 9) / 56;                         // 0.94~1.10,每一处的笔压不同
+      a.volume = Math.max(0, Math.min(1, v / 100)) * 0.85;
+      a.currentTime = PW_SEGS[i];
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) { return; }
+    _pwT = setTimeout(function () {                                        // 写完一个词就收笔:淡出,不是硬切
+      var from = a.volume, t0 = performance.now();
+      (function f() { var k = Math.min(1, (performance.now() - t0) / 160); try { a.volume = from * (1 - k); } catch (e) {} if (k < 1) requestAnimationFrame(f); else { try { a.pause(); } catch (e) {} } })();
+    }, 430 + (n % 3) * 70);
+  };
 })();
