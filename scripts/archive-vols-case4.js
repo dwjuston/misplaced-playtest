@@ -522,7 +522,7 @@ const VOL4_4 = {
       ]
     },
     {
-      id: 'd6', kind: 'register', tag: { zh: '程', en: 'Diary' }, ck: 'REGISTRO', title: { zh: '公爵府日程簿', en: '' }, cell: { zh: '韦尔杜拉公爵二月一日的日程', en: '' },
+      id: 'd6', kind: 'register', cols: true, tag: { zh: '程', en: 'Diary' }, ck: 'REGISTRO', title: { zh: '公爵府日程簿', en: '' }, cell: { zh: '韦尔杜拉公爵二月一日的日程', en: '' },
       cap: { zh: '韦尔杜拉公爵府　一八九三年二月一日　星期三', en: '' }, seal: { zh: '日程', en: 'Diary' },
       lines: [
         { main: { zh: '上午九时', en: '' }, note: { zh: '西西里银行行务例会', en: '' } },

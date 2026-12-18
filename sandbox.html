@@ -140,11 +140,9 @@
   .paper .p-cap em{ font-style:normal; font-weight:400; color:var(--seal); }   /* 标题副题里的人名标红（站长/车长） */
   .paper .doc-kicker{ font-weight:400; font-size:19px; color:var(--ink); line-height:1.42; margin-bottom:11px; text-wrap:balance; }
   .paper.k-letter .doc-kicker{ font-family:var(--fam-ui) !important; font-size:30px; line-height:1.25; letter-spacing:1px; }   /* 信件抬头：统一用大字号（与标题同号） */
-  .paper .reg-list{ display:flex; flex-direction:column; gap:8px; }
-  .paper .reg-row{ display:flex; flex-direction:column; gap:2px; padding:8px 11px; background:rgba(58,44,29,.06); border-left:3px solid rgba(154, 51, 37,.5); }
-  .paper .reg-main{ font-size:23px; font-weight:400; color:var(--ink); }
-  .paper .reg-note{ font-size:23px; color:var(--ink-soft); font-family:var(--fam-ui-mono); }
-  .paper .reg-note em{ font-style:normal; font-weight:400; color:var(--seal); font-family:var(--fam-ui); }
+  .paper .reg-main{ font-weight:700; color:var(--ink); }   /* 登记表按正式文书写：标目领起一段，不再画阴影分区 */
+  .paper .reg-row.reg-col{ text-indent:0; padding-left:var(--regw,5em); margin-bottom:.16em; }   /* 真表：标目单独占一栏，各行对齐 */
+  .paper .reg-row.reg-col > .reg-main{ display:inline-block; width:var(--regw,5em); margin-left:calc(0px - var(--regw,5em)); vertical-align:top; }
   .paper .rep-list{ margin:0; padding-left:2.3em; font-size:23px; line-height:1.7; color:var(--ink-soft); list-style-type:cjk-ideographic; }
   .paper .rep-list li{ margin-bottom:9px; text-wrap:pretty; }
   .paper .rep-list li::marker{ color:var(--ink-soft); font-weight:400; }
@@ -519,10 +517,9 @@
 /* —— 四字体体系钉定 —— */
 body,#canvas{font-family:var(--fam-ui);}
 .file .file-inner{font-family:var(--fam-body);}
-.reg-note,.reg-note em{font-family:var(--fam-body);}
 .f-body,.qa-a,.qa-q{font-family:var(--fam-body);}
 /* 卷四沙盘·证物正文钉纳米老宋（.paper 优先级需 ≥ 扫描规则的 .paper .X）；标题.p-title 与代号.p-ck 除外 */
-.paper .p-body,.paper .rep-list,.paper .rep-tail,.paper .reg-main,.paper .reg-note,.paper .reg-note em,.paper .doc-kicker,.paper .p-cap{ font-family:var(--fam-body); }
+.paper .p-body,.paper .rep-list,.paper .rep-tail,.paper .reg-main,.paper .doc-kicker,.paper .p-cap{ font-family:var(--fam-body); }
 </style>
 <link rel="stylesheet" href="scripts/archive-catalog.css?v=f181">
 <link rel="stylesheet" href="scripts/dossier-dock.css?v=f321"><style>/* 案卷总览已撤：右上角入口与浮层不再显示 */#catTabs,#catOverlay{display:none !important}</style>
@@ -697,11 +694,11 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/sfx.js?v=f183"></script>
 <script src="scripts/sfx-samples.js?v=f185"></script>
 <script src="scripts/dossier-dock.js?v=f323"></script>
-<script src="scripts/archive-catalog.js?v=f321"></script>
+<script src="scripts/archive-catalog.js?v=f323"></script>
 <!-- 事件簿:沙盘页也载入+挂载,使宗一卷四(沙盘)封缄走事件簿,与归档页一致 -->
 <script src="scripts/case-docs.js?v=50"></script>
 <script src="scripts/exhibit-art.js?v=2"></script>
-<script src="scripts/event-book.js?v=146"></script>
+<script src="scripts/event-book.js?v=149"></script>
 <script>
 (function(){ if (!window.EventBook) return;
   var mountIt = function(){ try { window.EventBook.mount(document.getElementById('canvas') || document.body); } catch(e){}
@@ -726,7 +723,7 @@ body,#canvas{font-family:var(--fam-ui);}
   var st=document.createElement('style'); st.textContent=T.css; document.head.appendChild(st);
   var box=document.createElement('div'); box.innerHTML=T.html; while(box.firstChild){ box.firstChild.setAttribute('aria-hidden','true'); w.appendChild(box.firstChild); } })();</script>
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/sandbox.js?v=f351"></script>
+<script src="scripts/sandbox.js?v=f353"></script>
 <!-- ========== 调试面板(仅本地开发可见;沙盘关也能跳宗/跳卷/速通,不必卡在沙盘里) ========== -->
 <script>
 (function(){

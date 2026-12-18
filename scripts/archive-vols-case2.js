@@ -283,16 +283,15 @@ const VOL2_2 = {
       sign: { zh: '你父亲　萨尔瓦托雷', en: '' }
     },
     {
-      id: 'd4', kind: 'register', tag: { zh: '勤', en: 'Att.' }, ck: 'TURNI', title: { zh: '337次列车轮班排定表', en: '' }, cell: { zh: '路易吉持有的班次表', en: '' },
-      sub: { zh: '巴勒莫—特尔米尼铁路乘务处　车长 卡尔梅洛·格雷科', en: '' },
+      id: 'd4', kind: 'register', cols: true, tag: { zh: '勤', en: 'Att.' }, ck: 'TURNI', title: { zh: '337次列车轮班排定表', en: '' }, cell: { zh: '路易吉持有的班次表', en: '' },
       cap: { zh: '一八九二年八月至十月（摘录）', en: '' }, seal: { zh: '值班', en: '' },
       lines: [
-        { main: { zh: '日期', en: '' }, note: { zh: '检票员　／　制动员', en: '' } },
-        { main: { zh: '八月十二日', en: '' }, note: { zh: '彼得罗·法尔科　／　路易吉', en: '' } },
-        { main: { zh: '八月二十六日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '九月九日', en: '' }, note: { zh: '乔治·巴罗内　／　路易吉', en: '' } },
-        { main: { zh: '九月二十三日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '十月二十一日', en: '' }, note: { zh: '乔治·巴罗内（代班）　／　安杰洛·里佐（代班）', en: '' } },
+        { main: { zh: '日期', en: '' }, note: { zh: '检票员／制动员', en: '' } },
+        { main: { zh: '8.12', en: '' }, note: { zh: '彼得罗·法尔科／路易吉', en: '' } },
+        { main: { zh: '8.26', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '9.9', en: '' }, note: { zh: '乔治·巴罗内／路易吉', en: '' } },
+        { main: { zh: '9.23', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '10.21', en: '' }, note: { zh: '乔治·巴罗内／安杰洛·里佐', en: '' } },
         { main: { zh: '附注', en: '' }, note: { zh: '十月二十一日路易吉请假，由候补制动员安杰洛·里佐代值；朱塞佩轮休，由乔治·巴罗内代值。', en: '' } }
       ],
       sign: { zh: '乘务主管签署　铁路乘务处印', en: '' }
@@ -455,38 +454,35 @@ const VOL2_3 = {
       sign: { zh: '路易吉', en: '' }
     },
     {
-      id: 'd4', kind: 'register', tag: { zh: '账', en: 'Acct.' }, ck: 'CONTI', title: { zh: '卡罗洛家庭收支账页', en: '' }, cell: { zh: '检票员家庭的月度收支', en: '' },
-      sub: { zh: '户主：朱塞佩·卡罗洛　职业：铁路检票员　每月固定薪俸：八十里拉', en: '' },
+      id: 'd4', kind: 'register', cols: true, tag: { zh: '账', en: 'Acct.' }, ck: 'CONTI', title: { zh: '玛丽亚的账本', en: '' }, cell: { zh: '检票员家庭的月度收支', en: '' },
       cap: { zh: '一八九二年一月至一八九三年一月', en: '' }, seal: { zh: '家账', en: '' },
       lines: [
-        { main: { zh: '月份', en: '' }, note: { zh: '交回家中　／　家庭支出（里拉）', en: '' } },
-        { main: { zh: '一八九二年一月', en: '' }, note: { zh: ' 80 ／ 112', en: '' } },
-        { main: { zh: '二月', en: '' }, note: { zh: ' 80 ／ 119', en: '' } },
-        { main: { zh: '三月', en: '' }, note: { zh: ' 80 ／ 136', en: '' } },
-        { main: { zh: '四月', en: '' }, note: { zh: '140 ／ 123', en: '' } },
-        { main: { zh: '五月', en: '' }, note: { zh: '150 ／ 132', en: '' } },
-        { main: { zh: '六月', en: '' }, note: { zh: '128 ／ 116', en: '' } },
-        { main: { zh: '七月', en: '' }, note: { zh: '150 ／ 139', en: '' } },
-        { main: { zh: '八月', en: '' }, note: { zh: '140 ／ 127', en: '' } },
-        { main: { zh: '九月', en: '' }, note: { zh: '129 ／ 118', en: '' } },
-        { main: { zh: '十月', en: '' }, note: { zh: '150 ／ 141', en: '' } },
-        { main: { zh: '十一月', en: '' }, note: { zh: '130 ／ 121', en: '' } },
-        { main: { zh: '十二月', en: '' }, note: { zh: '139 ／ 133', en: '' } },
-        { main: { zh: '一八九三年一月', en: '' }, note: { zh: '180 ／ 152', en: '' } },
-        { main: { zh: '附', en: '' }, note: { zh: '账页仅记家中收款及日常开支，不含款项来源说明。', en: '' } }
+        { main: { zh: '月份', en: '' }, note: { zh: '收入／支出', en: '' } },
+        { main: { zh: '1892.1', en: '' }, note: { zh: ' 80 ／ 112', en: '' } },
+        { main: { zh: '2', en: '' }, note: { zh: ' 80 ／ 119', en: '' } },
+        { main: { zh: '3', en: '' }, note: { zh: ' 80 ／ 136', en: '' } },
+        { main: { zh: '4', en: '' }, note: { zh: '140 ／ 123', en: '' } },
+        { main: { zh: '5', en: '' }, note: { zh: '150 ／ 132', en: '' } },
+        { main: { zh: '6', en: '' }, note: { zh: '128 ／ 116', en: '' } },
+        { main: { zh: '7', en: '' }, note: { zh: '150 ／ 139', en: '' } },
+        { main: { zh: '8', en: '' }, note: { zh: '140 ／ 127', en: '' } },
+        { main: { zh: '9', en: '' }, note: { zh: '129 ／ 118', en: '' } },
+        { main: { zh: '10', en: '' }, note: { zh: '150 ／ 141', en: '' } },
+        { main: { zh: '11', en: '' }, note: { zh: '130 ／ 121', en: '' } },
+        { main: { zh: '12', en: '' }, note: { zh: '139 ／ 133', en: '' } },
+        { main: { zh: '1893.1', en: '' }, note: { zh: '180 ／ 152', en: '' } }
       ]
     },
     {
-      id: 'd5', kind: 'register', tag: { zh: '勤', en: 'Att.' }, ck: 'TURNI', title: { zh: '337次列车轮班排定表', en: '' }, cell: { zh: '朱塞佩持有的班次表', en: '' },
-      sub: { zh: '巴勒莫—特尔米尼铁路乘务处　车长 卡尔梅洛·格雷科', en: '' },
+      id: 'd5', kind: 'register', cols: true, tag: { zh: '勤', en: 'Att.' }, ck: 'TURNI', title: { zh: '337次列车轮班排定表', en: '' }, cell: { zh: '朱塞佩持有的班次表', en: '' },
       cap: { zh: '一八九二年八月至十月（摘录）', en: '' }, seal: { zh: '值班', en: '' },
       lines: [
-        { main: { zh: '日期', en: '' }, note: { zh: '检票员　／　制动员', en: '' } },
-        { main: { zh: '八月十二日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '八月二十六日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '九月九日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '九月二十三日', en: '' }, note: { zh: '朱塞佩　／　路易吉', en: '' } },
-        { main: { zh: '十月二十一日', en: '' }, note: { zh: '乔治·巴罗内（代班）　／　安杰洛·里佐（代班）', en: '' } },
+        { main: { zh: '日期', en: '' }, note: { zh: '检票员／制动员', en: '' } },
+        { main: { zh: '8.12', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '8.26', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '9.9', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '9.23', en: '' }, note: { zh: '朱塞佩／路易吉', en: '' } },
+        { main: { zh: '10.21', en: '' }, note: { zh: '乔治·巴罗内／安杰洛·里佐', en: '' } },
         { main: { zh: '附注', en: '' }, note: { zh: '十月二十一日路易吉请假，由候补制动员安杰洛·里佐代值；朱塞佩轮休，由乔治·巴罗内代值。', en: '' } }
       ],
       sign: { zh: '乘务主管签署　铁路乘务处印', en: '' }
@@ -627,16 +623,16 @@ const VOL2_4 = {
       ]
     },
     {
-      id: 'd4', kind: 'register', tag: { zh: '会', en: 'Vis.' }, ck: 'COLLOQUI', title: { zh: '探视记录', en: '' }, cell: { zh: '两名被告的在押探视登记', en: '' },
+      id: 'd4', kind: 'register', cols: true, tag: { zh: '会', en: 'Vis.' }, ck: 'COLLOQUI', title: { zh: '探视记录', en: '' }, cell: { zh: '两名被告的在押探视登记', en: '' },
       sub: { zh: '巴勒莫乌恰尔多内监狱　致负责诺塔巴尔托洛命案的预审法官', en: '' },
       cap: { zh: '一八九三年三月三十一日　在押人员外来探视登记（摘录）', en: '' }, seal: { zh: '会见', en: '' },
       lines: [
-        { main: { zh: '日期', en: '' }, note: { zh: '在押人员　／　来访者', en: '' } },
-        { main: { zh: '三月十二日', en: '' }, note: { zh: '朱塞佩·卡罗洛　／　玛丽亚·卡罗洛', en: '' } },
-        { main: { zh: '三月十五日', en: '' }, note: { zh: '路易吉·卡鲁索　／　萨尔瓦托雷·卡鲁索', en: '' } },
-        { main: { zh: '三月十九日', en: '' }, note: { zh: '朱塞佩·卡罗洛　／　玛丽亚·卡罗洛', en: '' } },
-        { main: { zh: '三月二十四日', en: '' }, note: { zh: '路易吉·卡鲁索　／　安东尼奥·马焦雷', en: '' } },
-        { main: { zh: '三月二十八日', en: '' }, note: { zh: '路易吉·卡鲁索　／　萨尔瓦托雷·卡鲁索', en: '' } },
+        { main: { zh: '日期', en: '' }, note: { zh: '在押人员／来访者', en: '' } },
+        { main: { zh: '三月十二日', en: '' }, note: { zh: '朱塞佩·卡罗洛／玛丽亚·卡罗洛', en: '' } },
+        { main: { zh: '三月十五日', en: '' }, note: { zh: '路易吉·卡鲁索／萨尔瓦托雷·卡鲁索', en: '' } },
+        { main: { zh: '三月十九日', en: '' }, note: { zh: '朱塞佩·卡罗洛／玛丽亚·卡罗洛', en: '' } },
+        { main: { zh: '三月二十四日', en: '' }, note: { zh: '路易吉·卡鲁索／安东尼奥·马焦雷', en: '' } },
+        { main: { zh: '三月二十八日', en: '' }, note: { zh: '路易吉·卡鲁索／萨尔瓦托雷·卡鲁索', en: '' } },
         { main: { zh: '附注', en: '' }, note: { zh: '上述会见均经许可，由值勤人员按例登记，未发现违反探视规定的情况。', en: '' } }
       ],
       sign: { zh: '巴勒莫乌恰尔多内监狱狱长　签署', en: '' }
@@ -813,7 +809,7 @@ const VOL2_5 = {
       tip2: '先从窗台上拿一件凭据，再点图上它说的那个地方。丢对了地方，图就会变。',
       wrong: '这件凭据说的不是这里的事。',
       docs: [
-        { id: 'acct', vol: 2, doc: 'd4', no: '卷三·家庭收支账页', who: '朱塞佩家', role: '每月交回家的钱' },
+        { id: 'acct', vol: 2, doc: 'd4', no: '卷三·玛丽亚的账本', who: '朱塞佩家', role: '每月交回家的钱' },
         { id: 'reply', vol: 2, doc: 'd3', no: '卷三·回信', who: '路易吉', role: '致朱塞佩' },
         { id: 'q1', vol: 4, doc: 'd1', no: '卷五·讯问摘录', who: '朱塞佩·卡罗洛', role: '检票员' },
         { id: 'legal', vol: 3, doc: 'd2', no: '卷四·法医鉴定意见', who: '司法医师', role: '折叠刀与创伤比对' },

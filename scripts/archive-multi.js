@@ -653,10 +653,23 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       return '<span class="' + cls + '" data-v="' + tm.v + '" data-type="' + tm.t + '">' + tm.v + '</span>';
     })).join('');
   }
-  function regList(lines) {
-    return '<div class="reg-list">' + lines.map(l => l.brk ? '<div class="f-pgbreak"></div>' :   // brk:从这里另起一页(pager.js 认 .f-pgbreak)
-      '<div class="reg-row"><span class="reg-main">' + MP.L(l.main) + '</span>' +
-      '<span class="reg-note">' + MP.L(l.note) + '</span></div>').join('') + '</div>';
+  // 一个标目有多宽(汉字按一个字宽算,西文数字按半个)——分栏对齐时拿它定标目栏的宽度
+  function regW(t) {
+    let w = 0;
+    for (const ch of String(t || '')) w += /[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1 : 0.55;
+    return w;
+  }
+  // 登记表不再画阴影分区(用户 2026-12-17):按正式文书的范式写。
+  //   cols 的(轮班表、账页、日程簿这类真表):标目单独占一栏,各行对齐,正文换行挂在正文栏下,行距收紧。
+  //   其余(结报、凭单这类成文的):标目领起一段,后接正文,首行缩进、段间留白,和信件/通告一个写法。
+  // 两种都只用正常的行盒,分页线切得开;原来的阴影框是整块容器,切不开,还会在页脚留半截。
+  function regList(lines, cols) {
+    let w = 0;
+    if (cols) for (const l of lines) if (!l.brk) w = Math.max(w, regW(MP.L(l.main)));
+    const st = cols ? ' style="--regw:' + (w + 0.7).toFixed(2) + 'em"' : '';
+    return lines.map(l => l.brk ? '<div class="f-pgbreak"></div>' :   // brk:从这里另起一页(pager.js 认 .f-pgbreak)
+      '<p class="reg-row' + (cols ? ' reg-col' : '') + '"' + st + '><b class="reg-main">' + MP.L(l.main) + '</b>' +
+      (cols ? '' : '\u3000') + MP.L(l.note) + '</p>').join('');
   }
   const xhHtml = d => d.xh && window.MP_EXHIBIT ? MP_EXHIBIT.html(d.xh) : '';   // 证物图示(scripts/exhibit-art.js):登记表放在最前面,信和告示另起一页
   function fullBody(d) {
@@ -679,7 +692,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           (d.note ? '<p class="t-note">' + MP.L(d.note) + '</p>' : '') +
           '<div class="t-foot">' + [MP.L(d.date), MP.L(d.no), MP.L(d.kindline)].filter(Boolean).join('　') + '</div>';
       case 'register':   // 登记表：可带红词条(terms)，供复原卷抽词
-        return wrapTerms((d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') + xhHtml(d) + regList(d.lines), d.terms);
+        return wrapTerms((d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') + xhHtml(d) + regList(d.lines, d.cols), d.terms);
       case 'report':
         return '<ol class="rep-list">' + d.items.map(it => '<li>' + MP.L(it) + '</li>').join('') + '</ol>' +
           (d.tail ? '<p class="rep-tail">' + MP.L(d.tail) + '</p>' : '');
@@ -691,7 +704,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           ).join('') + '</div>' + sign, d.terms);   // 问答体也能点取词条
       default: { // news / regulation / note / notice —— 统一段落（可在段落前带一张登记表 lines）
         const topK = (d.kind === 'note') ? '' : kicker;   // 便条：抬头(kicker)已作 f-title 标题，正文不再重复 doc-kicker
-        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign + (d.xh ? '<div class="f-pgbreak"></div>' + xhHtml(d) : ''), d.terms);   // pic:'photo'=案卷里夹的一张存档相片
+        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines, d.cols) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign + (d.xh ? '<div class="f-pgbreak"></div>' + xhHtml(d) : ''), d.terms);   // pic:'photo'=案卷里夹的一张存档相片
       }
     }
   }
@@ -1858,10 +1871,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (visitLock && !force) return;
     if (!force && on && (!d2CanLook() || d2Cam !== 'desk')) return;
     if (!on && d2Cam !== side) return;
-    if (on && !force && d2WorldEl.classList.contains('pan') || on && !force && d2WorldEl.classList.contains('panl')) {   // 镜头正移在画本/线人本那一侧:先滑回正常桌面,停稳了再转去门或窗(用户 2026-12-11)
-      qbAway(); sbClose(); setTimeout(() => { if (d2Cam === 'desk') d2LookSide(side, true); }, 680); return;
-    }
-    if (on) { qbAway(); sbClose(); }
+    if (on) { qbAway(); sbClose(); d2WorldEl.classList.remove('panning'); }   // 本子开着也一步转过去:收本子和转身同时走,不再先滑回桌面停一下(用户 2026-12-17,原 2026-12-11 的两段式作废)。
+    // panning 是本子那一侧平移用的 .62 秒,转身要走镜头自己的 1.6 秒,所以这里摘掉
     d2Cam = on ? side : 'desk';
     d2WorldEl.classList.toggle('tilt', on); d2WorldEl.classList.toggle(side, on); d2WorldEl.classList.remove('lev');
     canvas.classList.toggle('d2-up', on); canvas.classList.toggle('d2-' + side, on); canvas.classList.remove('d2-lev');
@@ -1872,9 +1883,6 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   }
   function d2Look(up, force, shot) {                                           // shot='lev'：落到扳手特写（只有送回无关文书那一段用）；不给就是事件簿特写
     if (!d2WorldEl) return; up = !!up;
-    if (up && !force && (d2WorldEl.classList.contains('pan') || d2WorldEl.classList.contains('panl'))) {   // 镜头正移在画本/线人本那一侧:先滑回桌面,停稳了再抬头(用户 2026-12-11,和去门窗一样)
-      qbAway(); sbClose(); setTimeout(() => { if (d2Cam === 'desk') d2Look(true, false, shot); }, 680); return;
-    }
     if (mapUp && !force) { if (!up) mapWallLook(false); return; }           // 地图卷抬着头:低头走它自己那套还原
     if (!D2 && !force && DESK2_ON && isMap()) { if (up) mapWallLook(true); return; }   // 地图卷:点「事件簿 ▲」抬头
     if (visitLock && !force) return;
@@ -1882,7 +1890,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (!force && d2Fin) { if (!up) d2FinContinue(); return; }                 // 收尾：墙上看完事件簿，「低头」就是继续
     if (!force && (!d2CanLook() || (d2Cam === 'wall') === up)) return;
     if (!up) { const m = $('eb-modal'); if (m) m.classList.remove('show'); }   // 低头：墙上点开的文书一并收起
-    if (up) { qbAway(); sbClose(); }
+    if (up) { qbAway(); sbClose(); d2WorldEl.classList.remove('panning'); }   // 同上:本子开着抬头看事件簿也一步到位(panning 的 .62 秒要摘掉,抬头走 1.6 秒)
     d2Cam = up ? 'wall' : 'desk';
     { const uw = !up && d2WorldEl.classList.contains('tilt') && !d2WorldEl.classList.contains('lev'); d2WorldEl.classList.toggle('unwall', uw); canvas.classList.toggle('d2-unwall', uw); }   // 从事件簿低头:推近留到格架出画之后(见 archive.html #d2World.unwall)
     d2WorldEl.classList.toggle('tilt', up); canvas.classList.toggle('d2-up', up);
@@ -5046,11 +5054,21 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     setTimeout(() => { if (qbCanPaste() && !qb.on && !askBusy) qbOpen(qbHomeIdx(ref), false); }, 900);
   }
   function qbAutoFile(ref) { if (!ref || !qbReplyOf(ref)) return; const sp = qbSpreads(), st = qbLoad(), k = sp[qbHomeIdx(ref)]; if (k && !st[k.key] && !Object.keys(st).some(x => st[x] === ref)) { st[k.key] = ref; qbSave(st); } }   // 不经桌面直接看的回信(宗末当卷就到的):自己夹进对应那一页
+  // 本子开着时点「桌面」:桌布、台面算,摊在上头的文书和架上的邮筒也算(用户 2026-12-17:
+  // 桌面多半被文书盖满了,只认空白处等于没法点)。返回 true=这一下别当点桌面——
+  // 文书刚拖完松手(_dragged,60ms)、邮筒刚拖完(_clickBlock),都是拖拽的尾巴,不是点。
+  function deskBack(t) {
+    if (!t || !t.closest) return false;
+    const fl = t.closest('.file'); if (fl && fl._dragged) return true;
+    const tb = t.closest('.w3'); if (tb && Date.now() - (tb._clickBlock || 0) < 300) return true;
+    return false;
+  }
   canvas.addEventListener('click', e => {                    // 镜头移到右边时:点左边的桌面=移回来
     if (!qb.on || qb.write) return;
     if (Date.now() - (qb.pasteAt || 0) < 700) return;        // 刚把回信拖上去松手:这一下不算点桌面,本子先别合
-    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab, .file, .w3')) return;
+    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab')) return;
     if (t.closest && t.closest('.d2-look-right, .d2-look-left, .d2-look-tab')) return;   // 去门/窗/抬头:交给镜头函数——先滑回桌面,再转过去
+    if (deskBack(t)) return;   // 刚拖完文书/邮筒松手的那一下不算点桌面
     if (!qb.pan) { if (t.closest && t.closest('#sTab, #devJump, button')) return; qbClose(); return; }   // 只看着左页:点桌面空白处直接合上(用户 2026-12-14);这一下不吃掉
     e.stopPropagation(); const ac = qb.autoClose; qbPan(false); if (ac) qbClose();
   }, true);
@@ -5348,9 +5366,10 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     d2WorldEl.classList.add('panning'); d2WorldEl.classList.remove('panl'); clearTimeout(sbOpen.t); sbOpen.t = setTimeout(() => { if (d2WorldEl) d2WorldEl.classList.remove('panning'); }, 720);
   }
   canvas.addEventListener('click', e => {                    // 镜头移到左边时:点右边的桌面=合上本子移回来
-    if (!sb.on) return; const t = e.target; if (t.closest && t.closest('#sBook, #sShelf, #sTab, .file, .w3')) return;
+    if (!sb.on) return; const t = e.target; if (t.closest && t.closest('#sBook, #sShelf, #sTab')) return;
     if (t.closest && t.closest('.d2-look-right, .d2-look-left, .d2-look-tab')) return;    // 去门/窗/抬头:镜头函数自己先滑回桌面,再转过去
     if (t.closest && t.closest('#qTab')) { sbClose(); return; }   // 点的是「事件簿 ▲」/门窗/线人本:合上本子,这一下照常生效,不吃掉
+    if (deskBack(t)) return;   // 刚拖完文书/邮筒松手的那一下不算点桌面
     e.stopPropagation(); sbClose();
   }, true);
   window.addEventListener('resize', () => { if (sb.on) sb.api.putBack(); });

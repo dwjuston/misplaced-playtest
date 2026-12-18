@@ -35,6 +35,16 @@
       '<b>→</b>' +
       '<span>' + MP.L(d.to) + '</span>' + (zh ? '<i>' + d.to.en + '</i>' : '') + '</div>';
   }
+  function regW(t) { var w = 0; String(t || '').split('').forEach(function (ch) { w += /[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 1 : 0.55; }); return w; }
+  function regRows(d) {   // 登记表：cols 的分栏对齐（真表），其余标目领起一段（成文的）
+    var w = 0;
+    if (d.cols) d.lines.forEach(function (l) { if (!l.brk) w = Math.max(w, regW(MP.L(l.main))); });
+    var st = d.cols ? ' style="--regw:' + (w + 0.7).toFixed(2) + 'em"' : '';
+    return d.lines.map(function (l) {
+      return l.brk ? '' : '<p class="reg-row' + (d.cols ? ' reg-col' : '') + '"' + st + '><b class="reg-main">' +
+        MP.L(l.main) + '</b>' + (d.cols ? '' : '\u3000') + MP.L(l.note) + '</p>';
+    }).join('');
+  }
   function fullBody(d) {
     var kicker = d.kicker ? '<div class="doc-kicker">' + MP.L(d.kicker) + '</div>' : '';
     var sign = d.sign ? '<div class="f-sign">' + MP.L(d.sign) + '</div>' : '';
@@ -51,9 +61,7 @@
           '<div class="t-foot">' + [MP.L(d.date), MP.L(d.no), MP.L(d.kindline)].filter(Boolean).join('　') + '</div>';
       case 'register':
         return (d.sub ? '<div class="doc-kicker">' + MP.L(d.sub) + '</div>' : '') +
-          '<div class="reg-list">' + d.lines.map(function (l) {
-            return '<div class="reg-row"><span class="reg-main">' + MP.L(l.main) + '</span>' +
-              '<span class="reg-note">' + MP.L(l.note) + '</span></div>'; }).join('') + '</div>';
+          regRows(d);
       case 'report':
         return '<ol class="rep-list">' + d.items.map(function (it) { return '<li>' + MP.L(it) + '</li>'; }).join('') + '</ol>' +
           (d.tail ? '<p class="rep-tail">' + MP.L(d.tail) + '</p>' : '');

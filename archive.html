@@ -20,7 +20,6 @@
 /* —— 四字体体系钉定 —— */
 body,#canvas{font-family:var(--fam-ui);}
 .file .file-inner{font-family:var(--fam-body);}
-.reg-note,.reg-note em{font-family:var(--fam-body);}
 .f-body,.qa-a,.qa-q{font-family:var(--fam-body);}
 </style>
 <style>
@@ -754,7 +753,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .file.in-read .f-scroll::-webkit-scrollbar, .arch-index::-webkit-scrollbar, .arch-reader::-webkit-scrollbar{ width:0 !important; height:0 !important; display:none !important; }
   /* 折角翻页（pager.js 挂 .paged 时）：右下折角＝下一页，左下折角＝上一页 */
   /* 预览阅读卡底纸换「turn the paper1」平铺帧，折角(paper2 掀角)才能无缝衔接 */
-  .file.in-read.card-letter .file-inner{ background-image:url("assets/turn%20the%20paper1.png"); }
+  /* 只有真要翻页的卡才换掀角底纸：一页就放得完的，右下角保持平展，用原来的平纸
+     （pager.js 排不满两页时会 teardown，.paged 就是「这张要翻页」的准信） */
+  .file.in-read.card-letter:has(.f-scroll.paged) .file-inner{ background-image:url("assets/turn%20the%20paper1.png"); }
   /* 镜像与呼吸解耦：折角本体只做「左下角 clip + 绕自己角落缩放」，美术翻转交给 ::before。
      这样左右折角都用同一句 scale(1.055) 绕各自的下角呼吸，摆动幅度完全一致。 */
   .file .f-dogR, .file .f-dogL{ position:absolute; inset:0; z-index:6; pointer-events:none;
@@ -1083,7 +1084,8 @@ body,#canvas{font-family:var(--fam-ui);}
     #sTab.alt, #sBook .sb-idx span[data-v=line]{ background:linear-gradient(270deg,#d6c69c,#bfae82); color:#3a2c1a; }   /* 写「画本」的那枚始终是蓝的;另一枚(画像/地图)是纸色 */
   #sTab.cue::after{ content:''; position:absolute; right:4px; top:5px; width:8px; height:8px; border-radius:50%; background:#c43a2b; box-shadow:0 0 0 1.5px rgba(255,240,210,.7); }
   #sTab:hover{ filter:brightness(1.15); }
-  #canvas.sb-on .d2-look-right, #canvas.qb-on .d2-look-left{ display:none !important; }   /* 四枚签常驻(canon G67):手记打开时,窗和画本收起;画本打开时,门和手记收起 */
+  /* 四枚签常驻(canon G67)。2026-12-17 起门和窗不再跟着收:本子开着也能直接点过去,
+     收本子和转身一步走完(见 archive-multi.js d2LookSide)。收起的只剩对面那本书的签。 */
   #canvas.ask-on .d2-note .d2-slip{ pointer-events:none; }
   #canvas.ask-on .d2-note .d2-slip.used{ opacity:.55; box-shadow:none; background:none; border-bottom:1px dashed #9a7a3e; border-radius:0; color:#4a3a22; }   /* 已经贴到文书上的疑点：留一行字作记录 */
   #d2Letter.book .rs-pager{ display:none !important; }
@@ -1515,7 +1517,6 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2 #fileLayer .file.desk .f-cap,
   #canvas.desk2 #fileLayer .file.desk .f-sign,
   #canvas.desk2 #fileLayer .file.desk .f-letterdate,
-  #canvas.desk2 #fileLayer .file.desk .reg-note,
   #canvas.desk2 #fileLayer .file.desk .rep-tail,
   #canvas.desk2 #fileLayer .file.desk .t-net,
   #canvas.desk2 #fileLayer .file.desk .t-cls,
@@ -1529,8 +1530,6 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2 #fileLayer .file.desk .qa-list{ gap:calc(10px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .qa-q, #canvas.desk2 #fileLayer .file.desk .qa-a{ gap:calc(12px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .qa-q b, #canvas.desk2 #fileLayer .file.desk .qa-a b{ width:calc(28px * var(--d2k)); height:calc(28px * var(--d2k)); margin-top:calc(6px * var(--d2k)); font-size:calc(17px * var(--d2k)); }
-  #canvas.desk2 #fileLayer .file.desk .reg-list{ gap:calc(10px * var(--d2k)); }
-  #canvas.desk2 #fileLayer .file.desk .reg-row{ padding:calc(9px * var(--d2k)) calc(14px * var(--d2k)); gap:calc(3px * var(--d2k)); border-left-width:calc(4px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .f-seal{ right:calc(20px * var(--d2k)); bottom:calc(18px * var(--d2k)); width:calc(76px * var(--d2k)); height:calc(76px * var(--d2k)); }
   /* 版式里其余写死的间距、字距也乘 --d2k：否则缩字号时它们不缩，个别文书会多折一行、平白多出一页 */
   #canvas.desk2 #fileLayer .file.desk .f-ck{ letter-spacing:calc(2px * var(--d2k)); }
@@ -1542,7 +1541,6 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2 #fileLayer .file.desk .f-sign{ margin-top:calc(10px * var(--d2k)); letter-spacing:calc(1px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .f-letterdate{ margin-top:calc(3px * var(--d2k)); letter-spacing:calc(1px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .reg-main{ letter-spacing:calc(1px * var(--d2k)); }
-  #canvas.desk2 #fileLayer .file.desk .reg-note{ letter-spacing:calc(0.4px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .qa-a{ margin-bottom:calc(5px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk .doc-kicker{ margin-bottom:calc(9px * var(--d2k)); }
   #canvas.desk2 #fileLayer .file.desk{ cursor:url("assets/cursor-point.png") 14 4,pointer; }
@@ -2180,11 +2178,15 @@ body,#canvas{font-family:var(--fam-ui);}
   .file .f-salut{ font-family:var(--fam-ui); font-size:1.35em; line-height:1.25; letter-spacing:1px; color:var(--ink); }   /* 写在正文首段里的抬头（通知类）：与信件抬头(.f-title)同一字号 */
   .file p:has(> .f-salut){ text-indent:0; }
   .file .doc-kicker{ font-weight:400; font-size:15px; color:var(--ink); line-height:1.42; margin-bottom:9px; text-wrap:balance; }
-  .file .reg-list{ display:flex; flex-direction:column; gap:7px; }
-  .file .reg-row{ display:flex; flex-direction:column; gap:2px; padding:6px 9px; background:rgba(58,44,29,.06); border-left:3px solid rgba(154, 51, 37,.5); }
-  .file .reg-main{ font-size:15px; font-weight:400; color:var(--ink); letter-spacing:1px; }
-  .file .reg-note{ font-size:13px; color:var(--ink-soft); font-family:var(--fam-ui-mono); letter-spacing:.4px; }
-  .file .reg-note em{ font-style:normal; font-weight:400; color:var(--seal); font-family:var(--fam-ui); }
+  /* 登记表：按正式文书的范式写——标目领起一段，正文接在后头，首行缩进、段间留白，
+     和信件/通告同一套段落样式（原来的阴影分区是整块容器，分页切不开）。 */
+  .file .reg-main{ font-weight:700; color:var(--ink); letter-spacing:1px; }
+  /* 真表（轮班表、账页、日程簿）：标目单独占一栏，各行左边对齐；正文换行挂在正文栏下，
+     不退回标目栏。栏宽 --regw 由引擎按最长的标目算好写在行上。仍是普通的行盒，分页切得开。 */
+  .file .reg-row.reg-col, .read-board .f-body p.reg-col{ text-indent:0; padding-left:var(--regw,5em); }
+  .reg-row.reg-col > .reg-main{ display:inline-block; width:var(--regw,5em); margin-left:calc(0px - var(--regw,5em)); vertical-align:top; letter-spacing:0; }
+  .file.in-read .f-body p.reg-col{ margin-bottom:.16em; }   /* 表里各行贴紧，不像段落那样空一行 */
+  .read-board .f-body p.reg-col{ margin-bottom:.2em; }
   .file .rep-list{ margin:0; padding-left:2.3em; font-size:15px; line-height:1.62; color:var(--ink-soft); list-style-type:cjk-ideographic; }
   .file .rep-list li{ margin-bottom:8px; text-wrap:pretty; }
   .file .rep-list li::marker{ color:var(--ink-soft); font-weight:400; }
@@ -2648,10 +2650,10 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f367"></script>
-<script src="scripts/archive-vols-case2.js?v=f102"></script>
+<script src="scripts/archive-vols-case2.js?v=f108"></script>
 <script src="scripts/archive-vols-case3.js?v=f148"></script>
-<script src="scripts/archive-vols-case4.js?v=f139"></script>
-<script src="scripts/archive-vols-case5.js?v=f105"></script>
+<script src="scripts/archive-vols-case4.js?v=f140"></script>
+<script src="scripts/archive-vols-case5.js?v=f106"></script>
 <script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=18"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=11"></script>
@@ -2663,14 +2665,14 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=50"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=146"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/event-book.js?v=149"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=22"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
 <script src="scripts/sketch-map.js?v=30"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f698"></script>
+<script src="scripts/archive-multi.js?v=f703"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

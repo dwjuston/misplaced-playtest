@@ -296,7 +296,7 @@
     /* 卷三 朱塞佩 */
     '加薪申请及驳回批示': {t:'rail', y:'y1892', p:'giu'},           // 加薪被拒=无合法加薪来源(走私进账动机)
     '路易吉致朱塞佩的回信': {t:'train', y:'y1893', p:'luigi'},      // 路易吉逼迫就范、话里提刀=路易吉之举
-    '卡罗洛家庭收支账页': {t:'rail', y:'y1892', p:'giu'},           // 交回家中的钱常高过工资=不明进账
+    '玛丽亚的账本': {t:'rail', y:'y1892', p:'giu'},                        // 朱塞佩家的账：收入常高过八十里拉的工资=不明进账
     /* 卷四 调查流转(1893·3—6 命案后续调查;三份报刊弃置走 EB_EXCLUDE) */
     '纸币比对鉴定报告·两张一百里拉同版': {t:'gang', y:'y1893', p:null},   // 医馆甲件(1892·10)与路易吉乙件同版样→假钞源头/维拉巴特帮线(散件·客观鉴定)
     '关于路易吉随身刀具的检验': {t:'train', y:'y1893', p:'luigi'}, // 路易吉随身折叠刀与27处创伤比对,可能却难认定凶器→命案·路易吉
@@ -500,8 +500,11 @@
   function S(s){return (s==null?'':String(s)).replace(/<\/?em>/g,'');}
   function flat(d){var o=[];
     if(d.cap)o.push(S(d.cap.zh)); if(d.kicker)o.push(S(d.kicker.zh));
-    if(d.lines)d.lines.forEach(function(l){ if(l.brk)return; o.push(S(l.main.zh)+'：'+S(l.note.zh));});
-    if(d.qa)d.qa.forEach(function(x){o.push('问：'+S(x.q.zh)+'\n答：'+S(x.a.zh));});
+    if(d.lines)d.lines.forEach(function(l){ if(!l||l.brk)return; o.push(S(l.main&&l.main.zh)+'：'+S(l.note&&l.note.zh));});
+    // 只有问没有答也照收（讯问官问到一半没接话，如宗二卷五朱塞佩那句「……」）：
+    // 这里少写一层判空，整本事件簿就建不起来，板子一片空白、文书无处可归。
+    if(d.qa)d.qa.forEach(function(x){ if(!x)return; var q=x.q?S(x.q.zh):'', a=x.a?S(x.a.zh):'';
+      o.push(a? '问：'+q+'\n答：'+a : '问：'+q);});
     if(d.paras)d.paras.forEach(function(p){ if(p.brk){o.push('');return;} o.push(S(p.zh));});
     if(d.sign)o.push(S(d.sign.zh));
     return o.join('\n').replace(/<span class="f-inl-sign">/g,'\n').replace(/<[^>]+>/g,'');   // 行内落款另起一行;其余标签去掉
@@ -516,7 +519,10 @@
       vols:c.volumes.map(function(v,vi){ return {
         no: CN[vi]||String(vi+1),
         name:(v.catalog&&v.catalog.volume? S(v.catalog.volume.zh).replace(/^卷[一二三四五六七八九十]+[　\s]*/,''):''),
-        docs:(v.docs||[]).filter(function(d){ return !d.again; }).map(function(d){ var hk=(d.headKey!=null? d.headKey : S(d.title&&d.title.zh)); return { head:ENG_ALIAS[hk]||hk, text:flat(d), cell:S(d.cell&&d.cell.zh) }; })
+        // 单份文书拍平出了岔子，只让那一份没有正文，不连累整本事件簿（从前一处抛错，整块板子就空了）
+        docs:(v.docs||[]).filter(function(d){ return !d.again; }).map(function(d){ var hk=(d.headKey!=null? d.headKey : S(d.title&&d.title.zh)), tx='';
+          try{ tx=flat(d); }catch(e){ try{ console.warn('事件簿：这份文书拍不平', hk, e); }catch(e2){} }
+          return { head:ENG_ALIAS[hk]||hk, text:tx, cell:S(d.cell&&d.cell.zh) }; })
       };})
     };
   }

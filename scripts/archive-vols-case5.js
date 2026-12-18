@@ -168,7 +168,7 @@ const VOL5_1 = {
       ]
     },
     {
-      id: 'd5', kind: 'register', tag: { zh: '踪', en: 'Trl.' }, ck: 'RAPPORTO', title: { zh: '丰塔纳的行踪', en: '' }, cell: { zh: '涉案人员旧案行踪复核', en: '' },
+      id: 'd5', kind: 'register', cols: true, tag: { zh: '踪', en: 'Trl.' }, ck: 'RAPPORTO', title: { zh: '丰塔纳的行踪', en: '' }, cell: { zh: '涉案人员旧案行踪复核', en: '' },
       cap: { zh: '巴勒莫皇家警察局　一九〇一年三月二日', en: '' }, seal: { zh: '警务', en: 'Police' },
       sub: { zh: '事由：比亚吉奥·丰塔纳涉案情况。经重新调阅诺塔巴尔托洛谋杀案旧档，现将有关线索汇总如下。', en: '' },
       lines: [
