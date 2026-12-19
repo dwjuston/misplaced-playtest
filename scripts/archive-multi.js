@@ -704,7 +704,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           ).join('') + '</div>' + sign, d.terms);   // 问答体也能点取词条
       default: { // news / regulation / note / notice —— 统一段落（可在段落前带一张登记表 lines）
         const topK = (d.kind === 'note') ? '' : kicker;   // 便条：抬头(kicker)已作 f-title 标题，正文不再重复 doc-kicker
-        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines, d.cols) : '') + (d.paras || []).map(p => '<p>' + MP.L(p) + '</p>').join('') + sign + (d.xh ? '<div class="f-pgbreak"></div>' + xhHtml(d) : ''), d.terms);   // pic:'photo'=案卷里夹的一张存档相片
+        return wrapTerms(topK + (d.pic === 'photo' && window.MP_HUNT ? MP_HUNT.photoHtml() : '') + (d.lines ? regList(d.lines, d.cols) : '') + (d.paras || []).map((p, pi) => '<p>' + MP.L(p) + '</p>' + (d.xh && d.xhAfter === pi ? xhHtml(d).replace('class="xh-img"', 'class="xh-img xh-in"') : '')).join('') + sign + (d.xh && d.xhAfter == null ? '<div class="f-pgbreak"></div>' + xhHtml(d) : ''), d.terms);   /* xhAfter=n:图示不另起一页,紧跟在第 n 段后面(用户 2026-12-19,宗三卷二可疑纸币告示) */   // pic:'photo'=案卷里夹的一张存档相片
       }
     }
   }

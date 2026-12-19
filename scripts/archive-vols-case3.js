@@ -271,11 +271,9 @@ const VOL3_2 = {
       id: 'd5', kind: 'news', xh: 'warn', tag: { zh: '告', en: 'Not.' }, ck: 'AVVISO', title: { zh: '市面可疑纸币警示及商铺告示', en: '' }, cell: { zh: '商会关于可疑纸币的提醒', en: '' },
       cap: { zh: '一八七四年十一月九日　巴勒莫商会抄告', en: '' }, seal: { zh: '商会', en: 'Guild' },
       paras: [
-        { zh: '近日商铺报称收到可疑纸币。若干票面虽与通行钞票相似，纸质与图纹却有不同。本会提醒各店铺遇有无法辨认的纸币，可暂缓收取，并送交指定兑换窗口核验；不得自行认定为真币后转付他人。', en: '' },
-        { zh: '城东、维拉巴特两处商铺已要求本会代印如下短告，供张贴柜台：', en: '' },
-        { zh: '「本店不收未经核验之可疑纸币。请恕不赊。」', en: '' },
-        { zh: '商会并收到投诉：有顾客强令店主收下可疑钞票，遭拒后威胁砸毁铺面。此类纠纷请商户保存纸币及交易经过，交警务处调查。', en: '' }
-      ],
+        { zh: '近日商铺报称收到可疑纸币。若干票面虽与通行钞票相似，纸质与图纹却有不同。具体如下图所示。', en: '' },
+        { zh: '如有顾客强令店主收下可疑钞票，交由警务处处理。', en: '' }
+      ], xhAfter: 0,
       sign: { zh: '巴勒莫商会秘书处', en: '' }
     },
     {
@@ -365,9 +363,9 @@ const VOL3_3 = {
   },
   meta: {
     name: { zh: '卷宗三', en: 'Volume III' }, bundleLabel: { zh: '卷宗三', en: 'Vol. III' }, fascicolo: 'FASCICOLO III',
-    boardTag: { zh: '依往来先后一笔贯通（①→④）', en: 'One stroke, in order of correspondence (①→④)' },
+    boardTag: { zh: '依往来先后一笔贯通（①→③）', en: 'One stroke, in order of correspondence (①→③)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '七份。四件归档，三件弃置。', en: 'Seven papers. Four to file, three to discard.' },
+    openToast: { zh: '六份。三件归档，三件弃置。', en: 'Six papers. Three to file, three to discard.' },
     waitToast: ''
   },
   catalog: {
@@ -375,19 +373,17 @@ const VOL3_3 = {
     entries: [
       { id: 'e1', no: '一', title: { zh: '药商的第一封来信', en: 'Apothecary’s Letter I' }, note: { zh: '往来之始', en: '' } },
       { id: 'e2', no: '二', title: { zh: '药商的第二封来信', en: 'Apothecary’s Letter II' }, note: { zh: '往来之中', en: '' } },
-      { id: 'e3', no: '三', title: { zh: '药商的第三封来信', en: 'Apothecary’s Letter III' }, note: { zh: '往来之末', en: '' } },
-      { id: 'e4', no: '四', title: { zh: '同年的一则报道', en: 'A Report of That Year' }, note: { zh: '维拉巴特镇上的事', en: '' } }
+      { id: 'e3', no: '三', title: { zh: '药商的第三封来信', en: 'Apothecary’s Letter III' }, note: { zh: '往来之末', en: '' } }
     ]
   },
-  correct: { d1: 'e1', d2: 'e2', d3: 'e3', d4: 'reject', d5: 'reject', d7: 'e4', d8: 'reject' },
+  correct: { d1: 'e1', d2: 'e2', d3: 'e3', d4: 'reject', d5: 'reject', d8: 'reject' },
   board: {
     cols: 3, rows: 2,
     fit: { cols: 10, rows: 6 },
     archives: [
       { col: 1, row: 2, entry: 'e1', order: 0, role: 'start', no: '①', tag: { zh: '第一份', en: 'No. 1' } },
       { col: 2, row: 2, entry: 'e2', order: 1, role: 'mid',   no: '②', tag: { zh: '第二份', en: 'No. 2' } },
-      { col: 3, row: 1, entry: 'e3', order: 2, role: 'mid',   no: '③', tag: { zh: '第三份', en: 'No. 3' } },
-      { col: 1, row: 1, entry: 'e4', order: 3, role: 'end',   no: '④', tag: { zh: '第四份', en: 'No. 4' } }
+      { col: 3, row: 1, entry: 'e3', order: 2, role: 'end',   no: '③', tag: { zh: '第三份', en: 'No. 3' } }
     ]
   },
   docs: [
@@ -444,20 +440,6 @@ const VOL3_3 = {
       sign: { zh: '商会调查员签署', en: '' }
     },
     {
-      /* 归档④(原为干扰,2026-12-08 升归档:宗末格子戏中幅的凭据)：维拉巴特匪患新闻——接宗二卷二那份剪报(那时两伙人胜负未分):到这时德利西一伙已经失势,新起的一伙不知怎么忽然什么都不缺了(暗指有了帕里佐罗这把保护伞,不点名)。
-         后半只写这伙人欺行霸市的一贯做法,不落在药行上(用户 2026-12-08:升为归档件,不能把「为何换供货商」的答案摆在桌上)。新闻→有标题。 */
-      id: 'd7', kind: 'news', tag: { zh: '报', en: 'Nws.' }, ck: 'CRONACA', title: { zh: '匪患扰市', en: '' }, cell: { zh: '维拉巴特两伙人分出高下的报道', en: '' },
-      cap: { zh: '《街巷闲谈》　一八七五年', en: '' }, seal: 'CRONACA',
-      paras: [
-        { zh: '维拉巴特两伙人争地盘，争了有两年，如今算是分出了高下：昔日说了算的德利西一伙渐渐失了势，他的人陆续转投了对面，他本人也很少再露面。', en: '' },
-        { zh: '叫人想不通的是得势的这一伙。两年前他们不过是镇上几个后生，人手和本钱都比不过德利西，可不知从哪一天起，忽然什么都不缺了：打伤了人，关不了几日便放出来；要办的执照，递上去就批下来；连巡路的宪兵见了他们也绕着走。', en: '' },
-        { zh: '这伙人在镇上和城里用的是同一套办法。先有人上门，说要替铺子照看生意，照看的钱按月来收；不肯给的，货在半路被扣，车夫挨打，主顾被人堵在门外。', en: '' },
-        { zh: '等到铺子撑不下去，他们再指一家商号来接手，往后向谁进货、卖给谁、卖什么价钱，都由他们说了算。一个行当做成了，再换下一个行当，正经生意人几无立锥之地。', en: '' },
-        { zh: '吃了亏的人不肯具名，也不去报官，只说报了也是白报。', en: '' },
-        { zh: '几个后生何以在两年里压倒了经营多年的德利西？他们背后究竟站着谁？本报将续查。', en: '' }
-      ]
-    },
-    {
       /* 新增干扰：旧供货商（城东药材行）托人传来的停供口信——通道被阻、被迫退出。便条/口信→不设标题。 */
       id: 'd8', kind: 'letter', tag: { zh: '信', en: 'Ltr.' }, ck: 'LETTERA', title: { zh: '城东药材行停供函', en: '' }, cell: { zh: '旧供货商告知停止供货', en: '' },
       cap: { zh: '一八七五年四月', en: '' }, kicker: { zh: '致诺塔巴尔托洛先生，', en: '' }, seal: { zh: '城东', en: '' },
@@ -475,16 +457,14 @@ const VOL3_3 = {
         { id: 'p2', doc: 'd2', text: { zh: '医院为何换掉旧药材行，改用这家？' } },
         { id: 'p3', doc: 'd3', text: { zh: '诺塔用什么付的药材货款？' } },
         { id: 'p4', doc: null, text: { zh: '柑橘价一日一变，谁在钻空子压价？' } },
-        { id: 'p5', doc: 'd7', text: { zh: '压倒德利西的这一伙，背后站着谁？' } },
         { id: 'p6', doc: null, text: { zh: '城东药材行为什么突然停了供货？' } }
       ],
-    title: '〔卷三 · 调查重点〕归档四件，各自该查什么？',
+    title: '〔卷三 · 调查重点〕归档三件，各自该查什么？',
     sub: '把该查的那条，对回它所属的文书',
     report: [
       '〔自荐信〕—— {1}',
       '〔感谢信〕—— {2}',
-      '〔催款信〕—— {3}',
-      '〔报道〕—— {4}'
+      '〔催款信〕—— {3}'
     ],
     sign: '',
     pool: [
@@ -492,16 +472,14 @@ const VOL3_3 = {
       { v: '医院为何换掉旧药材行，改用这家？', t: 'text' },
       { v: '诺塔用什么付的药材货款？', t: 'text' },
       { v: '柑橘价一日一变，谁在钻空子压价？', t: 'text' },     /* 诱饵：弃置·柑橘收购调查 */
-      { v: '压倒德利西的这一伙，背后站着谁？', t: 'text' },
       { v: '城东药材行为什么突然停了供货？', t: 'text' }       /* 诱饵：弃置·城东停供函 */
     ],
     blanks: {
       1: { type: 'text', ans: '维拉巴特这家药材行，是谁的买卖？' },
       2: { type: 'text', ans: '医院为何换掉旧药材行，改用这家？' },
-      3: { type: 'text', ans: '诺塔用什么付的药材货款？' },
-      4: { type: 'text', ans: '压倒德利西的这一伙，背后站着谁？' }
+      3: { type: 'text', ans: '诺塔用什么付的药材货款？' }
     },
-    doneToast: '四问各归其位。柑橘、旧铺那几条，是旁枝。'
+    doneToast: '三问各归其位。柑橘、旧铺那几条，是旁枝。'
   }
 };
 
@@ -707,9 +685,9 @@ const VOL3_5 = {
   },
   meta: {
     name: { zh: '卷宗五', en: 'Volume V' }, bundleLabel: { zh: '卷宗五', en: 'Vol. V' }, fascicolo: 'FASCICOLO V',
-    boardTag: { zh: '依序一笔贯通（①→⑤）', en: 'One stroke, in order (①→⑤)' },
+    boardTag: { zh: '依序一笔贯通（①→⑥）', en: 'One stroke, in order (①→⑥)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '五份归档，其余搁一边。', en: 'Five to file; set the rest aside.' },
+    openToast: { zh: '六份归档，其余搁一边。', en: 'Five to file; set the rest aside.' },
     waitToast: ''
   },
   catalog: {
@@ -719,10 +697,11 @@ const VOL3_5 = {
       { id: 'e2', no: '二', title: { zh: '夜会佳人', en: 'The Night Visits' }, note: { zh: '车夫说侯爵每晚出门私会', en: '' } },
       { id: 'e3', no: '三', title: { zh: '双面人', en: 'Two Faces' }, note: { zh: '厨娘说侯爵纵容儿子、视百姓如蝼蚁', en: '' } },
       { id: 'e5', no: '四', title: { zh: '报纸评论', en: 'The Editorial' }, note: { zh: '称三名忠仆愤而辞工', en: '' } },
-      { id: 'e6', no: '五', title: { zh: '救济款隐情', en: 'Behind the Relief Money' }, note: { zh: '驳小报，讲童谣《小粮车》唱的是哪几件事', en: '' } }
+      { id: 'e6', no: '五', title: { zh: '救济款隐情', en: 'Behind the Relief Money' }, note: { zh: '驳小报，讲童谣《小粮车》唱的是哪几件事', en: '' } },
+      { id: 'e7', no: '六', title: { zh: '镇上易主', en: 'A Town Changes Hands' }, note: { zh: '维拉巴特两伙人分出了高下', en: '' } }
     ]
   },
-  correct: { d4: 'e1', d2: 'e2', d3: 'e3', d5: 'e5', d13: 'e6', d8: 'reject', d9: 'reject', d11: 'reject', d12: 'reject' },
+  correct: { d4: 'e1', d2: 'e2', d3: 'e3', d5: 'e5', d13: 'e6', d14: 'e7', d8: 'reject', d9: 'reject', d11: 'reject', d12: 'reject' },
   /* desk2·疑点纸条：doc 为空＝卷宗里找不到答案的(日后写进给线人的信)。 */
   doubts: { slips: [
       { id: 'p1', doc: 'd2', text: { zh: '每晚？德利西登门那晚，诺塔在哪儿？' } },
@@ -730,6 +709,7 @@ const VOL3_5 = {
       { id: 'p3', doc: 'd4', text: { zh: '守门的守卫，怎么知道书房里的话？' } },
       { id: 'p4', doc: 'd5', text: { zh: '谁在替这三个人说话？' } },
       { id: 'p7', doc: 'd13', text: { zh: '这才是救济款转入福瑞医院的原因？' } },
+      { id: 'p8', doc: 'd14', text: { zh: '压倒德利西的这一伙，背后站着谁？' } },
       { id: 'p6', doc: null, text: { zh: '公爵府的仆役，为什么一律换了新号衣？' } }
     ] },
   board: {
@@ -740,7 +720,8 @@ const VOL3_5 = {
       { col: 1, row: 1, entry: 'e2', order: 1, role: 'mid',   no: '②', tag: { zh: '第二份', en: 'No. 2' } },
       { col: 2, row: 1, entry: 'e3', order: 2, role: 'mid',   no: '③', tag: { zh: '第三份', en: 'No. 3' } },
       { col: 3, row: 1, entry: 'e5', order: 3, role: 'mid',   no: '④', tag: { zh: '第四份', en: 'No. 4' } },
-      { col: 3, row: 2, entry: 'e6', order: 4, role: 'end',   no: '⑤', tag: { zh: '第五份', en: 'No. 5' } }
+      { col: 3, row: 2, entry: 'e6', order: 4, role: 'mid',   no: '⑤', tag: { zh: '第五份', en: 'No. 5' } },
+      { col: 2, row: 2, entry: 'e7', order: 5, role: 'end',   no: '⑥', tag: { zh: '第六份', en: 'No. 6' } }
     ]
   },
   docs: [
@@ -767,6 +748,18 @@ const VOL3_5 = {
         { zh: '他在饭桌上教儿子的那些话，我端菜的时候听得多了。他说，百姓就是地上的蚂蚁，踩死几只不必回头看；又说，人坐到了位子上就该趁早多捞，等位子没了，想捞也捞不着。我们巴勒莫的市长，就是拿这些话教下一代的。', en: '' },
         { zh: '成日看他们演戏，这差事我伺候不了。', en: '' },
         { zh: '……', en: '' }
+      ]
+    },
+    {
+      /* 归档⑥(用户 2026-12-19 从卷三挪来、改名《后生可畏》):格子戏中幅的凭据。登在守卫那封信的同一家小报上,排在它前面。
+         表面的读法是误导(用户原话:「可以误导玩家，德利西倒台了，为什么倒台？因为诺塔率领的新势力。所以德利西半夜去诺塔家里交接手续」);
+         「前年起」从 1873 年(德利西致拉扎罗、宗二卷二剪报)算起。 */
+      id: 'd14', kind: 'news', tag: { zh: '报', en: 'Nws.' }, ck: 'CRONACA', title: { zh: '后生可畏', en: '' }, cell: { zh: '维拉巴特两伙人分出高下的报道', en: '' },
+      cap: { zh: '《街巷闲谈》　一八七五年十月', en: '' }, seal: 'CRONACA',
+      paras: [
+        { zh: '前年起，维拉巴特有两伙人争地盘，如今算是分了高下：地头蛇德利西败北，手下转投对面，他本人也销声匿迹。', en: '' },
+        { zh: '叫人想不通的是得势的这一伙。他们不过是镇上几个后生，人手和本钱都比不过德利西，可不知从哪一天起，忽然走大运：打伤了人，关几日便放；办的执照，递上去就批；连宪兵见了他们也当做没看见。', en: '' },
+        { zh: '几个后生何以压倒了经营多年的德利西？且听下回分解。', en: '' }
       ]
     },
     {
@@ -884,18 +877,18 @@ const VOL3_5 = {
       /* 凭据只取卷内的归档件:弃置件不作判断依据(用户 2026-12-18);线人回信也不取——信可能被来人带走,没有它也要推得出来。 */
       docs: [
         { id: 'stop', vol: 4, doc: 'd13', no: '卷五·《小粮车》唱的是什么', who: '《市政快报》', role: '驳《街巷闲谈》' },
-        { id: 'gang', vol: 2, doc: 'd7', no: '卷三·匪患扰市', who: '《街巷闲谈》', role: '维拉巴特两伙人' },
+        { id: 'gang', vol: 4, doc: 'd14', no: '卷五·后生可畏', who: '《街巷闲谈》', role: '维拉巴特两伙人' },
         { id: 'post', vol: 3, doc: 'd1', no: '卷四·绑架案调查结报', who: '检验医师', role: '无名男子尸体检验' },
         { id: 'rag', vol: 1, doc: 'd3', no: '卷二·《街巷闲谈》', who: '小报', role: '面包钱进了医院' }
       ],
       pieces: {
         k_grain: { type: 'word', name: '一月十五日起粮车重新进了各坊' },
-        k_fall: { type: 'word', name: '德利西一伙渐渐失了势，得势的那伙人忽然什么都不缺了' },
+        k_fall: { type: 'word', name: '德利西败北，得势的那伙人忽然走了大运' },
         k_shep: { type: 'word', name: '尸检：除胸部一处外，全身未见其他创口' }
       },
       picks: [
         { doc: 'stop', find: '一月十五日起，粮车重新进了各坊', piece: 'k_grain' },
-        { doc: 'gang', find: '渐渐失了势', piece: 'k_fall' },
+        { doc: 'gang', find: '地头蛇德利西败北', piece: 'k_fall' },
         { doc: 'post', find: '全身未见其他创口', piece: 'k_shep' }
       ],
       layout: {
@@ -921,7 +914,7 @@ const VOL3_5 = {
         { piece: 'k_grain', spot: 'c_hungry', flag: 'bowl',
           cap: '《市政快报》说，一月十五日粮车就重新进了各坊；救济款是从蒙塔尼奥拉庄园追回来的，二月一日才拨给医院。穷人先有了面包，钱后进的医院。' },
         { piece: 'k_fall', spot: 'c_meet', flag: 'fall',
-          cap: '小报自己登过：德利西一伙后来失了势，压倒他的是另一伙忽然什么都不缺的人。市长若真同他握过手，他不至于落到这一步。' },
+          cap: '小报自己登过：德利西一伙后来失了势，压倒他的是另一伙忽然走了大运的人。市长若真同他握过手，他不至于落到这一步。' },
         { piece: 'k_shep', spot: 'c_boss', flag: 'shep',
           cap: '结报和悬赏都写着：「老大」逃走那晚右臂中了一枪。可死者除了胸口那一处，全身再没有别的创口。被打死的不是他。' }
       ],

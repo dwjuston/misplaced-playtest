@@ -1041,7 +1041,8 @@ body,#canvas{font-family:var(--fam-ui);}
   #sBook .sb-page::before{ content:''; position:absolute; left:0; right:0; top:-12px; height:15px; background:#3a2415; border-radius:5px 5px 0 0; z-index:4; }   /* 装订在上边:画本是上翻的(用户 2026-12-11) */
   #sBook .sb-page::after{ content:''; position:absolute; left:0; top:-26px; width:546px; height:44px; z-index:5; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='546' height='44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='109' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M109 34 L109 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='273' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M273 34 L273 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='437' cy='34' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='%233a3128' stroke-width='9.5' stroke-linecap='round'/%3E%3Cpath d='M437 34 L437 7' fill='none' stroke='url(%23h)' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 三只活页环(环扣式活页夹 1886 年已有;线圈本要到 1920 年代,不用) */
   /* 说相貌的那几句:在原文里描红,画到几成描到几成(范围由 archive-multi.js 的 sbTrace 给) */
-  .xh-img{ display:block; width:100%; height:auto; margin:4px 0 12px; }   /* 文书里的证物图示(scripts/exhibit-art.js) */
+  .xh-img{ display:block; width:100%; height:auto; margin:4px 0 12px; }
+  .xh-img.xh-in{ width:86%; margin:2px auto 8px; }   /* 夹在正文中间的图示:缩一号,和上下文字同在一页 */   /* 文书里的证物图示(scripts/exhibit-art.js) */
   ::highlight(sb-cue){ color:#a3261a; background-color:rgba(190,60,40,.16); }   /* 画本引导(canon G73):和描红同一个颜色,亮的就是这一句开头的头三个字 */
   ::highlight(sb-trace){ color:#a3261a; background-color:rgba(190,60,40,.16); }   /* 只留高亮,不加下划线:下划线只属于要收集的词条(canon G67) */
   #sBook .sb-page canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
@@ -2678,7 +2679,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f367"></script>
 <script src="scripts/archive-vols-case2.js?v=f108"></script>
-<script src="scripts/archive-vols-case3.js?v=f155"></script>
+<script src="scripts/archive-vols-case3.js?v=f159"></script>
 <script src="scripts/archive-vols-case4.js?v=f140"></script>
 <script src="scripts/archive-vols-case5.js?v=f106"></script>
 <script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
@@ -2692,14 +2693,14 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=50"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=150"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/event-book.js?v=151"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=22"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
 <script src="scripts/sketch-map.js?v=30"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f722"></script>
+<script src="scripts/archive-multi.js?v=f724"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
