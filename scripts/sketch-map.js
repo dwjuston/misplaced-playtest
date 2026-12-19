@@ -224,7 +224,14 @@
     }
     function hover(e, on) { [].forEach.call(root.querySelectorAll('.sm-note.hl'), function (x) { x.classList.remove('hl'); }); if (!e || !on || !e.done || !e.wrote && !E.some(function (x) { return x.same === e.id && x.wrote; })) return;
       var n = numOf(e); E.forEach(function (x) { if (x.pg === e.pg && x.wrote && x.noteEl && x.num === n) x.noteEl.classList.add('hl'); }); }
-    function pending(pg) { return E.filter(function (e) { return e.printed && !e.done && (pg == null || e.pg === pg); }); }
+    /* 浅痕只给眼下摆在最上面的那份文书(用户 2026-12-19:「没有放在最顶层的文书……画本上，不要出现这份文书对应的地点浅痕」):
+       这一卷里出自别的文书的浅痕先收着(描到一半的墨线留着),那份文书回到最上面再显出来;收着的不算「要描的」。
+       前面各卷欠下的(那份文书已不在桌上)照旧显着,不然永远描不到。 */
+    var topCur = null, topDoc = null;
+    function hid(e) { return !!(topCur && e.printed && !e.done && !e.pre && !e.auto && SRC[e.id] && cmp(e.at, topCur) === 0 && SRC[e.id][0] !== topDoc); }
+    function veil() { E.forEach(function (e) { if (e.printed && !e.done && !e.pre && e.gT) e.gT.style.display = hid(e) ? 'none' : ''; }); }
+    function only(cur, doc) { if (topCur && cmp(topCur, cur) === 0 && topDoc === (doc || null)) return; topCur = cur; topDoc = doc || null; veil(); if (!pending(pgCur).length) pick(); else paint(); if (o.onChange) o.onChange(); }
+    function pending(pg) { return E.filter(function (e) { return e.printed && !e.done && !hid(e) && (pg == null || e.pg === pg); }); }
     function hasPg(pg) { return E.some(function (e) { return e.pg === pg && e.printed; }); }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function save() { if (o.onSave) o.onSave(snapshot()); if (o.onChange) o.onChange(); }
@@ -260,7 +267,7 @@
       if (busy) return false; var RAD = 15, hit = false;
       pending(pgCur).forEach(function (e) {
         e.segs.forEach(function (s) { if (!s.on && Math.hypot(s.x - x, s.y - y) < (s.lab ? RAD + 4 : RAD)) { s.on = true; s.el.classList.add('on'); hit = true; } });
-        if (e.segs.filter(function (s) { return s.on; }).length >= e.segs.length * .82) fill(e); });
+        if (e.segs.filter(function (s) { return s.on; }).length >= e.segs.length * .6) fill(e); });
       if (hit) { var now = Date.now(); if (!pending(pgCur).length) { save(); paint(); writeAll(); } else if (now - lastSave > 800) { lastSave = now; save(); } }
       return hit;
     }
@@ -274,18 +281,18 @@
     function printDoc(cur, doc) { var mine = E.filter(function (e) { return cmp(e.at, cur) === 0 && !e.auto && !e.pre && SRC[e.id] && SRC[e.id][0] === doc; }), n = 0;
       mine.forEach(function (e) { if (e.printed) return; e.printed = true; e.gT.style.display = ''; n++; });
       if (n) E.forEach(function (e) { if (e.pre && !e.done && cmp(e.at, cur) <= 0 && mine.some(function (m) { return m.pg === e.pg; })) { e.printed = true; fill(e); } });
-      var left = mine.filter(function (e) { return !e.done; }); if (left.length && !left.some(function (e) { return e.pg === pgCur; })) { if (busy) flush(); pgCur = left[0].pg; } if (n) save(); paint(); return left.length; }
+      var left = mine.filter(function (e) { return !e.done; }); if (left.length && !left.some(function (e) { return e.pg === pgCur; })) { if (busy) flush(); pgCur = left[0].pg; } veil(); if (n) save(); paint(); return left.length; }
     /* 这一卷里没有对应句子的那几处:直接印好 */
     function printFree(cur) { var n = 0; E.forEach(function (e) { if (cmp(e.at, cur) !== 0 || e.auto || e.done || (SRC[e.id] && !e.pre)) return; e.printed = true; fill(e); if (e.note && !e.wrote) addNote(e, true); n++; }); if (n) { save(); paint(); } return n; }
     /* 这一卷里要描的各处描到几成了,给外面在原文里跟着亮 */
-    function traces(cur) { return E.filter(function (e) { return e.printed && SRC[e.id] && cmp(e.at, cur) === 0; }).map(function (e) { var on = 0; if (!e.done) e.segs.forEach(function (s) { if (s.on) on++; }); return { id: 'm_' + e.id, doc: SRC[e.id][0], txt: SRC[e.id][1], p: e.done ? 1 : Math.min(.97, on / (e.segs.length * .82)) }; }); }
+    function traces(cur) { return E.filter(function (e) { return e.printed && SRC[e.id] && cmp(e.at, cur) === 0; }).map(function (e) { var on = 0; if (!e.done) e.segs.forEach(function (s) { if (s.on) on++; }); return { id: 'm_' + e.id, doc: SRC[e.id][0], txt: SRC[e.id][1], p: e.done ? 1 : Math.min(.97, on / (e.segs.length * .6)) }; }); }
     /* 这一卷的文书全部上架:把这一卷的浅痕印上,翻到印了东西的那一页。返回印了几处 */
     function print(cur) { var n = 0; E.forEach(function (e) { if (cmp(e.at, cur) !== 0 || e.auto) return; if (e.pre) { if (!e.done) { e.printed = true; fill(e); n++; } return; } if (e.printed) return; e.printed = true; e.gT.style.display = ''; n++; }); if (n) { save(); pick(); } return n; }
     function due(cur) { return E.filter(function (e) { return cmp(e.at, cur) === 0 && !e.auto && !e.pre && !e.printed; }).length; }   // 这一卷还有没印上的
     function has() { return E.some(function (e) { return e.printed; }); }                                                    // 页上有没有东西(没有就不必露出这一页)
     build(o.saved);
     return {
-      sync: sync, print: print, printDoc: printDoc, printFree: printFree, traces: traces, due: due, has: has, stroke: stroke, flush: flush, snapshot: snapshot,
+      sync: sync, print: print, printDoc: printDoc, only: only, printFree: printFree, traces: traces, due: due, has: has, stroke: stroke, flush: flush, snapshot: snapshot,
       left: function () { return pending().length; }, leftHere: function () { return pending(pgCur).length; }, busy: function () { return busy; },
       page: function () { return pgCur; }, setPage: setPage,
       show: function (on) { shown = !!on; root.classList.toggle('on', shown); if (!on) { flush(); hover(null, false); } else { if (!pending(pgCur).length) pick(); if (!pending(pgCur).length) writeAll(); } },

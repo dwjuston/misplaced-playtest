@@ -396,6 +396,13 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       }
       if (!state.loc[d.id]) state.loc[d.id] = 'bundle';
     });
+    /* 卷里的文书/目录改过以后(撤掉一件、少一格),旧存档里还记着那一件:它已不在桌上,玩家揭不掉也挪不走,两道门就永远判错
+       (用户 2026-12-19 实测:宗三卷三撤掉《匪患扰市》后,三条疑点贴对了仍判有错)。读档时把指向不存在的文书/格子的记录清掉。 */
+    { const has = id => DOCS.some(d => d.id === id);
+      Object.keys(state.cellOf).forEach(id => { const cid = state.cellOf[id]; if (!has(id) || !nodeById(cid)) { delete state.cellOf[id]; if (state.cellFill[cid] === id) delete state.cellFill[cid]; } });
+      Object.keys(state.cellFill).forEach(cid => { if (!nodeById(cid) || !has(state.cellFill[cid])) delete state.cellFill[cid]; });
+      Object.keys(state.loc).forEach(id => { if (!has(id)) delete state.loc[id]; });
+      state.pileOrder = state.pileOrder.filter(has); }
     if (isBook()) { state.desk = (s.desk && typeof s.desk === 'object') ? JSON.parse(JSON.stringify(s.desk)) : {}; mbSaved = s.book || null; state.pileOrder = DOCS.filter(d => state.loc[d.id] === 'pile').map(d => d.id); }
     if (D2) {
       // desk2 续档：旧布局存档可能停在 stroke（满盘待起笔）——新桌面无一笔画，退回 spread 由配对门自动判；
@@ -409,6 +416,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       const retDone = s.stage === 'ret';                 // 上次停在「送回无关件」途中：直接算作已送回，不让玩家重扳一遍
       state.stage = ((s.stage === 'doubt' || retDone) && hasDoubts) ? 'doubt' : 'tag';
       state.doubtOf = state.stage === 'doubt' ? Object.assign({}, s.doubtOf) : {};
+      { const sl = (VOL.doubts && VOL.doubts.slips) || []; Object.keys(state.doubtOf).forEach(id => { if (!DOCS.some(d => d.id === id) || !sl.some(x => x.id === state.doubtOf[id])) delete state.doubtOf[id]; }); }   // 同上:贴在已撤文书上的、或已撤掉的纸条
       state.off = state.stage === 'doubt' ? Object.assign({}, s.off) : {};
       state.cap = Object.assign({}, s.cap);
       state.filed = {};
@@ -2649,7 +2657,9 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
 
   /* 被收走的信:筒也撤掉。state.off 重进以后会清空,所以每次重绘照存档里的收走记录补一遍(用户 2026-12-19:「重进后筒也要撤掉」) */
   function seizedSync() { try { if (!D2 || state.off[ASK_DOC] || !DOCS.some(d => d.id === ASK_DOC) || !qbLostHas(qbCurRef())) return; secretGone(ASK_DOC); state.off[ASK_DOC] = true; capDrop(ASK_DOC); } catch (e) {} }
-  function render() { seizedSync(); if (D2) rackFit(); relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
+  /* 画本地图页:浅痕只给眼下最上面那份文书的(sketch-map.js only) */
+  function smTopSync() { try { if (!D2 || !sb.map || !sb.map.only) return; const top = deskIds().find(id => !state.cap[id] && deskIsTop(id)) || null; sb.map.only(smCur(), top); } catch (e) {} }
+  function render() { seizedSync(); smTopSync(); if (D2) rackFit(); relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
     var spotRead = !D2 && !!state.selected;                                             // 选中文书 → 放置态聚光（棋盘变暗、空格提亮）；desk2 不压暗桌面，命中靠卡自身高亮 + 夹子待收光
     var spotWrong = !spotRead && state.selCell != null && !!state.badCells[state.selCell];   // 点选验证后的错误格 → 纠错态
     var spotEmpty = !spotRead && !spotWrong && state.selEmptyCell != null;               // 武装空格作起始 → 压暗棋盘、亮出武装格，但暂存/阅读保持明亮可点（好挑一份文件落入）
