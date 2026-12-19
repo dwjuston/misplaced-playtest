@@ -1761,17 +1761,17 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   const VISIT_KEY = 'missplaced_s' + SL + CASE_NS + '_visit_v1';
   const visitList = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
   /* 信被来人收走以后(用户 2026-12-14,canon G54):被收走的那封回信没贴进本子,它那一页就空着、以后也不补;下一卷照常发信、照常回信。
-     整份存档里头一回被收走:下一封去信末尾多一句 SEIZE_ASK,那封信的回信开头多一句 SEIZE_REP;只说这一次。
+     整份存档里头一回被收走:下一封去信落款后多一句附言 SEIZE_ASK(钢笔自己写上去),那封信的回信开头多一句 SEIZE_REP;只说这一次。
      存档(跨宗,按存档位):{ st:'due' } 等着写进下一封信;{ st:'asked', ref:'c3v2' } 已写进这一封,回信和本子里都照这个 ref 显示。 */
   const SEIZE_KEY = 'missplaced_s' + SL + '_ask_seized_v1';
-  const SEIZE_ASK = '上回的信被收去了，请再次说明。', SEIZE_REP = '眼下，你名义上是疗养，只要将信尽快收起不摊在案头，他们不敢硬来搜你的屋子。';
+  const SEIZE_ASK = '附：此次的信件已被迪·普莱西警官收去，恐怕我们的通信要中断了。', SEIZE_REP = '眼下，你名义上是疗养，只要将信尽快收起不摊在案头，他们不敢硬来搜你的屋子。';
   const seizeGet = () => { try { return JSON.parse(localStorage.getItem(SEIZE_KEY) || 'null'); } catch (e) { return null; } };
   const seizeSet = v => { try { localStorage.setItem(SEIZE_KEY, JSON.stringify(v)); } catch (e) {} };
   function seizeWrap(a, c, i, writing) {                     // a=某一卷的 ask;该带那两句的就返回带上的副本,别的原样返回
     if (!a || !a.cloze || !a.reply) return a;
     const z = seizeGet(); if (!z) return a;
     if (!(z.ref === 'c' + c + 'v' + i || (writing && z.st === 'due'))) return a;
-    return Object.assign({}, a, { cloze: Object.assign({}, a.cloze, { report: (a.cloze.report || []).concat([SEIZE_ASK]) }),
+    return Object.assign({}, a, { cloze: Object.assign({}, a.cloze, { ps: SEIZE_ASK }),   /* 附言不在 report 里:写信时纸上先没有,空填对了钢笔才写(用户 2026-12-19);手记底稿里排在落款后面 */
       reply: Object.assign({}, a.reply, { body: SEIZE_REP + '\n' + (typeof a.reply.body === 'string' ? a.reply.body : MP.L(a.reply.body)) }) });
   }
   const visitPush = (k, v) => { try { const a = visitList(k); if (a.indexOf(v) < 0) { a.push(v); localStorage.setItem(k, JSON.stringify(a)); } } catch (e) {} };
@@ -1783,7 +1783,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      state.burn 不进存档,贴完退出再进会被当成「还没贴」,而那一页又已经贴过,卡在写信之前;
      state.burn 也不随换卷清掉,上一卷贴过以后,下一卷的回信会被当成「已经处理了」,贴不进本子。 */
   function qbPastedCur() { try { const ref = qbCurRef(); if (!ref) return false; const st = qbLoad(); return Object.keys(st).some(k => st[k] === ref); } catch (e) { return false; } }
-  const burned = id => !!(state.burn && state.burn[id]) || (id === ASK_DOC && qbPastedCur());
+  const burned = id => !!(state.burn && state.burn[id]) || (id === ASK_DOC && (qbPastedCur() || qbLostHas(qbCurRef())));   // 被收走的也照存档里的记录算(state.burn 不进存档):退出再进,筒是空的,也不再催着去贴(用户 2026-12-19)
   const secretLeft = () => secretIds().filter(id => state.loc[id] === 'pile' && !burned(id) && !(DOCS.find(d => d.id === id) || {}).blankMail);   // 还没收好的(空白信纸不算)
   /* 只有贴进手记才算收好(用户 2026-12-17:「这封信除了拖进手记里,都会被收走,即使压在别的文书下面」,canon G76 细化 G46):
      压在别的文书底下不算,卷在筒里也不算——他进来就是冲这封信,架子上那只筒他照拿。 */
@@ -1815,14 +1815,23 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
             { who: 'l', text: '书记处夹错的废页，我正要随筒退回去。' },
             { who: 'v', name: nm, text: '那不必麻烦，我替您带出去。' },
             { who: 'n', text: '（他把筒里的信抽出来折好，收进了衣袋，空筒搁回了架上。）' }
-          ] : [
-            { who: 'n', text: '（他的目光落在桌上那张信纸上。）' },
-            { who: 'v', name: nm, text: '这一张不像是卷宗。' },
-            { who: 'l', text: '书记处夹错的废页，我正要随筒退回去。' },
-            { who: 'v', name: nm, text: '那不必麻烦，我替您带出去。' },
-            { who: 'n', text: '（他把那张纸折起来，收进了衣袋。）' }
-          ]));
+          ] : (() => {
+            // 他的目光落在信纸上:玩家点下一句时,这封信摆到画面右边,和左边的他对称站着;
+            // 「我替您带出去」那一句说完再收:纸跟着最后那句旁白一起没(用户 2026-12-18)。
+            const sd = DOCS.find(x => x.id === open[0]);
+            // in-read:不加这个类,.f-scroll 会按暂存缩略卡只留 120px,信看着像被拦腰截断
+            const prop = sd ? '<div class="file in-read card-letter k-' + sd.kind + '">' + cardInnerHTML(sd) + '</div>' : '';
+            return [
+              { who: 'n', text: '（他的目光落在桌上那张信纸上。）' },
+              { who: 'v', name: nm, text: '这一张不像是卷宗。', prop: prop },
+              { who: 'l', text: '书记处夹错的废页，我正要随筒退回去。' },
+              { who: 'v', name: nm, text: '那不必麻烦，我替您带出去。' },
+              { who: 'n', text: '（他把那张纸折起来，收进了衣袋。）', propOff: true }
+            ];
+          })()));
           open.forEach(id => { secretGone(id); state.off[id] = true; capDrop(id); });   // 真的收走:信没了,那只筒也从架上撤掉(不置 off 的话下一次重绘又把筒画回来),点不出来(用户 2026-12-17)
+          qbLostAdd(qbCurRef());   // 哪一封被收走记进存档:主动来信连页一起撤,去信的回信在那一页上留一句话(用户 2026-12-18)
+          try { if (qb.on) qbPaint(); } catch (e) {}
           if (!preludeOn && !seizeGet()) seizeSet({ st: 'due' });   // 头一回被收走:记下,下一封去信和它的回信各多一句
           render();
         }
@@ -2638,7 +2647,9 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     });
   }
 
-  function render() { if (D2) rackFit(); relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
+  /* 被收走的信:筒也撤掉。state.off 重进以后会清空,所以每次重绘照存档里的收走记录补一遍(用户 2026-12-19:「重进后筒也要撤掉」) */
+  function seizedSync() { try { if (!D2 || state.off[ASK_DOC] || !DOCS.some(d => d.id === ASK_DOC) || !qbLostHas(qbCurRef())) return; secretGone(ASK_DOC); state.off[ASK_DOC] = true; capDrop(ASK_DOC); } catch (e) {} }
+  function render() { seizedSync(); if (D2) rackFit(); relayout(); renderNodes(); if (mb) mbRender(); if (D2) renderDeskMarks(); renderStrings(); renderOrderNumbers(); updateHint(); syncHintMute();
     var spotRead = !D2 && !!state.selected;                                             // 选中文书 → 放置态聚光（棋盘变暗、空格提亮）；desk2 不压暗桌面，命中靠卡自身高亮 + 夹子待收光
     var spotWrong = !spotRead && state.selCell != null && !!state.badCells[state.selCell];   // 点选验证后的错误格 → 纠错态
     var spotEmpty = !spotRead && !spotWrong && state.selEmptyCell != null;               // 武装空格作起始 → 压暗棋盘、亮出武装格，但暂存/阅读保持明亮可点（好挑一份文件落入）
@@ -4937,21 +4948,54 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      想看右页,镜头向右平移一截(只平移、不转动,#d2World.pan)。对开页由各宗「已寄出的信」推出来,只有「哪封回信贴在哪一页」要存。 */
   const QB_KEY = 'missplaced_s' + SL + '_qbook_v1';
   const QB_CN = ['一', '二', '三', '四', '五', '六', '七'];
-  const qb = { el: null, shelf: null, tab: null, idx: 0, on: false, pan: false, write: false, autoClose: false };
+  let qbJustPasted = null;                                   // 这一轮里刚贴进本子的那一封(不进存档)
+  const qb = { el: null, shelf: null, tab: null, dog: null, idx: 0, on: false, pan: false, write: false, autoClose: false };
   const qbT = x => x == null ? '' : (typeof x === 'string' ? x : (MP.L(x) || ''));
   const qbLoad = () => { try { return JSON.parse(localStorage.getItem(QB_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const qbSave = o => { try { localStorage.setItem(QB_KEY, JSON.stringify(o)); } catch (e) {} };
   const qbSentOf = c => { try { return JSON.parse(localStorage.getItem('missplaced_s' + SL + (c !== 1 ? '_c' + c : '') + '_ask_sent_v1') || '[]') || []; } catch (e) { return []; } };
+  // 被来人收走的信:哪一卷的那封没了,记在存档里(state.burn 不进存档,换卷再进就忘了)。
+  // 主动来信没有「去信」那一半,信一没,这一页就不该再出现在本子里(用户 2026-12-18)。
+  const QB_LOST = c => 'missplaced_s' + SL + (c !== 1 ? '_c' + c : '') + '_ask_lost_v1';
+  const qbLostOf = c => { try { return JSON.parse(localStorage.getItem(QB_LOST(c)) || '[]') || []; } catch (e) { return []; } };
+  // 记的是哪一封信(ref,如 c3m0 / c3v0),不是哪一卷:宗三卷一既有主动来信、又有自己去信的回信,
+  // 按卷记会把两封混成一封——收走了来信,去信那一页也跟着写「被拿走」(用户 2026-12-18 查出)。
+  const qbLostHas = ref => { const m = /^c(\d+)[mv]\d+$/.exec(ref || ''); return !!m && qbLostOf(+m[1]).indexOf(ref) >= 0; };
+  // 他来过那一卷、信又没贴进本子 —— 那就是被他拿走了(G76 的规矩本来就是「没贴进手记的他都拿」)。
+  // 光靠 _ask_lost_v1 不够:那个键是 2026-12-18 才加的,之前存档里收过的信没有记录,页上就什么都不显。
+  const qbVisited = (c, v) => { try { return JSON.parse(localStorage.getItem('missplaced_s' + SL + (c !== 1 ? '_c' + c : '') + '_visit_v1') || '[]').indexOf(v) >= 0; } catch (e) { return false; } };
+  function qbLostAdd(ref) { const m = /^c(\d+)[mv]\d+$/.exec(ref || ''); if (!m) return; const c = +m[1], L = qbLostOf(c);
+    if (L.indexOf(ref) < 0) { L.push(ref); try { localStorage.setItem(QB_LOST(c), JSON.stringify(L)); } catch (e) {} } }
   function qbSpreads() {                                     // 第一个对开页是扉页(线人的开场信没有问在先,贴这里正好)
     const out = [{ key: 'front' }], AC = window.MP_ACTIVE_CASE || 1, CS = window.MP_CASES || {}, st = qbLoad();
     Object.keys(CS).map(Number).sort((a, b) => a - b).forEach(c => {
       if (c > AC) return; const sent = qbSentOf(c);
       ((CS[c] || {}).volumes || []).forEach((v, i) => {
-        if (v && v.ask && v.ask.mail && (c < AC || (c === AC && i <= state.vol))) out.push({ key: 'c' + c + 'm' + i, c: c, v: i, mail: v.ask.mail });   // 主动来信:没有问在先,自己占一页(canon C24)
+        if (v && v.ask && v.ask.mail && !v.ask.mail.onto && !qbLostHas('c' + c + 'm' + i) && (c < AC || (c === AC && i <= state.vol))) out.push({ key: 'c' + c + 'm' + i, c: c, v: i, mail: v.ask.mail });   // 主动来信:没有问在先,自己占一页(canon C24);被收走了就连页一起没;带 onto 的是别人那一页的后话,不自己占页
         if (v && v.ask && v.ask.cloze && sent.indexOf(i) >= 0) { const k = 'c' + c + 'v' + i; out.push({ key: k, c: c, v: i, ask: seizeWrap(v.ask, c, i) }); if (v.ask.reply && v.ask.reply.pic && Object.keys(st).some(x => st[x] === k)) out.push({ key: k + 'p', c: c, v: i, pic: v.ask.reply.pic }); if (v.ask.reply && Object.keys(st).some(x => st[x] === k)) askEncl(v.ask).forEach((t, n) => out.push({ key: k + 'e' + n, c: c, v: i, encl: t })); } });   // 回信里夹着图的:贴好以后,图自己占后面一页
     });
     return out;
   }
+  // 同一件事的后话(ask.mail.onto 指着前一封的页):本子里不另给页,贴在那一页原来那封底下。
+  // 返回 {ref, mail, lost} —— lost=那一卷的信被来人带走了,预留位上写一句话代替(用户 2026-12-18)。
+  function qbExtraOf(key) {
+    const AC = window.MP_ACTIVE_CASE || 1, CS = window.MP_CASES || {};
+    let hit = null;
+    Object.keys(CS).map(Number).sort((a, b) => a - b).forEach(c => {
+      if (c > AC || hit) return;
+      ((CS[c] || {}).volumes || []).forEach((v, i) => {
+        const ml = v && v.ask && v.ask.mail;
+        if (!hit && ml && ml.onto === key && (c < AC || (c === AC && i <= state.vol)))
+          hit = { ref: 'c' + c + 'm' + i, mail: ml, lost: qbLostHas('c' + c + 'm' + i) || (!qbLoad()[key + '#2'] && qbVisited(c, i)) };
+      });
+    });
+    return hit;
+  }
+  const QB_GONE = '线人的这封回信被拿走了。';
+  const qbGoneHTML = t => '<div class="qb-gone">' + qbT(t || QB_GONE) + '</div>';   // 一句批注,不加框(用户 2026-12-18:本子是拟物的)
+  const qbRepHTML = rp => '<div class="qb-rep">' + (qbT(rp.to) ? '<div class="qb-to">' + qbT(rp.to) + '</div>' : '') +
+    String(qbT(rp.body)).split('\n').filter(Boolean).map(t => '<p>' + t + '</p>').join('') +
+    (qbT(rp.sign) ? '<div class="qb-sg">' + qbT(rp.sign) + '</div>' : '') + '</div>';
   function qbReplyOf(ref) {
     const CS = window.MP_CASES || {}; let m;
     if ((m = /^c(\d+)v(\d+)$/.exec(ref || ''))) { const a = seizeWrap((((CS[+m[1]] || {}).volumes || [])[+m[2]] || {}).ask, +m[1], +m[2]); return a && a.reply; }
@@ -4970,50 +5014,86 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   }
   const qbCanPaste = () => { const ref = qbCurRef(); return !!(D2 && ref && qbReplyOf(ref) && state.loc[ASK_DOC] === 'pile' && !state.cap[ASK_DOC] && !burned(ASK_DOC)); };
   const qbPending = () => { const ref = qbCurRef(); return !!(ref && qbReplyOf(ref) && DOCS.some(d => d.id === ASK_DOC) && state.loc[ASK_DOC] === 'pile' && !burned(ASK_DOC)); };   // 这一卷的回信到了、还没贴进本子(烧了/被带走的不算)
-  function qbHomeIdx(ref) { const sp = qbSpreads(), k = sp.findIndex(s => s.key === ref); if (k >= 0) return k; if (/i$/.test(ref || '')) return 0; let e = sp.length - 1; while (e > 0 && (sp[e].pic || sp[e].encl)) e--; return e; }   // 找不到就落在最后一封信上(图那一页不算)
+  function qbHomeIdx(ref) { const sp = qbSpreads();
+    const ml = qbReplyOf(ref); if (ml && ml.onto) { const h = sp.findIndex(s => s.key === ml.onto); if (h >= 0) return h; }   // 后话:翻到前一封那一页
+    const k = sp.findIndex(s => s.key === ref); if (k >= 0) return k; if (/i$/.test(ref || '')) return 0; let e = sp.length - 1; while (e > 0 && (sp[e].pic || sp[e].encl)) e--; return e; }   // 找不到就落在最后一封信上(图那一页不算)
   function qbEnsure() {
     if (qb.el || !d2PlaneEl || !d2WorldEl) return !!qb.el;
     const sh = qb.shelf = document.createElement('div'); sh.id = 'qShelf'; d2WorldEl.insertBefore(sh, d2PlaneEl);
     const b = qb.el = document.createElement('div'); b.id = 'qBook';
     b.innerHTML = '<div class="qb-cov"></div><div class="qb-pg l"><div class="qb-in"></div><div class="qb-ft"></div></div><div class="qb-pg r"><div class="qb-in"></div></div>' +
-      '<div class="qb-dog l"></div><div class="qb-dog r"></div><div class="qb-shut">合上</div><div class="qb-more">右页 ▶</div>';
+      '<div class="qb-shut">合上</div><div class="qb-more">右页 ▶</div>';
     d2PlaneEl.appendChild(b);
+    // 两只折角搬出本子、挂到桌面层上(用户 2026-12-18):写信时信纸盖在左页上,折角得在信纸之上才点得着;
+    // 位置按本子的两个下角写死(本子 left 1364 / top 170 / 1124x824,折角 58x58、离下沿 14)。
+    qb.dog = ['l', 'r'].map(side => {
+      const g = document.createElement('div'); g.className = 'qb-dog ' + side; g.style.top = '922px';
+      g.style.left = (side === 'l' ? 1380 : 2414) + 'px'; d2PlaneEl.appendChild(g);
+      g.addEventListener('click', e => { e.stopPropagation(); if (g.classList.contains('show')) qbGo(qb.idx + (side === 'r' ? 1 : -1)); });
+      ['pointerdown', 'mousedown'].forEach(ev => g.addEventListener(ev, e => e.stopPropagation()));
+      return g;
+    });
     const t = qb.tab = document.createElement('div'); t.id = 'qTab'; t.textContent = '手记';   /* 签上叫「手记」(用户 2026-12-14);代码和注释里仍叫线人本 */ d2PlaneEl.appendChild(t);
-    t.addEventListener('click', e => { e.stopPropagation(); if (qb.write) return; if (qb.on) { if (qb.pan) qbClose(); else qbPan(true); return; } qbOpen(qbHomeIdx(null), false); });   // 一枚签三步:「手记」翻开(只露左页)→「右页」镜头右移→「手记」合上(用户 2026-12-14;写信途中不动)
+    t.addEventListener('click', e => { e.stopPropagation();
+      if (qb.write) { qbPan(!qb.pan); return; }               // 写信途中本子不合上,签只管镜头左右(用户 2026-12-18)
+      if (qb.on) { if (qb.pan) qbClose(); else qbPan(true); return; } qbOpen(qbHomeIdx(null), false); });   // 一枚签三步:「手记」翻开(只露左页)→「右页」镜头右移→「手记」合上(用户 2026-12-14)
     ['pointerdown', 'mousedown'].forEach(ev => t.addEventListener(ev, e => e.stopPropagation()));   // 翻开只露左页(订口正卡在画面右缘);要看右页再右移(用户 2026-12-07)
     b.addEventListener('click', e => {
-      e.stopPropagation(); if (qb.write) return;
-      const dg = e.target.closest('.qb-dog');
-      if (dg) { qbGo(qb.idx + (dg.classList.contains('r') ? 1 : -1)); return; }
+      e.stopPropagation();
+      if (qb.write) return;                                   // 写信途中只许翻页(折角在书外头),不许合上、不许靠点书去右页
       if (e.target.closest('.qb-shut')) { qbClose(); return; }
       if (!qb.pan && e.target.closest('.qb-more')) qbPan(true);
     });
     sh.addEventListener('click', e => e.stopPropagation());
     return true;
   }
+  // 写信时信纸铺在「最后一页再往后」那一张上(还没寄出,本子里还没有它)。
+  // 没往信上放过词条,就能往前翻看攒下来的页;放了词条,草稿不能丢,翻页锁住(用户 2026-12-18)。
+  const qbDraftIdx = () => qbSpreads().length;               // 草稿页的页号(写信时才有)
+  const qbDrafted = () => { try { const st = MP_RESTORE.getState(); return !!(st && Object.keys(st.fills || {}).length); } catch (e) { return false; } };
+  const qbLastIdx = () => qbSpreads().length - (qb.write ? 0 : 1);
   function qbPaint() {
     if (!qb.el) return;
     const sp = qbSpreads(), st = qbLoad(), L = qb.el.querySelector('.qb-pg.l .qb-in'), R = qb.el.querySelector('.qb-pg.r .qb-in'), F = qb.el.querySelector('.qb-ft');
-    qb.el.classList.toggle('write', qb.write);
-    if (qb.write) { L.innerHTML = ''; R.innerHTML = ''; F.textContent = ''; qb.el.querySelectorAll('.qb-dog').forEach(d => d.classList.remove('show')); return; }
-    qb.idx = Math.max(0, Math.min(sp.length - 1, qb.idx)); const s = sp[qb.idx];
+    qb.el.style.setProperty('--qt', Math.min(1, Math.max(0, (sp.length - 1) / 8)).toFixed(3));   // 本子的厚度:攒的页越多越厚,八页封顶
+    qb.idx = Math.max(0, Math.min(qbLastIdx(), qb.idx));
+    const draft = qb.write && qb.idx >= sp.length;            // 摊开的就是正在写的那一张
+    qb.el.classList.toggle('write', draft);
+    canvas.classList.toggle('qb-back', qb.write && !draft);   // 翻去看旧页:信纸先让开(archive.html)
+    if (draft) { L.innerHTML = ''; R.innerHTML = ''; F.textContent = '';
+      const lock = qbDrafted();                               // 已经往信上放过词条:不许再翻走
+      qb.dog[0].classList.toggle('show', !lock && sp.length > 0);
+      qb.dog[1].classList.remove('show');                     // 草稿已经是最后一页,没有往后
+      return; }
+    const s = sp[qb.idx];
     if (s.ask) {
       const c = s.ask.cloze;
-      L.innerHTML = '<div class="qb-ttl">' + qbT(c.title) + '</div>' + (c.report || []).map(ln => '<p>' + qbT(ln).replace(/\{(\d+)\}/g, (m, n) => '<u>' + qbT(((c.blanks || {})[n] || {}).ans) + '</u>') + '</p>').join('') + (c.sign ? '<div class="qb-sg">' + qbT(c.sign) + '</div>' : '');
+      L.innerHTML = '<div class="qb-ttl">' + qbT(c.title) + '</div>' + (c.report || []).map(ln => '<p>' + qbT(ln).replace(/\{(\d+)\}/g, (m, n) => '<u>' + qbT(((c.blanks || {})[n] || {}).ans) + '</u>') + '</p>').join('') + (c.sign ? '<div class="qb-sg">' + qbT(c.sign) + '</div>' : '') + (c.ps ? '<p class="qb-ps">' + qbT(c.ps) + '</p>' : '');
       F.textContent = '宗' + (QB_CN[s.c - 1] || s.c) + ' · 卷' + (QB_CN[s.v] || (s.v + 1));
     } else if (s.mail) { L.innerHTML = '<div class="qb-front">线人来信</div>'; F.textContent = '宗' + (QB_CN[s.c - 1] || s.c) + ' · 卷' + (QB_CN[s.v] || (s.v + 1)) + ' · 来信';   // 没有问在先:左页只写一行
     } else if (s.pic) { L.innerHTML = ''; F.textContent = '宗' + (QB_CN[s.c - 1] || s.c) + ' · 卷' + (QB_CN[s.v] || (s.v + 1)) + ' · 随信'; sbSeen(s);
     } else if (s.encl) { L.innerHTML = ''; F.textContent = '宗' + (QB_CN[s.c - 1] || s.c) + ' · 卷' + (QB_CN[s.v] || (s.v + 1)) + ' · 随信附件';
     } else { L.innerHTML = '<div class="qb-front">线人往来</div>'; F.textContent = ''; }
     const rp = (s.pic || s.encl) ? null : qbReplyOf(st[s.key]);   // 主动来信那一页也走这里:贴上了才显,没贴是空的
-    R.innerHTML = rp ? '<div class="qb-rep">' + (qbT(rp.to) ? '<div class="qb-to">' + qbT(rp.to) + '</div>' : '') + String(qbT(rp.body)).split('\n').filter(Boolean).map(t => '<p>' + t + '</p>').join('') + (qbT(rp.sign) ? '<div class="qb-sg">' + qbT(rp.sign) + '</div>' : '') + '</div>'
-      : (s.pic ? (window.MP_HUNT ? MP_HUNT.html() : '') : s.encl ? '<div class="qb-rep">' + enclHtml(s.encl) + '</div>' : '<div class="qb-empty">回信贴在这一页</div>');   // 图是线人寄来的:和回信一样在右页,左页空着
+    const gone = !rp && !s.pic && !s.encl && qbLostHas(s.key);   // 这一页的回信被来人拿走了
+    R.innerHTML = rp ? qbRepHTML(rp)
+      : gone ? qbGoneHTML(((qbReplyOf(s.key) || {}).gone))
+      : (s.pic ? (window.MP_HUNT ? MP_HUNT.html() : '') : s.encl ? '<div class="qb-rep">' + enclHtml(s.encl) + '</div>' : '');   // 图是线人寄来的:和回信一样在右页,左页空着。空着的页就让它空着:信自己会落到该去的那一页,不在页上写「贴在这里」(用户 2026-12-18)
+    const ex = (s.pic || s.encl) ? null : qbExtraOf(s.key);     // 同一件事的后话:给它在这一页留个位
+    if (ex) {
+      const got = st[s.key + '#2'] === ex.ref && !ex.lost, body = got ? qbReplyOf(ex.ref) : null;
+      R.innerHTML += body ? qbRepHTML(body)
+        : ex.lost ? qbGoneHTML(ex.mail.gone) : '';   // 后来那封还没到:这一页就先只有原来那封,不预留空框
+    }
     L.scrollTop = 0; R.scrollTop = 0;
     for (let f = 26; f >= 17; f--) { qb.el.style.setProperty('--qf', f + 'px'); if (L.scrollHeight <= L.clientHeight + 1 && R.scrollHeight <= R.clientHeight + 1) break; }   // 字号尽量大(上限 26,和写信时一样):这一个对开页两边都一页放得下的最大字号
-    qb.el.querySelector('.qb-dog.l').classList.toggle('show', qb.idx > 0);
-    qb.el.querySelector('.qb-dog.r').classList.toggle('show', qb.idx < sp.length - 1);
+    qb.dog[0].classList.toggle('show', qb.idx > 0);
+    qb.dog[1].classList.toggle('show', qb.idx < qbLastIdx());
   }
-  function qbGo(to) { const n = qbSpreads().length; to = Math.max(0, Math.min(n - 1, to)); if (to === qb.idx) return; qb.idx = to; sfx('pageTurn'); qbPaint(); if ((qbSpreads()[to].pic || qbSpreads()[to].encl) && !qb.pan) qbPan(true); }   // 翻到只有右页有东西的那一页(随信的图):镜头跟过去
+  function qbGo(to) { to = Math.max(0, Math.min(qbLastIdx(), to)); if (to === qb.idx) return;
+    if (qb.write && qbDrafted()) return;                     // 信上放过词条了:草稿摊着不动
+    qb.idx = to; sfx('pageTurn'); qbPaint();
+    const sp = qbSpreads(); if (sp[to] && (sp[to].pic || sp[to].encl) && !qb.pan) qbPan(true); }   // 翻到只有右页有东西的那一页(随信的图):镜头跟过去
   function qbPan(on) {
     if (!d2WorldEl) return; on = !!on && d2Cam === 'desk' && qb.on;
     if (qb.pan === on) return; qb.pan = on;
@@ -5021,31 +5101,48 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     clearTimeout(qbPan.t); qbPan.t = setTimeout(() => { if (d2WorldEl) d2WorldEl.classList.remove('panning'); }, 720);
     if (on) hideTip(); qbTabTxt();
   }
-  function qbTabTxt() { if (qb.tab) qb.tab.textContent = !qb.on || qb.write ? '手记' : qb.pan ? '桌面' : '右页'; }   // 签上写的是「点了去哪儿」:手记→右页→桌面(合上)
+  function qbTabTxt() { if (qb.tab) qb.tab.textContent = !qb.on ? '手记' : qb.pan ? '桌面' : '右页'; }   // 签上写的是「点了去哪儿」:手记→右页→桌面(合上);写信途中只在右页和桌面之间来回
   function qbOpen(i, pan) {
     if (!bookDesk() || !askOn() || !qbEnsure() || d2Cam !== 'desk') return;
     sbClose();
     if (i != null) qb.idx = i; qb.on = true; qb.autoClose = false; canvas.classList.add('qb-on'); qbPaint(); sfx('pageTurn'); qbPan(!!pan); qbTabTxt();
   }
-  function qbClose() { if (!qb.on) return; qbPan(false); qb.on = false; qb.write = false; qb.autoClose = false; canvas.classList.remove('qb-on'); qbTabTxt(); }
+  function qbClose() { if (!qb.on) return; qbPan(false); qb.on = false; qb.write = false; qb.autoClose = false; canvas.classList.remove('qb-on', 'qb-back'); if (qb.dog) qb.dog.forEach(g => g.classList.remove('show')); qbTabTxt(); }
   function qbAway() { if (qb.write) qbPan(false); else qbClose(); }   // 镜头要离开桌面:本子收起(写信途中只把镜头移回来)
   function qbWrite(on) {                                     // 写信:本子翻到新的一页,信纸就铺在左页上
     if (!D2 || !askOn() || !qbEnsure()) return;
-    if (on) { qb.on = true; qb.write = true; canvas.classList.add('qb-on'); qbPaint(); qbPan(false); qbTabTxt(); }
-    else { qb.write = false; qb.idx = qbSpreads().length - 1; qbPaint(); setTimeout(() => { if (!qb.write) qbClose(); }, 1500); }   // 信裁走了:左页留着底稿,看一眼再合上
+    if (on) { qb.on = true; qb.write = true; qb.idx = qbDraftIdx(); canvas.classList.add('qb-on'); qbPaint(); qbPan(false); qbTabTxt(); }
+    else { qb.write = false; canvas.classList.remove('qb-back'); qb.idx = qbSpreads().length - 1; qbPaint(); setTimeout(() => { if (!qb.write) qbClose(); }, 1500); }   // 信裁走了:左页留着底稿,看一眼再合上
   }
   function qbPaste() {                                       // 把桌上那封回信贴到翻开的这一页的右页
-    const sp = qbSpreads(), s = sp[qb.idx], st = qbLoad(), ref = qbCurRef();
-    if (!D2 || !qb.on || qb.write || !s || !ref) return false;   // 特殊卷里只读,不贴回信
+    const sp = qbSpreads(), st = qbLoad(), ref = qbCurRef();
+    if (!D2 || !qb.on || qb.write || !ref) return false;         // 特殊卷里只读,不贴回信
+    // 同一件事的后话(mail.onto):贴哪一页都不由玩家挑,自己落到前一封那一页,贴在它底下(用户 2026-12-18)
+    const ml = qbReplyOf(ref), home = ml && ml.onto;
+    if (home) {
+      const hi = sp.findIndex(x => x.key === home);
+      if (hi < 0) return false;
+      st[home + '#2'] = ref; qbSave(st); qbJustPasted = ref;
+      if (qb.idx !== hi) { qb.idx = hi; sfx('pageTurn'); }
+      secretGone(ASK_DOC); sfx('paper'); render(); persist(); qbPaint(); qb.autoClose = true; qb.pasteAt = Date.now();
+      const r2 = qb.el.querySelectorAll('.qb-rep'); const last = r2[r2.length - 1];
+      if (last && last.animate) last.animate([{ transform: 'translateY(-26px) rotate(-3deg) scale(1.04)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-out' });
+      return true;
+    }
+    const s = sp[qb.idx]; if (!s) return false;
     if (st[s.key]) { toast(MP.L({ zh: '这一页已经贴了回信，翻到空着的一页再贴。', en: '' })); return false; }
     if (s.pic || s.encl) { toast(MP.L({ zh: '这一页贴着随信的东西，翻到空着的一页再贴。', en: '' })); return false; }
-    st[s.key] = ref; qbSave(st);
+    st[s.key] = ref; qbSave(st); qbJustPasted = ref;
     secretGone(ASK_DOC); sfx('paper'); render(); persist(); qbPaint(); qb.autoClose = true; qb.pasteAt = Date.now();
     const r = qb.el.querySelector('.qb-rep'); if (r && r.animate) r.animate([{ transform: 'translateY(-26px) rotate(-3deg) scale(1.04)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-out' });
     return true;
   }
   function qbUnpaste() {                                     // 重玩这一卷:上回贴的那张揭下来(不然这一页算贴过了,回信贴不上,卡在写信之前)
     const ref = qbCurRef(); if (!ref || !qbReplyOf(ref) || !D2) return;
+    // 这一轮里刚把它贴进本子:玩家再点那只筒把信拿出来看(去信还没写完时常有的事),
+    // 不能顺手把本子上那张揭掉——那封信就从手记里消失了(用户 2026-12-18)。
+    // 只挡这一封:重进/重玩时 qbJustPasted 是空的,上回留下的记录照旧揭得掉。
+    if (qbJustPasted && qbJustPasted === ref) return;
     const st = qbLoad(); let ch = false; Object.keys(st).forEach(k => { if (st[k] === ref) { delete st[k]; ch = true; } }); if (ch) qbSave(st);
   }
   function qbReplyOut() {                                    // 回信从筒里取出来:本子自己翻到问这封信的那一页
@@ -5064,11 +5161,12 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     return false;
   }
   canvas.addEventListener('click', e => {                    // 镜头移到右边时:点左边的桌面=移回来
-    if (!qb.on || qb.write) return;
+    if (!qb.on) return;
     if (Date.now() - (qb.pasteAt || 0) < 700) return;        // 刚把回信拖上去松手:这一下不算点桌面,本子先别合
-    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab')) return;
+    const t = e.target; if (t.closest && t.closest('#qBook, #qShelf, #qTab, .qb-dog')) return;   // 折角挂在桌面层上,不算点桌面
     if (t.closest && t.closest('.d2-look-right, .d2-look-left, .d2-look-tab')) return;   // 去门/窗/抬头:交给镜头函数——先滑回桌面,再转过去
     if (deskBack(t)) return;   // 刚拖完文书/邮筒松手的那一下不算点桌面
+    if (qb.write) { if (qb.pan) { e.stopPropagation(); qbPan(false); } return; }   // 写信途中:点桌面把镜头收回来,本子不合(草稿还摊着)(用户 2026-12-18)
     if (!qb.pan) { if (t.closest && t.closest('#sTab, #devJump, button')) return; qbClose(); return; }   // 只看着左页:点桌面空白处直接合上(用户 2026-12-14);这一下不吃掉
     e.stopPropagation(); const ac = qb.autoClose; qbPan(false); if (ac) qbClose();
   }, true);
@@ -5366,7 +5464,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     d2WorldEl.classList.add('panning'); d2WorldEl.classList.remove('panl'); clearTimeout(sbOpen.t); sbOpen.t = setTimeout(() => { if (d2WorldEl) d2WorldEl.classList.remove('panning'); }, 720);
   }
   canvas.addEventListener('click', e => {                    // 镜头移到左边时:点右边的桌面=合上本子移回来
-    if (!sb.on) return; const t = e.target; if (t.closest && t.closest('#sBook, #sShelf, #sTab')) return;
+    if (!sb.on) return; const t = e.target; if (t.closest && t.closest('#sBook, #sShelf, #sTab, .qb-dog')) return;
     if (t.closest && t.closest('.d2-look-right, .d2-look-left, .d2-look-tab')) return;    // 去门/窗/抬头:镜头函数自己先滑回桌面,再转过去
     if (t.closest && t.closest('#qTab')) { sbClose(); return; }   // 点的是「事件簿 ▲」/门窗/线人本:合上本子,这一下照常生效,不吃掉
     if (deskBack(t)) return;   // 刚拖完文书/邮筒松手的那一下不算点桌面

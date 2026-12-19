@@ -261,6 +261,14 @@ body,#canvas{font-family:var(--fam-ui);}
   .rs-sub{ font-size:16px; color:#6a5a44; text-align:center; margin:6px 0 14px; }
   .rs-line{ font-size:26px; line-height:1.85; text-align:justify; }
   .rs-sign{ margin-top:12px; text-align:right; font-size:20px; color:#6a5a44; }
+  /* 附言:空全填对以后钢笔自己写上去(restore.js writePs)。没写的字透明、占着位置;写的时候整屏挡住,光标就是那支笔 */
+  .rs-ps{ margin-top:10px; }
+  .rs-ps .rs-pc{ opacity:0; transition:opacity .16s ease; }
+  .rs-ps .rs-pc.on{ opacity:1; }
+  .rs-ps-veil{ position:fixed; inset:0; z-index:9998; cursor:none; }
+  .rs-ps-pen{ position:fixed; left:0; top:0; width:300px; height:200px; z-index:9999; pointer-events:none; transform-origin:0 0; will-change:transform;
+    filter:drop-shadow(0 6px 6px rgba(0,0,0,.45)); }   /* 位置不走过渡:一个字一落,本来就是写字的顿挫 */
+  body.rs-ps-on, body.rs-ps-on *{ cursor:none !important; }
   .rs-blank{ display:inline-block; min-width:210px; height:38px; vertical-align:-9px; margin:0 3px; border-bottom:2px solid #9a7a3e;
     background:rgba(154,47,34,.06); border-radius:4px 4px 0 0; text-align:center; line-height:38px; font-size:26px; color:#342a1e; position:relative; transition:background .15s,box-shadow .15s; }
   .rs-blank .rs-bno{ position:absolute; left:4px; top:-20px; font-size:15px; color:#9a7a3e; }
@@ -284,7 +292,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.desk2.ask-on .rs-term{ cursor:grab; }
   .rs-chip{ background:#efe3c2; border:1px solid #cdb98e; border-radius:6px; padding:5px 12px; font-size:28px; line-height:1.25; color:#342a1e; cursor:grab; touch-action:none; user-select:none; box-shadow:0 2px 5px rgba(0,0,0,.15); transition:box-shadow .12s,transform .1s; }
   .rs-chip:hover{ box-shadow:0 0 0 2px #9a7a3e; transform:translateY(-1px); }
-  .rs-chip.rs-used{ opacity:.32; pointer-events:none; filter:grayscale(.5); }
+  .rs-chip.rs-used{ opacity:.46; filter:grayscale(.5); }   /* 贴过了=淡下去,但还点得动、拖得动:同一个词能贴进好几个空(用户 2026-12-18) */
   .rs-ft{ padding:8px 11px; border-top:1px solid #4a3826; display:flex; align-items:center; justify-content:space-between; }
   .rs-cnt{ font-size:12px; color:#9a8763; }
   .rs-btn{ cursor:pointer; border:none; font-family:inherit; font-size:14px; letter-spacing:2px; padding:7px 18px; border-radius:999px; background:linear-gradient(#b89450,#8a6a2e); color:#241a0c; box-shadow:0 6px 14px rgba(0,0,0,.4); }
@@ -931,7 +939,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 信纸落位照「倒出标签」那一套(用户 2026-12-17,canon B32):从筒口飞出来、落到右栏,用的是同一条 labIn */
   #d2Letter.rest.rest-in{ animation:labIn .62s cubic-bezier(.2,.8,.3,1) both; }
   /* 左右各留 56＝画本签到桌布的那条空隙(用户 2026-12-17):桌布右沿 1270 → 信纸左 1326、右 1864,屏幕边再留 56(手记签正落在这条空里) */
-  #d2Letter{ position:absolute; left:1326px; top:184px; width:538px; height:796px; z-index:60; border-radius:8px;
+  #d2Letter{ position:absolute; left:1380px; top:184px; width:540px; height:796px; z-index:60; border-radius:8px;
     background:linear-gradient(180deg,#f6ecd2,#eadbb6); box-shadow:0 18px 44px rgba(0,0,0,.5); color:#2e241a; }
   /* 疑点本(标签本)、线人信本、词条区是三样东西：写信时疑点本滑出去收起，信寄走再回来 */
   #canvas.ask-on .d2-side .d2-note, #canvas.qb-on .d2-side .d2-note{ transform:translateX(620px) !important; opacity:0 !important; pointer-events:none !important; }
@@ -946,12 +954,19 @@ body,#canvas{font-family:var(--fam-ui);}
   #qBook{ position:absolute; left:1364px; top:170px; width:1124px; height:824px;   /* 收窄:每页 600→540(用户 2026-12-14),订口仍在 x=1920 */
     z-index:58; opacity:0; pointer-events:none; transition:opacity .16s ease .5s; font-family:var(--fam-serif,"Songti SC",serif); }   /* 本子钉在桌上不自己滑(用户 2026-12-11:要像镜头在同一张桌面上平移);收起时等镜头移回来再隐去 */
   #canvas.qb-on #qBook{ opacity:1; pointer-events:auto; transition:opacity .12s ease; }
-  #qBook .qb-cov{ position:absolute; inset:0; border-radius:10px; background:linear-gradient(180deg,#4d2d1b,#391f11); box-shadow:0 18px 40px rgba(0,0,0,.55); }
+  #qBook .qb-cov{ position:absolute; top:0; bottom:0; left:calc(-9px * var(--qt,0)); right:calc(-9px * var(--qt,0)); border-radius:10px; background:linear-gradient(180deg,#4d2d1b,#391f11); box-shadow:0 18px 40px rgba(0,0,0,.55); }
   #qBook .qb-cov::after{ content:''; position:absolute; left:556px; top:6px; bottom:6px; width:12px; background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08),rgba(0,0,0,.45)); }
   #qBook::after{ content:''; position:absolute; left:522px; top:14px; width:80px; height:796px; z-index:6; pointer-events:none; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='796'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23f1eee6'/%3E%3Cstop offset='.45' stop-color='%23a9a498'/%3E%3Cstop offset='1' stop-color='%235f5a50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='286' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='286' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 286 C14 269%2C66 269%2C68 286' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='398' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='398' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 398 C14 381%2C66 381%2C68 398' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='510' r='6.5' fill='%232a1c10'/%3E%3Ccircle cx='68' cy='510' r='6.5' fill='%232a1c10'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='%233a3128' stroke-width='8.5' stroke-linecap='round'/%3E%3Cpath d='M12 510 C14 493%2C66 493%2C68 510' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }   /* 线人本订口上的三只活页环,两边纸上各打一个孔 */
   #qBook .qb-pg{ position:absolute; top:14px; width:540px; height:796px; background:linear-gradient(180deg,#f3ead0,#e7dab8); color:#342a1e; overflow:hidden; }
-  #qBook .qb-pg.l{ left:16px; border-radius:6px 2px 2px 6px; box-shadow:inset -22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
-  #qBook .qb-pg.r{ left:568px; border-radius:2px 6px 6px 2px; box-shadow:inset 22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2); }
+  /* 本子的厚度:两侧页边各叠几层纸,层数跟着攒下的页数走(--qt 0~1,由 qbPaint 写上;0 时所有偏移归零,看不见) */
+  #qBook .qb-pg.l{ left:16px; border-radius:6px 2px 2px 6px; box-shadow:inset -22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2),
+    calc(-7px * var(--qt,0)) calc(2px * var(--qt,0)) 0 #e9dcb8, calc(-14px * var(--qt,0)) calc(4px * var(--qt,0)) 0 #a08a58,
+    calc(-21px * var(--qt,0)) calc(6px * var(--qt,0)) 0 #e2d4ae, calc(-28px * var(--qt,0)) calc(8px * var(--qt,0)) 0 #94804f,
+    calc(-35px * var(--qt,0)) calc(10px * var(--qt,0)) 0 #dbcda6, calc(-42px * var(--qt,0)) calc(12px * var(--qt,0)) 0 #8a7747; }
+  #qBook .qb-pg.r{ left:568px; border-radius:2px 6px 6px 2px; box-shadow:inset 22px 0 26px -18px rgba(90,60,25,.55), inset 0 0 50px rgba(150,120,70,.2),
+    calc(7px * var(--qt,0)) calc(2px * var(--qt,0)) 0 #e9dcb8, calc(14px * var(--qt,0)) calc(4px * var(--qt,0)) 0 #a08a58,
+    calc(21px * var(--qt,0)) calc(6px * var(--qt,0)) 0 #e2d4ae, calc(28px * var(--qt,0)) calc(8px * var(--qt,0)) 0 #94804f,
+    calc(35px * var(--qt,0)) calc(10px * var(--qt,0)) 0 #dbcda6, calc(42px * var(--qt,0)) calc(12px * var(--qt,0)) 0 #8a7747; }
   #qBook .qb-in{ position:absolute; inset:0; padding:32px 58px 56px 32px; overflow:auto; scrollbar-width:none; font-size:var(--qf,20px); line-height:1.75; text-align:justify; }
   #qBook .qb-pg.r .qb-in{ padding:32px 36px 56px 42px; }
   #qBook .qb-in::-webkit-scrollbar{ display:none; }
@@ -976,18 +991,27 @@ body,#canvas{font-family:var(--fam-ui);}
   .hp-photo{ float:right; width:92px; height:118px; margin:2px 0 6px 10px; border:1px solid #2b211a; background:#d8ccb1; }
   .blot{ display:inline-block; width:5.5em; height:1em; vertical-align:-.15em; background:radial-gradient(ellipse at 30% 50%,#3a2d22 0,#5b4937 45%,rgba(120,100,80,.25) 75%,transparent 100%); filter:blur(.6px); }
   #qBook .qb-front{ margin-top:280px; text-align:center; font-size:30px; letter-spacing:.5em; color:#7a5520; }
-  #qBook .qb-empty{ position:absolute; inset:32px 36px 62px 42px; border:2px dashed rgba(122,85,32,.45); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#8a7350; font-size:19px; letter-spacing:.2em; }
   #qBook .qb-rep{ background:linear-gradient(180deg,#faf4e2,#f1e6c8); margin:-10px -18px 0; padding:20px 24px 18px; box-shadow:0 3px 10px rgba(60,40,15,.35); transform:rotate(-.5deg); }
+  /* 同一件事的后话贴在前一封底下:第二张纸条错开一点,看得出是后补上去的 */
+  /* 同一页上的第二封:短信一封,不做成和上面一样的整幅——窄一圈、正着贴、留一道空当,
+     一眼看出是后补上去的一小张,不是压在上面(用户 2026-12-18:「不至于叠着吧」) */
+  #qBook .qb-rep + .qb-rep{ margin:30px 6px 0 -4px; padding:16px 20px 14px; transform:none; box-shadow:0 2px 7px rgba(60,40,15,.28); }
+  /* 信被拿走时写在页上的那一句:就是一句批注,不画框、不留空格子——本子是拟物的(用户 2026-12-18) */
+  #qBook .qb-gone{ margin:26px 0 0; color:#8a7350; letter-spacing:.06em; }
+  #qBook .qb-gone::before{ content:'—— '; }
   #canvas.qb-drag #qBook .qb-pg.r{ box-shadow:0 0 0 3px #f2c460, inset 0 0 50px rgba(150,120,70,.2); }
-  #qBook .qb-dog{ position:absolute; bottom:14px; width:58px; height:58px; opacity:0; pointer-events:none; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:opacity .3s ease, transform .15s ease; }
-  #qBook .qb-dog.l{ left:16px; border-bottom-left-radius:6px; background:linear-gradient(to bottom left,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:0 100%; }
-  #qBook .qb-dog.r{ right:16px; border-bottom-right-radius:6px; background:linear-gradient(to bottom right,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:100% 100%; }
-  #qBook .qb-dog.show{ opacity:1; pointer-events:auto; }
-  #qBook .qb-dog.show:hover{ transform:scale(1.12); }
+  #canvas .qb-dog{ position:absolute; width:58px; height:58px; z-index:67; opacity:0;   /* 折角挂在桌面层上,盖过写信的信纸(z 60) */ pointer-events:none; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:opacity .3s ease, transform .15s ease; }
+  #canvas .qb-dog.l{ border-bottom-left-radius:6px; background:linear-gradient(to bottom left,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:0 100%; }
+  #canvas .qb-dog.r{ border-bottom-right-radius:6px; background:linear-gradient(to bottom right,#fbf4df 0%,#e9dab4 44%,#a98f5c 50%,#cdbb90 55%,#d9c9a0 100%); transform-origin:100% 100%; }
+  #canvas .qb-dog.show{ opacity:1; pointer-events:auto; }
+  #canvas .qb-dog.show:hover{ transform:scale(1.12); }
   #qBook .qb-shut{ display:none !important; position:absolute; left:44px; top:-30px; height:34px; padding:0 16px; line-height:32px; border-radius:8px 8px 0 0; background:#6a1f18; color:#f0e0bf; font-size:15px; letter-spacing:.2em; cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
   #qBook .qb-more{ display:none !important; position:absolute; left:570px; top:96px; width:46px; height:150px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:.3em; font-size:18px; color:#f0e0bf; background:linear-gradient(90deg,#7a251c,#5c1a13); border-radius:8px; border-radius:8px 0 0 8px; box-shadow:-4px 4px 12px rgba(0,0,0,.4); z-index:3; font-family:var(--fam-ui); cursor:url("assets/cursor-point.png") 14 4,pointer; animation:qbMore 1.4s ease-in-out infinite; }
   @keyframes qbMore{ 50%{ transform:translateX(-5px); } }
   #canvas.qb-pan #qBook .qb-more, #qBook.write .qb-more, #qBook.write .qb-shut{ display:none; }
+  /* 写信途中翻回去看攒下的页:信纸、它的折角和裁纸刀一起让开,翻回草稿那一页再回来(用户 2026-12-18) */
+  #canvas.qb-back #d2Letter, #canvas.qb-back .bk-dog, #canvas.qb-back #d2Knife{ opacity:0 !important; pointer-events:none !important; }
+  #canvas.qb-back #qBook .qb-shut{ display:none; }
   #canvas.qb-drag #fileLayer{ z-index:70; }
   #qTab{ display:none; position:absolute; left:1876px; top:236px; width:44px; height:150px; z-index:59; align-items:center; justify-content:center; writing-mode:vertical-rl; letter-spacing:6px; font-size:22px;   /* 画本/手记/窗/门 四枚签:44×150、22px、字距 6px、圆角 12(用户 2026-12-15) */
     background:linear-gradient(90deg,#7a251c,#5c1a13); color:#f0e0bf; border-radius:12px 0 0 12px; box-shadow:-4px 4px 12px rgba(0,0,0,.45); cursor:url("assets/cursor-point.png") 14 4,pointer; font-family:var(--fam-ui); }
@@ -1134,6 +1158,9 @@ body,#canvas{font-family:var(--fam-ui);}
   #canvas.ask-on:not(.qb-on) #qTab{ z-index:61; }            /* 信纸铺到桌子右沿:「手记」签压在它上面,照样点得到 */
   #canvas.qb-on #d2Letter.rest{ opacity:0; pointer-events:none; }  /* 翻开手记时信纸让开,合上再回来 */
   #d2Letter.rest{ transition:opacity .25s ease; }
+  /* 报告书往左挪、收窄,只是复原卷这一种信的事(用户 2026-12-17);写给线人的信纸和问本子不跟着动——
+     那张纸挪到 1326 会盖住 1320 那枚签,写信时「右页」就点不着了(用户 2026-12-18 查出)。 */
+  #d2Letter.rest{ left:1326px; width:538px; }
   /* 复原卷的报告:点纸角翻页(和文书、手记同一种折角),不用滚轮(用户 2026-12-16,canon B26) */
   .rs-dogs .rs-pager{ position:static; }
   .rs-dogs .rs-pg-n{ display:none; }
@@ -1717,7 +1744,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #hintDesk, #hintJudge{ top:1024px; transform:translateX(-50%); color:rgba(242,229,198,.92); text-shadow:0 5px 15px rgba(8,6,14,.2); }
   #hintDesk b, #hintJudge b{ color:#ffd9a0; font-weight:700; }
   #hintDesk{ left:685px; }                       /* 候选区下沿（100→1270 中心 685）*/
-  #hintJudge{ left:1570px; font-size:24px; }     /* 窄栏下沿（1320→1820 中心 1570）*/
+  #hintJudge{ left:1570px; font-size:24px; top:auto; bottom:22px; white-space:normal; width:max-content; max-width:680px; text-align:center; line-height:1.5; }   /* 长句折成两行、往上长,不出画幅(用户 2026-12-19) */     /* 窄栏下沿（1320→1820 中心 1570）*/
   #canvas.mute-desk2 #hintDesk{ display:none !important; }
 
   /* ====================== 阶段提示（分区就地显示：提示落在"下一步动作发生"的那一区） ====================== */
@@ -2651,12 +2678,12 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f367"></script>
 <script src="scripts/archive-vols-case2.js?v=f108"></script>
-<script src="scripts/archive-vols-case3.js?v=f148"></script>
+<script src="scripts/archive-vols-case3.js?v=f155"></script>
 <script src="scripts/archive-vols-case4.js?v=f140"></script>
 <script src="scripts/archive-vols-case5.js?v=f106"></script>
 <script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
-<script src="scripts/restore.js?v=18"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
-<script src="scripts/visit.js?v=11"></script>
+<script src="scripts/restore.js?v=22"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
+<script src="scripts/visit.js?v=14"></script>
 <script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=78"></script><script src="scripts/window-line.js?v=1"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
@@ -2665,14 +2692,14 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=50"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=149"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/event-book.js?v=150"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=22"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
 <script src="scripts/sketch-map.js?v=30"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f703"></script>
+<script src="scripts/archive-multi.js?v=f722"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2943,7 +2970,7 @@ body,#canvas{font-family:var(--fam-ui);}
         var pvs=((window.MP_CASES||{})[cur-1]||{}).volumes||[], ps=[]; pvs.forEach(function(v,n){ if (v && v.ask) ps.push(n); });
         if (cur-1 >= 2 && ps.length) localStorage.setItem(base(cur-1)+'_ask_sent_v1', JSON.stringify(ps)); }
       /* 来人(迪·普莱西):跳到卷 M0 时,这一卷及之后的进屋都当作还没发生,被带走的信也不算 */
-      ['_visit_v1','_ask_lost_v1'].forEach(function(k){ try { var L=JSON.parse(localStorage.getItem(b+k)||'[]').filter(function(v){ return v < M0; }); localStorage.setItem(b+k, JSON.stringify(L)); } catch(e){} });
+      ['_visit_v1','_ask_lost_v1'].forEach(function(k){ try { var L=JSON.parse(localStorage.getItem(b+k)||'[]').filter(function(v){ var m=/^c\d+[mv](\d+)$/.exec(String(v)); return m ? (+m[1] < M0) : (v < M0); }); localStorage.setItem(b+k, JSON.stringify(L)); } catch(e){} });   // _ask_lost_v1 记的是信的 ref(c3m0),_visit_v1 记的是卷号:两种都认
       localStorage.setItem(b+'_curvol_v1', String(M0));
       var done=[]; for(var i=0;i<M0;i++) done.push(i);
       localStorage.setItem(b+'_archive_v1', JSON.stringify(done));

@@ -25,6 +25,7 @@
       }) + '</div>';
     });
     if (data.sign) h += '<div class="rs-sign">' + data.sign + '</div>';
+    if (data.ps) h += '<div class="rs-line rs-ps">' + Array.prototype.map.call(String(data.ps), function (ch) { return '<span class="rs-pc">' + ch + '</span>'; }).join('') + '</div>';   // 附言:一开始纸上没有(字都透明,只占着位置),空全填对以后钢笔自己写上去
     rep.innerHTML = h; root.appendChild(rep);
 
     // data.pool：独立模式（无附件可读，如宗末「结案要略」填空）——词条直接预置进词条区，不靠点红词条
@@ -91,7 +92,11 @@
   function $all(s) { return Array.prototype.slice.call(S.root.querySelectorAll(s)); }
   function showToast(t, cls) { var T = S.toast; T.className = 'rs-toast show ' + (cls || ''); T.textContent = t; clearTimeout(T._t); T._t = setTimeout(function () { T.className = 'rs-toast'; }, 2000); }
   function cnoFor(b) { return CN[(+b.dataset.b) - 1]; }
-  function clearBlank(b) { var cid = b.dataset.fill; b.dataset.fill = ''; b.classList.remove('rs-filled', 'rs-ok', 'rs-bad'); b.innerHTML = '<span class="rs-bno">' + cnoFor(b) + '</span>'; if (cid) { var c = S.root.querySelector('.rs-chip[data-id="' + cid + '"]'); if (c) c.classList.remove('rs-used'); } }
+  // 同一个词条可以贴在好几个空里(信里本来就会重复出现)。词条区那张黄签要不要变灰,
+  // 看还有没有别的空在用它——只有一个空都不用了,才算收回来(用户 2026-12-18)。
+  function stillUsed(cid, not) { return !!cid && $all('.rs-blank').some(function (x) { return x !== not && x.dataset.fill === cid; }); }
+  function markUse(cid, not) { if (!cid) return; var c = S.root.querySelector('.rs-chip[data-id="' + cid + '"]'); if (c) c.classList.toggle('rs-used', stillUsed(cid, not)); }
+  function clearBlank(b) { var cid = b.dataset.fill; b.dataset.fill = ''; b.classList.remove('rs-filled', 'rs-ok', 'rs-bad'); b.innerHTML = '<span class="rs-bno">' + cnoFor(b) + '</span>'; markUse(cid); }
   function changed() { if (S && S.onChange) { try { S.onChange(); } catch (e) {} } }
   function updateCnt() { var n = $all('.rs-blank').filter(function (b) { return b.dataset.fill; }).length; $('#rsCnt').textContent = '已填 ' + n + ' / ' + S.N; var btn = $('#rsCheck'); if (n >= S.N) btn.removeAttribute('disabled'); else btn.setAttribute('disabled', ''); if (S.paged) paginate();
     if (S.stick && !S.locked) { clearTimeout(S._st); if (n >= S.N) S._st = setTimeout(stickCheck, 380); } }
@@ -119,7 +124,28 @@
       b.classList.add('rs-inked'); try { if (window.SFX && SFX.inkWrite) SFX.inkWrite(+b.dataset.b || (k + 1)); } catch (e) {} }, 300 + k * 520); });   // 化成字＝手写声,一处一样(canon G72)
     setTimeout(function () { if (S !== me) return; if (S.paged) paginate();
       var fin = function () { if (S !== me) return; var done = S.onDone; if (done) done(); };
-      if (S.onInked) S.onInked(fin); else fin(); }, 300 + bl.length * 520 + 500);
+      writePs(function () { if (S !== me) return; if (S.onInked) S.onInked(fin); else fin(); }); }, 300 + bl.length * 520 + 500);
+  }
+  /* 附言(用户 2026-12-19):空全填对以后,光标变成钢笔,自己把这一句一个字一个字写上去;写完光标才还回来,才许做下一步。
+     写的时候整屏盖一层透明的挡板,点不动、拖不动;笔尖跟着刚写出来的那个字走。 */
+  function writePs(then) {
+    var me = S, cs = S && S.rep ? S.rep.querySelectorAll('.rs-ps .rs-pc') : [];
+    if (!cs.length) { then(); return; }
+    if (S.paged) { paginate(); for (var p = 0; S.pages && p < S.pages.length; p++) if (S.pages[p].indexOf(cs[0].parentNode) >= 0 && p !== S.pg) showPage(p); }
+    var veil = document.createElement('div'); veil.className = 'rs-ps-veil';
+    var pen = document.createElement('img'); pen.className = 'rs-ps-pen'; pen.src = 'assets/pen.png'; pen.alt = ''; pen.draggable = false;
+    document.body.appendChild(veil); document.body.appendChild(pen); document.body.classList.add('rs-ps-on');
+    var PW = 300, PH = 200, at = function (x, y) { pen.style.transform = 'translate(' + (x - 0.033 * PW) + 'px,' + (y - 0.06 * PH) + 'px)'; };
+    var r0 = cs[0].getBoundingClientRect(); at(r0.left, r0.top + r0.height * .7);
+    var i = 0, end = function () { veil.remove(); pen.remove(); document.body.classList.remove('rs-ps-on'); then(); };
+    var step = function () {
+      if (S !== me) { veil.remove(); pen.remove(); document.body.classList.remove('rs-ps-on'); return; }
+      if (i >= cs.length) { setTimeout(end, 420); return; }
+      var c = cs[i], r = c.getBoundingClientRect(); c.classList.add('on'); at(r.right - r.width * .25, r.top + r.height * (i % 2 ? .62 : .78));
+      if (i % 5 === 0) { try { if (window.SFX && SFX.inkWrite) SFX.inkWrite(1 + (i / 5) % 6); } catch (e) {} }
+      var pause = /[，。：、；]/.test(c.textContent) ? 260 : 105; i++; setTimeout(step, pause);
+    };
+    setTimeout(step, 520);
   }
   function termId(v) { return 'rt_' + v.replace(/[^\w一-龥]/g, ''); }
   // 同值词条全局标灰：预览卡各页（含当前被分页藏起来的页）+ 大字版克隆件一并变灰，
@@ -141,7 +167,7 @@
     S.chips[id] = { id: id, v: v, t: type };
     var em = $('#rsEmpty'); if (em) em.remove();
     var c = document.createElement('span'); c.className = 'rs-chip rs-pulse'; c.dataset.id = id; c.dataset.type = type; c.textContent = v;
-    c.addEventListener('click', function () { if (c.classList.contains('rs-used')) return; selectChip(c); });
+    c.addEventListener('click', function () { selectChip(c); });   // 贴过了也还能再拿:一个词能贴进好几个空(用户 2026-12-18)
     $('#rsTray').appendChild(c);
     changed();
   }
@@ -149,10 +175,11 @@
   /* 把词条 c 填进空格 b(点选和拖放共用)。返回是否填成。 */
   function place(b, c) {
     if (b.dataset.type !== c.t) { showToast('这格要填「' + TYPE[b.dataset.type] + '」，这词条是「' + TYPE[c.t] + '」。', 'bad'); return false; }
-    if (b.dataset.fill && b.dataset.fill !== c.id) { var old = S.root.querySelector('.rs-chip[data-id="' + b.dataset.fill + '"]'); if (old) old.classList.remove('rs-used'); }
-    // 若该词条已填在别处 → 先清那格
-    $all('.rs-blank').forEach(function (x) { if (x !== b && x.dataset.fill === c.id) clearBlank(x); });
+    // 同一个词条贴在别的空里就不管了:一个词在信里出现几次就贴几次,谁也不自动揭掉,
+    // 要揭只能玩家自己揭(用户 2026-12-18)。原先这里会把上一个空清空。
+    var old = b.dataset.fill && b.dataset.fill !== c.id ? b.dataset.fill : '';
     b.dataset.fill = c.id; b.classList.add('rs-filled'); b.classList.remove('rs-ok', 'rs-bad');
+    if (old) markUse(old, b);                              // 这一格换了词条:上一个还在别处就仍旧算在用
     b.innerHTML = '<span class="rs-bno">' + cnoFor(b) + '</span><span class="rs-chiptxt">' + c.v + '</span>';
     var chip = S.root.querySelector('.rs-chip[data-id="' + c.id + '"]'); if (chip) { chip.classList.add('rs-used'); chip.classList.remove('rs-sel'); }
     if (S.sel) { S.sel.classList.remove('rs-sel'); S.sel = null; }
@@ -173,7 +200,7 @@
     if (!S || S.locked || !t || !t.closest) return null;
     var term = t.closest('.rs-term');
     if (term) { var card = term.closest('.file'); if (card && !card.classList.contains('in-read')) return null; return { kind: 'term', el: term, v: term.dataset.v, t: term.dataset.type }; }
-    var chip = t.closest('.rs-chip'); if (chip && S.root.contains(chip) && !chip.classList.contains('rs-used')) { var c = S.chips[chip.dataset.id]; return c ? { kind: 'chip', el: chip, v: c.v, t: c.t } : null; }
+    var chip = t.closest('.rs-chip'); if (chip && S.root.contains(chip)) { var c = S.chips[chip.dataset.id]; return c ? { kind: 'chip', el: chip, v: c.v, t: c.t } : null; }   // 贴过了也还能再拖
     var bl = t.closest('.rs-blank'); if (bl && S.root.contains(bl) && bl.dataset.fill) { var c2 = S.chips[bl.dataset.fill]; return c2 ? { kind: 'blank', el: bl, v: c2.v, t: c2.t } : null; }
     return null;
   }
@@ -212,7 +239,21 @@
     if (cancel) return;
     var tg = dropAt(e.clientX, e.clientY), id = termId(d.src.v);
     if (d.src.kind === 'term') { addTerm(d.src.v, d.src.t); d.src.el.classList.add('rs-term-got'); }
-    if (tg && tg.blank) { if (d.src.kind === 'blank' && tg.blank === d.src.el) return; place(tg.blank, S.chips[id]); }
+    if (tg && tg.blank) {
+      if (d.src.kind === 'blank' && tg.blank === d.src.el) return;
+      // 从一个空拖到另一个空:是把这张签搬过去,原来那格空出来,不是复制一份(用户 2026-12-18)。
+      // 目标那格本来就有签:两张对调,谁也不回词条区。
+      if (d.src.kind === 'blank') {
+        var from = d.src.el, fid = from.dataset.fill, tid = tg.blank.dataset.fill;
+        var cf = S.chips[fid], ct = (tid && tid !== fid) ? S.chips[tid] : null;
+        if (!cf) return;
+        if (tg.blank.dataset.type !== cf.t || (ct && from.dataset.type !== ct.t)) { place(tg.blank, cf); return; }   // 格式对不上:照旧弹提示,两边都不动
+        clearBlank(from); clearBlank(tg.blank);
+        place(tg.blank, cf); if (ct) place(from, ct);
+        updateCnt(); changed(); return;
+      }
+      place(tg.blank, S.chips[id]);
+    }
     else if (d.src.kind === 'blank') { clearBlank(d.src.el); updateCnt(); changed(); }   // 从空格拖出来、没落到别的空格 → 取回
   }
   document.addEventListener('pointerup', function (e) { dragEnd(e, false); }, true);
@@ -227,7 +268,7 @@
       showToast('第 ' + wrong.join('、') + ' 处对不上——点那格可取回重来。', 'bad'); return; }
     showToast(S.data.doneToast || '七处补齐，复原件封存。', 'good');
     $('#rsCheck').setAttribute('disabled', ''); $('#rsCheck').textContent = '已复原 ✓';
-    var done = S.onDone; setTimeout(function () { if (done) done(); }, 1200);
+    var done = S.onDone; setTimeout(function () { writePs(function () { if (done) done(); }); }, 1200);
   }
 
   function ensureToast() { var t = document.getElementById('rsToast'); if (!t) { t = document.createElement('div'); t.id = 'rsToast'; t.className = 'rs-toast'; document.body.appendChild(t); } return t; }
