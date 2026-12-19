@@ -274,7 +274,7 @@ body,#canvas{font-family:var(--fam-ui);}
           <div class="pause-label" data-i18n="set.volume">音量</div>
           <div class="pause-vol">
             <input type="range" min="0" max="100" step="1" id="pauseVol" class="vol-slider">
-            <span class="vol-num" id="pauseVolNum">50</span>
+            <span class="vol-num" id="pauseVolNum">20</span>
           </div>
         </div>
         <button class="pause-btn" id="pauseHome" data-i18n="ui.mainmenu">返回主菜单</button>
@@ -299,7 +299,7 @@ body,#canvas{font-family:var(--fam-ui);}
   if (!bgm) return;
   var target = 0.5, FADE = 2600;   // 目标音量（设置页统一音量）/ 淡入时长
   try {
-    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }catch(e){ return 50; } })();
+    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?20:Math.max(0,Math.min(100,v)); }catch(e){ return 20; } })();
     target = mv/100 * 0.8;                    // 终局曲 ×0.8
     window.missplacedVolume = target;
     window.applyMissplacedVolume = function(){ document.querySelectorAll('audio').forEach(function(a){ try{ a.volume = window.missplacedVolume; }catch(e){} }); };
@@ -417,7 +417,7 @@ canvas.addEventListener('click', e=>{
 });
 frameHot.addEventListener('click', openFrame);
 /* ---------- 暂停菜单（Esc 唤出；音量 / 继续 / 返回主菜单）---------- */
-function mvGet(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }catch(e){ return 50; } }
+function mvGet(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?20:Math.max(0,Math.min(100,v)); }catch(e){ return 20; } }
 function mvApply(v){ try{ localStorage.setItem('missplaced_volume',String(v)); }catch(e){} document.querySelectorAll('audio').forEach(function(a){ try{ a.volume=v/100; }catch(e){} }); }
 function pauseOpenM(){ var p=$('pause'); return !!(p&&p.classList.contains('show')); }
 function syncPauseVolM(){ var s=$('pauseVol'), num=$('pauseVolNum'); if(!s) return; var v=mvGet(); s.value=v; s.style.setProperty('--fill', v+'%'); if(num) num.textContent=v; }

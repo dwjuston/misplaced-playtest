@@ -4725,7 +4725,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      跨页目标(沙盘/镜后终局)由新页自己的 BGM 接管，不调用此。 */
   function restoreBgm(dur) {
     var b = $('bgm'); if (!b) return;
-    var tgt = (function () { var v; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (e) {} if (isNaN(v)) v = 50; return Math.max(0, Math.min(100, v)) / 100 * 0.7; })();
+    var tgt = (function () { var v; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (e) {} if (isNaN(v)) v = 20; return Math.max(0, Math.min(100, v)) / 100 * 0.7; })();
     try { if (b.paused) b.play(); } catch (e) {}
     var from = b.volume, t0 = performance.now();
     (function s() { var k = Math.min(1, (performance.now() - t0) / (dur || 1100)); try { b.volume = from + (tgt - from) * k; } catch (e) {} if (k < 1) requestAnimationFrame(s); })();
@@ -6158,7 +6158,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     var _bgm = $('bgm');
     // 眼神结束进下一卷时的 BGM 淡入目标 = 当前「设置音量」×0.7（跨幕生效的唯一真值，直接读盘）。
     // 用户把音量设为 0 时目标就是 0（保持静音）——不能用 `|| 0.5` 把合法的 0 当成未设置，否则下一卷会按默认音量响起、与滑杆(0)不符。
-    var _bgmV0 = (function(){ var v; try{ v = parseInt(localStorage.getItem('missplaced_volume'), 10); }catch(e){} if (isNaN(v)) v = 50; return Math.max(0, Math.min(100, v)) / 100 * 0.7; })();
+    var _bgmV0 = (function(){ var v; try{ v = parseInt(localStorage.getItem('missplaced_volume'), 10); }catch(e){} if (isNaN(v)) v = 20; return Math.max(0, Math.min(100, v)) / 100 * 0.7; })();
     function fadeBgmTo(target, dur){
       if (!_bgm) return; var from = _bgm.volume, t0 = performance.now();
       if (target > 0) { try { if (_bgm.paused) _bgm.play(); } catch (e) {} }
@@ -6169,7 +6169,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     // pen-write.mp3 是 ~14s 连续写字声——每句从不同起点切一段，随机替换，避免每句都一样太单调。
     var _penW = $('penWrite'); var _penStopT = null;
     var _penSegs = [0.2, 2.1, 4.0, 5.9, 7.7, 9.6, 11.5, 12.9]; var _penLast = -1;   // 沿全曲铺开的起点，各段落笔感不同
-    function _penVol(){ try{ var v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); if (isNaN(v)) v = 70; return Math.max(0, Math.min(1, v / 100)); } catch (e) { return 0.7; } }
+    function _penVol(){ try{ var v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); if (isNaN(v)) v = 80; return Math.max(0, Math.min(1, v / 100)); } catch (e) { return 0.8; } }
     function startPenWrite(){ if (!_penW) return; clearTimeout(_penStopT); try {
       var i; do { i = Math.floor(Math.random() * _penSegs.length); } while (_penSegs.length > 1 && i === _penLast);   // 不与上一句同段
       _penLast = i;
@@ -6809,7 +6809,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      暂停菜单：音量 / 继续 / 返回主菜单
      =========================================================== */
   function pauseOpen() { const p = $('pause'); return !!(p && p.classList.contains('show')); }
-  function getVol() { let v = 50; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (e) {} return isNaN(v) ? 50 : Math.max(0, Math.min(100, v)); }
+  function getVol() { let v = 20; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (e) {} return isNaN(v) ? 20 : Math.max(0, Math.min(100, v)); }
   function syncPauseVol() {
     const s = $('pauseVol'), num = $('pauseVolNum'); if (s) { const v = getVol();
       s.value = v; s.style.setProperty('--fill', v + '%'); if (num) num.textContent = v; }
@@ -6860,7 +6860,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     catch (e) { return false; }
   };
   /* 音效音量：与 BGM 分开一条推杆（sfx.js / sfx-samples.js 自行读盘） */
-  function getSfxVol() { let v = 70; try { v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); } catch (e) {} return isNaN(v) ? 70 : Math.max(0, Math.min(100, v)); }
+  function getSfxVol() { let v = 80; try { v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); } catch (e) {} return isNaN(v) ? 80 : Math.max(0, Math.min(100, v)); }
   function applyVol(v) {
     try { localStorage.setItem('missplaced_volume', String(v)); } catch (x) {}
     try { window.missplacedVolume = v / 100; if (window.applyMissplacedVolume) window.applyMissplacedVolume(); } catch (x) {}

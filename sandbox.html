@@ -633,14 +633,14 @@ body,#canvas{font-family:var(--fam-ui);}
           <div class="pause-label" data-i18n="set.volume">音量</div>
           <div class="pause-vol">
             <input type="range" min="0" max="100" step="1" id="pauseVol" class="vol-slider">
-            <span class="vol-num" id="pauseVolNum">50</span>
+            <span class="vol-num" id="pauseVolNum">20</span>
           </div>
         </div>
         <div class="pause-row">
           <div class="pause-label" data-i18n="set.sfx">音效</div>
           <div class="pause-vol">
             <input type="range" min="0" max="100" step="1" id="pauseSfx" class="vol-slider">
-            <span class="vol-num" id="pauseSfxNum">70</span>
+            <span class="vol-num" id="pauseSfxNum">80</span>
           </div>
         </div>
         <button class="pause-btn primary" id="pauseResume" data-i18n="ui.resumeCase">继续办案</button>
@@ -661,7 +661,7 @@ body,#canvas{font-family:var(--fam-ui);}
   var bgm = document.getElementById('bgm'); if (!bgm) return;
   var targetVol = 0.35, fadedIn = false;
   try {
-    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }catch(e){ return 50; } })();
+    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?20:Math.max(0,Math.min(100,v)); }catch(e){ return 20; } })();
     targetVol = mv/100 * 0.7;   // 推进 ×0.7
     bgm.volume = 0; bgm.disableRemotePlayback = true;   // 进卷四：从 0 淡入
     bgm.addEventListener('error', function (e) { try { e.preventDefault(); } catch (x) {} }, true);
@@ -691,8 +691,8 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/archive-vols-case2.js?v=f102"></script>
 <script src="scripts/archive-cases.js?v=f002"></script>
 <script src="scripts/sandbox-data.js?v=f186"></script>
-<script src="scripts/sfx.js?v=f183"></script>
-<script src="scripts/sfx-samples.js?v=f185"></script>
+<script src="scripts/sfx.js?v=f184"></script>
+<script src="scripts/sfx-samples.js?v=f186"></script>
 <script src="scripts/dossier-dock.js?v=f323"></script>
 <script src="scripts/archive-catalog.js?v=f323"></script>
 <!-- 事件簿:沙盘页也载入+挂载,使宗一卷四(沙盘)封缄走事件簿,与归档页一致 -->
@@ -723,7 +723,7 @@ body,#canvas{font-family:var(--fam-ui);}
   var st=document.createElement('style'); st.textContent=T.css; document.head.appendChild(st);
   var box=document.createElement('div'); box.innerHTML=T.html; while(box.firstChild){ box.firstChild.setAttribute('aria-hidden','true'); w.appendChild(box.firstChild); } })();</script>
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/sandbox.js?v=f353"></script>
+<script src="scripts/sandbox.js?v=f354"></script>
 <!-- ========== 调试面板(仅本地开发可见;沙盘关也能跳宗/跳卷/速通,不必卡在沙盘里) ========== -->
 <script>
 (function(){

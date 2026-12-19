@@ -65,9 +65,9 @@
 
   function vol() {
     try { var v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10);
-      if (isNaN(v)) v = 70;
+      if (isNaN(v)) v = 80;
       return Math.max(0, Math.min(1, v / 100)); }
-    catch (e) { return 0.7; }
+    catch (e) { return 0.8; }
   }
 
   var buffers = {}, pending = {}, dead = {};
@@ -223,7 +223,7 @@
     var i = ((Math.max(1, n | 0) - 1) % PW_SEGS.length + PW_SEGS.length) % PW_SEGS.length;
     if (i === _pwLast) i = (i + 3) % PW_SEGS.length;                       // 真撞上了(空格不按号码顺序化字)再错开
     _pwLast = i;
-    var v = 70; try { v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); if (isNaN(v)) v = 70; } catch (e) {}
+    var v = 80; try { v = parseInt(localStorage.getItem('missplaced_sfx_volume'), 10); if (isNaN(v)) v = 80; } catch (e) {}
     clearTimeout(_pwT);
     try {
       a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;

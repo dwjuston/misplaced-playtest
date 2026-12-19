@@ -28,7 +28,7 @@
     window.addEventListener(ev, function(){ var c=ctx(); if(c && c.state==='suspended'){ try{ c.resume(); }catch(e){} } }, true);
   });
 
-  function vol(){ try{ var v=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); if(isNaN(v)) v=70; return Math.max(0,Math.min(1,v/100)); }catch(e){ return 0.7; } }
+  function vol(){ try{ var v=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); if(isNaN(v)) v=80; return Math.max(0,Math.min(1,v/100)); }catch(e){ return 0.8; } }
   function clampPan(x){ x=+x; return isNaN(x)?0:Math.max(-1,Math.min(1,x)); }
   function rnd(c,pct){ return c*(1+(Math.random()*2-1)*(pct==null?0.035:pct)); }
 

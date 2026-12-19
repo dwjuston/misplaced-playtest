@@ -1043,8 +1043,8 @@ function __mpQuit(){   // 退出游戏：壳里→通知壳关窗(Electron→退
 
   /* ---------- 暂停菜单：音量滑杆 / 继续 / 返回主菜单 ---------- */
   function pauseIsOpen(){ var p=$('pause'); return !!(p && p.classList.contains('show')); }
-  function getVol(){ var v=50; try{ v=parseInt(localStorage.getItem('missplaced_volume'),10); }catch(e){} return isNaN(v)?50:Math.max(0,Math.min(100,v)); }
-  function getSfxVol(){ var v=70; try{ v=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); }catch(e){} return isNaN(v)?70:Math.max(0,Math.min(100,v)); }
+  function getVol(){ var v=20; try{ v=parseInt(localStorage.getItem('missplaced_volume'),10); }catch(e){} return isNaN(v)?20:Math.max(0,Math.min(100,v)); }
+  function getSfxVol(){ var v=80; try{ v=parseInt(localStorage.getItem('missplaced_sfx_volume'),10); }catch(e){} return isNaN(v)?80:Math.max(0,Math.min(100,v)); }
   function syncPauseVol(){
     var s=$('pauseVol'), num=$('pauseVolNum'); if(s){ var v=getVol();
       s.value=v; s.style.setProperty('--fill', v+'%'); if(num) num.textContent=v; }

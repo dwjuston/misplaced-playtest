@@ -2538,14 +2538,14 @@ body,#canvas{font-family:var(--fam-ui);}
           <div class="pause-label" data-i18n="set.volume">音量</div>
           <div class="pause-vol">
             <input type="range" min="0" max="100" step="1" id="pauseVol" class="vol-slider">
-            <span class="vol-num" id="pauseVolNum">50</span>
+            <span class="vol-num" id="pauseVolNum">20</span>
           </div>
         </div>
         <div class="pause-row">
           <div class="pause-label" data-i18n="set.sfx">音效</div>
           <div class="pause-vol">
             <input type="range" min="0" max="100" step="1" id="pauseSfx" class="vol-slider">
-            <span class="vol-num" id="pauseSfxNum">70</span>
+            <span class="vol-num" id="pauseSfxNum">80</span>
           </div>
         </div>
         <div class="pause-row">
@@ -2682,7 +2682,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/asset-resolve.js?v=f180"></script>
 <script src="scripts/archive-vols.js?v=f367"></script>
 <script src="scripts/archive-vols-case2.js?v=f108"></script>
-<script src="scripts/archive-vols-case3.js?v=f162"></script>
+<script src="scripts/archive-vols-case3.js?v=f181"></script>
 <script src="scripts/archive-vols-case4.js?v=f140"></script>
 <script src="scripts/archive-vols-case5.js?v=f108"></script>
 <script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
@@ -2691,19 +2691,19 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=78"></script><script src="scripts/window-line.js?v=1"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
 <script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
-<script src="scripts/sfx.js?v=f183"></script>
-<script src="scripts/sfx-samples.js?v=f185"></script>
+<script src="scripts/sfx.js?v=f184"></script>
+<script src="scripts/sfx-samples.js?v=f186"></script>
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=50"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
 <script src="scripts/event-book.js?v=153"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=22"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
-<script src="scripts/sketch-map.js?v=32"></script>
+<script src="scripts/sketch-map.js?v=33"></script>
 <script src="scripts/hunt-print.js?v=3"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f726"></script>
+<script src="scripts/archive-multi.js?v=f727"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2713,7 +2713,7 @@ body,#canvas{font-family:var(--fam-ui);}
   if (!bgm) return;
   try {
     // 主音量：读取设置页写入的统一音量（missplaced_volume 0–100），作用于本页全部音频
-    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?50:Math.max(0,Math.min(100,v)); }catch(e){ return 50; } })();
+    var mv = (function(){ try{ var v=parseInt(localStorage.getItem('missplaced_volume'),10); return isNaN(v)?20:Math.max(0,Math.min(100,v)); }catch(e){ return 20; } })();
     window.missplacedVolume = mv/100;
     window.applyMissplacedVolume = function(){ document.querySelectorAll('audio').forEach(function(a){ try{ a.volume = window.missplacedVolume; }catch(e){} }); };
     bgm.volume = window.missplacedVolume * 0.7;   // 卷宗曲 ×0.7
@@ -2754,8 +2754,8 @@ body,#canvas{font-family:var(--fam-ui);}
     if (e && e.key && e.key !== 'missplaced_volume' && e.key !== 'missplaced_sfx_volume') return;
     if (window.__mpSyncPauseVol) window.__mpSyncPauseVol();   // 两条推杆的显示都跟着变（音效音量由 sfx 层发声时现读，无需另外应用）
     if (e && e.key === 'missplaced_sfx_volume') return;
-    var v = 50; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (x) {}
-    if (isNaN(v)) v = 50;
+    var v = 20; try { v = parseInt(localStorage.getItem('missplaced_volume'), 10); } catch (x) {}
+    if (isNaN(v)) v = 20;
     window.missplacedVolume = Math.max(0, Math.min(100, v)) / 100;
     try { window.applyMissplacedVolume(); } catch (x) {}
     try { bgm.volume = window.missplacedVolume * 0.7; } catch (x) {}
