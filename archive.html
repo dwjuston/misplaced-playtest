@@ -1286,6 +1286,9 @@ body,#canvas{font-family:var(--fam-ui);}
     cursor:url("assets/cursor-point.png") 14 4,pointer; transition:opacity .3s; }
   #canvas.desk2 .d2-look-right{ display:flex; }
   #canvas.d2-up .d2-look-right, #canvas.d2-court .d2-look-right, #canvas.d2-lock .d2-look-right{ opacity:0; pointer-events:none; }
+  /* 窗签跟着同一边的画本签、门签跟着同一边的手记签:那枚签藏起来,它也藏(用户 2026-12-19)。
+     手记摊开=画本签藏→窗签藏;画本摊开=手记签藏→门签藏。 */
+  #canvas.desk2.sb-has.qb-on .d2-look-left, #canvas.desk2.qb-has.sb-on .d2-look-right{ opacity:0; pointer-events:none; }
   #canvas.d2-door-hot:not(.d2-up) .d2-look-right{ animation:d2-pre-pulse 1.1s ease-in-out infinite; }
   #d2WallSvg{ position:absolute; left:1400px; top:920px; width:1920px; height:1200px; overflow:visible; }
   .d2-board{ position:absolute; left:732px; top:30px; width:2058px; height:1854px; box-sizing:border-box; border:8px solid #5a3f22; border-radius:8px; background:#e6d8b4;   /* 墙上的事件簿板：内容由 event-book.js 的上墙模式挂进 #d2BoardBd */
