@@ -163,6 +163,15 @@
     '#mpTrial .mt-ask.on{display:flex}',
     '#mpTrial .mt-q{font-size:21px;letter-spacing:1px;color:#f6e3b8;background:rgba(36,20,10,.84);border:1px solid #b8392a;padding:12px 24px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:normal;max-width:1100px}',
     '#mpTrial .mt-q.plain{border-color:#9a7a3e}',
+    '#mpTrial .mt-q.hint{border-color:#d2ad62;background:rgba(58,40,14,.92);color:#ffe9b0}',
+    /* 熄屏以后出在黑底上的字(node.black):推演的人看不到的后事 */
+    '.mt-black{position:fixed;inset:0;z-index:9500;background:#000;opacity:0;transition:opacity 1.4s ease;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:"NanoOldSong","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif}',
+    '.mt-black.on{opacity:1}',
+    '.mt-black .bk-in{max-width:min(980px,78vw);text-align:center;opacity:0;transition:opacity .9s ease}',
+    '.mt-black .bk-in.show{opacity:1}',
+    '.mt-black .bk-yr{font-size:20px;letter-spacing:10px;color:#8f7a4e;margin-bottom:26px}',
+    '.mt-black .bk-tx{font-size:30px;line-height:1.9;letter-spacing:2px;color:#e9dcbc}',
+    '#mpTrial.mt-visit .tk-box,#mpTrial.mt-visit .mt-top,#mpTrial.mt-visit .flaws,#mpTrial.mt-visit .mt-look{visibility:hidden}',
     '#mpTrial .mt-btn{cursor:pointer;border:1px solid #6b5331;font-family:inherit;font-size:21px;letter-spacing:3px;padding:13px 30px;border-radius:999px;',
     '  background:linear-gradient(#d2ad62,#9a7a3e);color:#241a0f;box-shadow:0 0 0 3px #241a0f,0 10px 22px rgba(0,0,0,.5);transition:transform .1s}',
     '#mpTrial .mt-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}',
@@ -249,10 +258,12 @@
     var ln = $('mpLine'); ln.classList.remove('hide'); ln.innerHTML = T(node.text); fitLine(ln);
     highlightSpeaker(node.who);
   }
-  var ROLE = { pros: '检 方', def: '辩 方', judge: '重罪法院', wit: '证 人', clerk: '书 记' };
+  /* who:'leon'=莱昂自己的话(心里的盘算、屋里的动作):名牌在审判长那一侧,不点亮任何一个剪影。
+     原先记成 'def',名牌落在辩方那边,可他是在替控方找证据(用户 2026-12-21)。 */
+  var ROLE = { pros: '检 方', def: '辩 方', judge: '重罪法院', wit: '证 人', clerk: '书 记', leon: '' };
   function toast(msg, kind) {
     var t = $('mpToast'); t.textContent = msg; t.className = 'toast show ' + (kind || '');
-    clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 1700);
+    clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 3400);   // 举错的提示原先 1.7 秒,没看完就没了,加一倍(用户 2026-12-21)
   }
   function mkbtn(txt, fn) { var b = el('button', 'mt-btn'); b.textContent = txt; if (fn) b.onclick = function (e) { e.stopPropagation(); fn(); }; return b; }
 
@@ -312,10 +323,44 @@
     }, 200);
     waitClick(go);
   }
+  /* 黑底上的字:屏幕先全黑,字一段一段出;点一下走一段。连着几段都是 black 就一直黑着;
+     带 end 的那一段点过去直接收场(不出「闭庭」按钮),黑幕多留一会儿再褪。 */
+  var blackEl = null;
+  function blackBeat(node) {
+    hideDocs();
+    var fresh = !blackEl, lock = true;
+    if (fresh) {
+      blackEl = el('div', 'mt-black'); blackEl.innerHTML = '<div class="bk-in"><div class="bk-yr"></div><div class="bk-tx"></div></div>';
+      document.body.appendChild(blackEl); void blackEl.offsetWidth; blackEl.classList.add('on');
+    }
+    var me = blackEl, inn = me.querySelector('.bk-in'); inn.classList.remove('show');
+    setTimeout(function () {
+      if (blackEl !== me) return;
+      var yr = T(node.role) || '', tx = T(node.text); me.querySelector('.bk-yr').textContent = tx.indexOf(yr) === 0 ? '' : yr; me.querySelector('.bk-tx').innerHTML = tx;   // 正文开头已经写了年份的,上面不再重复标一遍
+      inn.classList.add('show'); setTimeout(function () { lock = false; }, 1100);
+    }, fresh ? 1700 : 950);
+    me.onclick = function (e) {
+      e.stopPropagation(); if (lock) return; lock = true;
+      if (node.end) { inn.classList.remove('show'); blackEl = null; setTimeout(function () { finish(); setTimeout(function () { me.classList.remove('on'); setTimeout(function () { me.remove(); }, 1500); }, 900); }, 950); return; }
+      idx++; step();
+    };
+  }
+  /* 屋里来人(node.visit=[{who:'v'|'l'|'n', name, por, text, prop, propOff, reveal, when}]):借门口来人那一套画面,谁说话换谁的肖像。 */
+  function visitBeat(node) {
+    if (!(w.MP_VISIT && w.MP_VISIT.talk)) { idx++; step(); return; }
+    pose('room'); hideDocs(); host.classList.add('mt-visit');
+    var lines = node.visit.filter(function (l) { return !l.when || runOk(l.when); }).map(function (l) { var o = {}; for (var k in l) o[k] = l[k]; o.name = T(l.name); o.text = T(l.text); return o; });
+    w.MP_VISIT.talk({ lines: lines,
+      onLine: function (l) { if (l.reveal && w.EventBook && w.EventBook.revealPerson) w.EventBook.revealPerson(l.reveal); },
+      onDone: function () { if (!host) return; host.classList.remove('mt-visit'); idx++; step(); } });
+  }
   function step() {
     var node = data.script[idx]; if (!node) { finish(); return; }
     if (node.when && !runOk(node.when)) { idx++; step(); return; }   // 分支:条件不满足的节点跳过
     clearAct();
+    if (blackEl && !node.black) { var b0 = blackEl; blackEl = null; b0.classList.remove('on'); setTimeout(function () { b0.remove(); }, 1500); }
+    if (node.black) { blackBeat(node); return; }
+    if (node.visit) { visitBeat(node); return; }
     if (node.reveal && w.EventBook && w.EventBook.revealPerson) w.EventBook.revealPerson(node.reveal);   // 此人露面:事件簿里他的牌子翻过来
     if (node.title) { titleBeat(node); return; }   // 推演的片头:镜头到天花板后,屏幕正中只出几个字
     showLine(node);
@@ -324,13 +369,14 @@
     else if (node.show) showDocs(node.show.map(function (h) { return typeof h === 'string' ? docOf(h) : h; }));   // 当庭念一份卷里已有的文书:摊在中间,不用玩家举
     else hideDocs();
     if (node.end) {
+      if (data.cutEnd) { waitClick(finish); return; }   // 被屋里的事打断:不出场末那行字和按钮,点过去就回屋里(宗五,用户 2026-12-21)
       var a = ask(T(data.endLabel) || '— 本场质证完 —', true);
       a.appendChild(mkbtn(T(data.endBtn) || '退庭', finish));
       return;
     }
     if (node.choices) { renderChoices(node); return; }   // 攻防/抉择节点:控方选择追问,证人/法官应答
     if (node.brk) {
-      pendingBrk = node.brk; usedForBrk = [];
+      pendingBrk = node.brk; usedForBrk = []; brkMiss = 0; clearTimeout(nudgeT);
       var a2 = ask('⚑ ' + T(node.brk.prompt));
       if (inCourt) host.classList.add('mt-need');   // 推演里不另出按钮:屏幕下方那枚「事件簿 ▼」亮起来,点它就到墙上举证
       else a2.appendChild(mkbtn('翻开事件簿举证', openBook));
@@ -367,12 +413,29 @@
   }
   /* 答案可以是标题串,也可以是 {head, cell}——同名文书靠「谁持有的」(cell 里的字样)区分,如两份值班表只认路易吉那份。 */
   function ansHit(a, head, doc) { return typeof a === 'string' ? a === head : (a && a.head === head && (!a.cell || String((doc && doc.cell) || '').indexOf(a.cell) >= 0)); }
+  /* 同一处举错两次:提问条(和墙上举证栏)换成往答案上引的一句,停九秒再换回原题(用户 2026-12-21)。
+     引的话用 brk.hint;没写就用通用驳回那句(它本来就指了方向)。 */
+  var brkMiss = 0, nudgeT = null;
+  function promptSet(txt, hint) {
+    var q = host && host.querySelector('#mpAsk .mt-q'); if (q) { q.innerHTML = '⚑ ' + txt; q.classList.toggle('hint', !!hint); }
+    try { if (w.EventBook && w.EventBook.presentPrompt) w.EventBook.presentPrompt(txt, !!hint); } catch (e) {}
+  }
+  function nudge(brk) {
+    var h = T(brk.hint);
+    if (!h) { h = (brk.wrong && T(brk.wrong._)) || ''; var cut = h.indexOf('。'); if (cut >= 0 && cut < h.length - 1) h = h.slice(cut + 1); else h = ''; }   // 通用驳回的头一句是「这一份不对」,后半句才是方向;只有一句的不算引导
+    if (!h) return false;
+    clearTimeout(nudgeT); promptSet('提示：' + h, true);
+    nudgeT = setTimeout(function () { if (pendingBrk === brk) promptSet(T(brk.prompt), false); }, 9000);
+    return true;
+  }
   var rectOf = {};
   function onPick(head, doc) {
     var brk = pendingBrk; if (!brk) return true;
     if (!brk.answer.some(function (a) { return ansHit(a, head, doc); })) {   // 举错 → 定制/通用驳回
       sfx('bad'); runMiss();
-      return (brk.wrong && (brk.wrong[head] || brk.wrong._)) || BAD[Math.floor(Math.random() * BAD.length)];
+      var say = (brk.wrong && (brk.wrong[head] || brk.wrong._)) || BAD[Math.floor(Math.random() * BAD.length)];
+      if (++brkMiss >= 2 && nudge(brk) && !(brk.wrong && brk.wrong[head])) say = '这一份也对不上。';   // 引导的话已经换到提问条上,上面那条不再重复同一句
+      return say;
     }
     try { rectOf[head] = w.EventBook.lastChipRect ? w.EventBook.lastChipRect() : null; } catch (e) {}   // 记下点的是格架上哪一捆,待会儿从那儿飞起来
     if (brk.need === 2) {
@@ -386,7 +449,7 @@
     return true;
   }
   function doReveal() {
-    var brk = pendingBrk; pendingBrk = null; flaws++; renderPips(); host.classList.remove('mt-need');
+    clearTimeout(nudgeT); var brk = pendingBrk; pendingBrk = null; flaws++; renderPips(); host.classList.remove('mt-need');
     pose('ceil');
     clearAct();
     var fire = function () {
@@ -499,7 +562,9 @@
   function unmount() {
     if (w.EventBook && w.EventBook.isPresenting && w.EventBook.isPresenting()) w.EventBook.endPresent();   // 收起可能开着的举证事件簿
     if (host && host.parentNode) host.parentNode.removeChild(host);
-    host = null; pendingBrk = null;
+    host = null; pendingBrk = null; clearTimeout(nudgeT);
+    if (blackEl) { blackEl.remove(); blackEl = null; }
+    try { var vt = document.getElementById('mpVisit'); if (vt) vt.remove(); } catch (e) {}
     try { if (AC && AC.state !== 'closed') { /* 保留 AudioContext 复用,不关闭 */ } } catch (e) {}
   }
   function active() { return !!host; }

@@ -12,13 +12,17 @@
     '#mpVisit.in{opacity:1}' +
     '#mpVisit .vt-dim{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 45%, rgba(10,6,8,.78) 40%, rgba(5,3,6,.92) 100%)}' +
     /* 肖像:缩小,边缘做椭圆羽化(和别处对谈里的肖像同一套遮罩),不带边框和投影 */
-    '#mpVisit .vt-por{position:absolute;left:5%;top:50%;height:67%;aspect-ratio:1024/1536;background:url(assets/portrait_guard.png) center/cover;opacity:0;transform:translate(-24px,-50%);transition:opacity .6s,transform .6s,filter .4s;' +
+    '#mpVisit .vt-por{position:absolute;left:5%;top:50%;height:67%;aspect-ratio:5/6;background:#1d1932 url(assets/portrait_officer.jpg) 49.9% 106%/110% auto no-repeat;opacity:0;transform:translate(-24px,-50%);transition:opacity .6s,transform .6s,filter .4s;' +
       '-webkit-mask-image:radial-gradient(50% 50% at 50% 50%, #000 80%, rgba(0,0,0,.6) 91%, transparent 100%);mask-image:radial-gradient(50% 50% at 50% 50%, #000 80%, rgba(0,0,0,.6) 91%, transparent 100%)}' +   // 羽化圈放大到贴着图的四边:露出更多图上的底色
     '#mpVisit.in .vt-por{opacity:1;transform:translate(0,-50%)}' +
     '#mpVisit.leon .vt-por{filter:brightness(.55) saturate(.7)}' +
+    /* 这一句自带肖像(por):谁说话换谁的脸,莱昂开口时出莱昂自己,不再把来人压暗 */
+    '#mpVisit.own.leon .vt-por{filter:none}' +
+    '#mpVisit .vt-por.sw{opacity:0 !important;transition:opacity .16s}' +
+    '#mpVisit .vt-prop > img{position:absolute;left:50%;top:50%;width:84%;transform:translate(-50%,-50%) rotate(-1.1deg)}' +
     '#mpVisit.nar .vt-por{filter:brightness(.42) saturate(.6)}' +
     /* 台词:直接出在肖像旁边,不要衬底 */
-    '#mpVisit .vt-box{position:absolute;left:calc(5vw + 45vh + 10px);right:7%;top:50%;transform:translateY(-50%);color:#f3e7c9;text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.85)}' +
+    '#mpVisit .vt-box{position:absolute;left:calc(5vw + 57vh + 10px);right:7%;top:50%;transform:translateY(-50%);color:#f3e7c9;text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.85)}' +
     '#mpVisit .vt-name{font-size:19px;letter-spacing:6px;color:#d9b36a;margin-bottom:12px}' +
     '#mpVisit.leon .vt-name{color:#a9c4d8}' +
     '#mpVisit.nar .vt-name{visibility:hidden}' +
@@ -75,11 +79,19 @@
     var lines = opts.lines || [], i = -1, root = document.createElement('div'); root.id = 'mpVisit';
     root.innerHTML = '<div class="vt-dim"></div><div class="vt-por"></div><div class="vt-prop"></div><div class="vt-box"><div class="vt-name"></div><div class="vt-text"></div><div class="vt-next">▼</div></div>';
     document.body.appendChild(root); void root.offsetWidth; root.classList.add('in');
-    var nameEl = root.querySelector('.vt-name'), textEl = root.querySelector('.vt-text'), propEl = root.querySelector('.vt-prop'), lock = true;
+    var nameEl = root.querySelector('.vt-name'), textEl = root.querySelector('.vt-text'), propEl = root.querySelector('.vt-prop'), porEl = root.querySelector('.vt-por'), lock = true, porNow = null;
+    /* por=assets/people/ 下的肖像名;'officer' 用门口那张原图(样式表里的默认)。换人时先暗一下再换。 */
+    function setPor(id) {
+      if (id === porNow) return; var first = porNow === null; porNow = id;
+      var put = function () { porEl.style.background = id === 'officer' ? '' : '#1d1932 url(assets/people/' + id + '.jpg) 50% 22%/cover no-repeat'; porEl.classList.remove('sw'); };
+      if (first) put(); else { porEl.classList.add('sw'); setTimeout(put, 170); }
+    }
     function next() {
       if (lock) return; i++;
       if (i >= lines.length) { lock = true; root.classList.remove('in'); sfx('door', .5); setTimeout(function () { root.remove(); if (opts.onDone) opts.onDone(); }, 520); return; }
       var l = lines[i]; root.classList.toggle('leon', l.who === 'l'); root.classList.toggle('nar', l.who === 'n');
+      root.classList.toggle('own', !!l.por); if (l.por) setPor(l.por);
+      if (opts.onLine) { try { opts.onLine(l); } catch (e) {} }
       // prop:这一句起把东西摆出来(html 由调用方给);propOff:这一句起收走。中间几句不写,就一直摆着。
       if (l.prop) { propEl.innerHTML = l.prop; root.classList.add('prop'); }
       else if (l.propOff) { root.classList.remove('prop'); }

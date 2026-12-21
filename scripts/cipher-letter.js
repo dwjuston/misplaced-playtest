@@ -14,10 +14,12 @@
   ];
   var KEY = 3;   // 每句第 3 个字
   var CSS =
-    '#mpCipher{position:fixed;inset:0;z-index:9000;background:rgba(8,6,4,.78);display:flex;align-items:center;justify-content:center;font-family:"NanoOldSong","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;opacity:0;transition:opacity .35s}' +
+    '#mpCipher{position:fixed;inset:0;z-index:9000;background:transparent;display:flex;align-items:center;justify-content:center;font-family:"NanoOldSong","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;opacity:0;transition:opacity .35s}' +
     '#mpCipher.in{opacity:1}' +
-    '#mpCipher .cl-wrap{display:flex;gap:28px;align-items:flex-start;flex:none;width:890px;transform-origin:50% 50%}' +
-    '#mpCipher .cl-paper{width:560px;min-height:470px;padding:34px 36px 26px;box-sizing:border-box;background:#efe4c8;background-image:linear-gradient(#efe4c8,#e6d8b6);box-shadow:0 18px 50px rgba(0,0,0,.6);color:#2a1d12;border-radius:2px}' +
+    /* 信纸摆在桌面上写,不罩暗底(用户 2026-12-21:「暗语信应该摆在桌子上，而不是浮在暗底屏幕上」);写的时候桌上别的文书先让开 */
+    '.mp-cipher-on #canvas .file{opacity:0 !important;pointer-events:none !important;transition:opacity .35s}' +
+    '#mpCipher .cl-wrap{display:flex;gap:30px;align-items:center;flex:none;width:980px;transform-origin:50% 50%}' +
+    '#mpCipher .cl-paper{width:560px;min-height:470px;padding:34px 36px 26px;box-sizing:border-box;background:#efe4c8;background-image:linear-gradient(#efe4c8,#e6d8b6);box-shadow:0 2px 3px rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.42);color:#2a1d12;border-radius:2px}' +
     '#mpCipher .cl-hd{font-size:15px;letter-spacing:4px;opacity:.6;margin-bottom:18px}' +
     '#mpCipher .cl-row{position:relative;display:flex;align-items:center;min-height:50px;margin:0 0 8px;padding:0 6px;border-bottom:1px solid rgba(60,40,20,.28);cursor:pointer;transition:background .2s,top .7s ease}' +
     '#mpCipher .cl-row.drop,#mpCipher .cl-pool.drop{background:rgba(180,140,60,.3);outline:2px dashed rgba(122,20,8,.55)}' +
@@ -27,10 +29,10 @@
     '#mpCipher .cl-row .cl-end{margin-left:0;font-size:24px;opacity:.55}' +
     '#mpCipher .cl-ck{touch-action:none;user-select:none;-webkit-user-select:none;display:inline-block;font-size:24px;line-height:44px;cursor:pointer;border-radius:3px;transition:background .15s}' +
     '#mpCipher .cl-row .cl-ck:hover{background:rgba(120,60,30,.14)}' +
-    '#mpCipher .cl-pool{width:300px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding-top:8px}' +
+    '#mpCipher .cl-pool{width:390px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding-top:8px}' +
     '#mpCipher .cl-pool .cl-ck{padding:0 12px;background:#e9dcbc;color:#2a1d12;box-shadow:0 3px 8px rgba(0,0,0,.45);border:1px solid rgba(60,40,20,.3)}' +
     '#mpCipher .cl-pool .cl-ck:hover{background:#f6ecd2}' +
-    '#mpCipher .cl-tip{width:300px;margin-top:16px;color:#d9c9a4;font-size:15px;line-height:1.7;opacity:.85}' +
+    '#mpCipher .cl-tip{width:390px;margin-top:16px;color:#d9c9a4;font-size:15px;line-height:1.7;opacity:.85}' +
     '#mpCipher .cl-ch{display:inline-block;width:1em;text-align:center;transition:color .5s,font-weight .1s,transform .5s,text-shadow .5s}' +
     '#mpCipher.lit .cl-ch.k{font-weight:900;color:#7a1408;transform:scale(1.18);text-shadow:0 0 1px #7a1408}' +
     '#mpCipher.done .cl-row{cursor:default;border-bottom-color:transparent}' +
@@ -47,7 +49,7 @@
     var root = document.createElement('div'); root.id = 'mpCipher';
     root.innerHTML = '<div class="cl-wrap"><div class="cl-paper"><div class="cl-hd">致 我的朋友，</div><div class="cl-rows"></div><button class="cl-go">装进筒里</button></div>' +
       '<div><div class="cl-pool"></div><div class="cl-tip">把词拖到信纸上，拼回六句话。落在两个词之间就插在那里；拖回这边可以拿回来。</div></div></div>';
-    document.body.appendChild(root);
+    document.body.appendChild(root); document.documentElement.classList.add('mp-cipher-on');
     var rowsEl = root.querySelector('.cl-rows'), poolEl = root.querySelector('.cl-pool');
     var targets = LINES.map(function (l) { return l.chunks.join(''); });
     var rows = LINES.map(function () { return []; });   // 每行已放的词块 id
@@ -148,7 +150,7 @@
     root.addEventListener('click', function (ev) {
       if (swallow) return;
       var t = ev.target;
-      if (t.classList.contains('cl-go')) { root.classList.remove('in'); setTimeout(function () { root.remove(); if (opts.onDone) opts.onDone(); }, 350); return; }
+      if (t.classList.contains('cl-go')) { root.classList.remove('in'); document.documentElement.classList.remove('mp-cipher-on'); setTimeout(function () { root.remove(); if (opts.onDone) opts.onDone(); }, 350); return; }
       if (locked) return;
       var ck = t.closest('.cl-ck'), row = t.closest('.cl-row');
       if (ck && ck.parentNode === poolEl) { pool.splice(pool.indexOf(ck.dataset.id), 1); rows[act].push(ck.dataset.id); draw(); check(); return; }
@@ -156,7 +158,11 @@
       if (row) { act = +row.dataset.r; draw(); }
     });
     var wrapEl = root.querySelector('.cl-wrap');
-    function fit() { var k = Math.min(1, (w.innerHeight - 24) / 560, (w.innerWidth - 24) / 900); wrapEl.style.transform = 'scale(' + k + ')'; }
+    function fit() {   // 对着桌面那一块摆(不是整个窗口):信纸落在垫子上,词条在右边的桌面上、邮筒下面
+      var cv = document.getElementById('canvas'), r = cv ? cv.getBoundingClientRect() : null, W0 = w.innerWidth, H0 = w.innerHeight;
+      if (r && r.width > 200) { root.style.left = r.left + 'px'; root.style.top = r.top + 'px'; root.style.right = 'auto'; root.style.bottom = 'auto'; root.style.width = r.width + 'px'; root.style.height = r.height + 'px'; W0 = r.width; H0 = r.height; }
+      var k = Math.min(1, (H0 - 24) / 560, (W0 - 24) / 1000); wrapEl.style.transform = 'scale(' + k + ')';
+    }
     fit(); w.addEventListener('resize', fit);
     draw(); void root.offsetWidth; root.classList.add('in');
     return { solve: function () { rows = LINES.map(function (l, li) { return l.chunks.map(function (c, ci) { return li + '-' + ci; }); }); pool = []; draw(); check(); } };

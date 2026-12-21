@@ -171,13 +171,14 @@
     var from = S.at[cur().at]; S.i++; var st = cur(); if (st.sky) w.MP_WINDOW.set(st.sky);
     drive(st.at, Math.max(2200, (S.at[st.at] - from) * 11), arrive); }
   function arrive() {
+    if (S.opts.save) { try { S.opts.save({ line: S.i }); } catch (e) {} }   // 进度进存档:车开到了第几站
     var st = cur(); if (!st.set) { later(st.wait || 1800, ahead); return; }                                                      // 只停一停,什么也不说
     box(st);
     if (st.auto) { drawFigs(true); caps([].concat(st.cap), ahead); return; }
     S.open = true; if (S.i === 0) say(L(S.data.tip)); drawFigs();
   }
   function finale() {
-    if (!S || S.fin) return; S.fin = true; S.ui.classList.add('finale'); S.ui.querySelector('.wp-top').classList.add('end'); endLine(0);
+    if (!S || S.fin) return; S.fin = true; if (S.opts.save) { try { S.opts.save({ line: S.data.stops.length }); } catch (e) {} } S.ui.classList.add('finale'); S.ui.querySelector('.wp-top').classList.add('end'); endLine(0);
   }
   function endLine(k) {
     var E = S.data.end, btn = S.ui.querySelector('.wp-next'); if (k >= E.length) { S.svg.classList.remove('pick'); finish(); return; }
@@ -226,8 +227,17 @@
     ORDER.forEach(function (k) { S.at[k] = lenAt(S.rail, PLACE[k].at); });
     ui.querySelector('.wl-men').innerHTML = Object.keys(data.pieces).filter(function (id) { return data.pieces[id].type === 'man'; }).map(function (id, n) { return '<div class="wl-man" data-p="' + id + '" style="animation-delay:' + (n * .12) + 's">' + K.art(data, id) + '<span>' + L(data.pieces[id].name) + '</span></div>'; }).join('');
     hole(); setTrain(20); fit(); [400, 1000, 2000].forEach(function (ms) { setTimeout(fit, ms); }); w.addEventListener('resize', fit);
-    say(L(data.intro)); later(Math.max(5200, L(data.intro).length * 95), function () { drive(data.stops[0].at, 2000, arrive); });
-    S.reading = true;
+    /* 接着上回演(opts.saved.line=上回车开到的那一站):前面的站算走过,车直接停在那一站,不再念开场白 */
+    var sl = opts.saved && opts.saved.line, back = sl > 0 && sl <= data.stops.length;
+    if (back) {
+      S.i = Math.min(sl, data.stops.length - 1);
+      for (var bi = 0; bi <= S.i; bi++) { var bs = data.stops[bi]; if (bs.sky) w.MP_WINDOW.set(bs.sky); if (bi < S.i || sl >= data.stops.length) { var bg = S.svg.querySelector('.st[data-k="' + bs.at + '"]'); if (bg) bg.classList.add('been'); } }
+      setTrain(S.at[cur().at]); say('');
+      if (sl >= data.stops.length) later(400, finale); else later(700, arrive);
+    } else {
+      say(L(data.intro)); later(Math.max(5200, L(data.intro).length * 95), function () { drive(data.stops[0].at, 2000, arrive); });
+      S.reading = true;
+    }
     ui.addEventListener('pointerdown', function (e) { if (!S || S.fin) return; var m = e.target.closest('.wl-man'); if (m) { e.preventDefault(); drag(m, e); } });
     ui.addEventListener('click', function (e) {
       if (!S || S.fin) return; var t = e.target, sl = t.closest('.wl-slip'); if (sl) { openDoc(sl); return; } if (t.closest('.wl-hole, .wl-man')) return;

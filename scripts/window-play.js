@@ -40,7 +40,7 @@
     nut: function () { return '<svg viewBox="0 0 80 150"><path fill="' + INK + '" fill-rule="evenodd" d="M40 96 L60 107 V129 L40 140 L20 129 V107 Z M40 108 a10 10 0 1 0 .01 0 Z"/><path d="M6 144 H74" stroke="' + INK + '" stroke-width="5"/></svg>'; }
   };
   /* 宗四摆放版的人(用撕画那套先生,120×300)和物(80×150) */
-  ['anfossi', 'duke', 'paliz', 'lamarca', 'fontana'].forEach(function (k) { ART['g_' + k] = function () { return '<svg viewBox="0 0 120 300">' + gent(k) + '</svg>'; }; });
+  ['anfossi', 'duke', 'paliz', 'lamarca', 'fontana', 'nota', 'bellini'].forEach(function (k) { ART['g_' + k] = function () { return '<svg viewBox="0 0 120 300">' + gent(k) + '</svg>'; }; });
   ART.p_tomb = function () { return '<svg viewBox="0 0 80 150"><path d="M14 142 V70 Q14 34 40 34 Q66 34 66 70 V142 Z" fill="#8d8a86" stroke="#34322f" stroke-width="3"/><path d="M40 46 V78 M29 57 H51" stroke="#34322f" stroke-width="4"/><text x="40" y="104" text-anchor="middle" font-size="15" font-family="Songti SC,STSong,serif" fill="#2a2826">贝利尼</text><path d="M2 144 q12 -12 24 0 M54 144 q12 -10 24 0" stroke="#3c5a34" stroke-width="4" fill="none"/></svg>'; };
   var paper4 = function (inner) { return '<svg viewBox="0 0 80 150"><g transform="rotate(-5 40 96)"><rect x="8" y="48" width="64" height="88" fill="#e9dfc6" stroke="#6a5a3c" stroke-width="2"/>' + inner + '</g></svg>'; };
   var t4 = function (y, t, fill, sz) { return '<text x="40" y="' + y + '" text-anchor="middle" font-size="' + (sz || 11) + '" font-family="Songti SC,STSong,serif" fill="' + (fill || '#2a2018') + '">' + t + '</text>'; };
@@ -69,6 +69,8 @@
   SETS.broker = function () { return bg('<path opacity=".55" d="M40 30 H390 V150 H40 Z"/><g fill="none" stroke="#e9dfc6" stroke-width="4" opacity=".75"><path d="M64 126 L120 112 L170 120 L226 86 L280 96 L340 52"/><path d="M64 60 H110 M64 78 H96" stroke-width="3"/></g><path opacity=".7" d="M20 204 H410 V220 H20 Z M40 220 H58 V262 H40 Z M372 220 H390 V262 H372 Z"/>'); };
   SETS.cashier = function () { return bg('<path opacity=".5" fill-rule="evenodd" d="M0 0 H430 V262 H0 Z M120 60 H310 V190 H120 Z"/><g fill="none" stroke="' + INK + '" stroke-width="5" opacity=".7"><path d="M150 60 V190 M185 60 V190 M220 60 V190 M255 60 V190 M290 60 V190"/></g><path opacity=".85" d="M110 190 H320 V206 H110 Z"/><path opacity=".9" fill="#c9a548" d="M178 30 h74 v20 h-74z"/>'); };
   SETS.campaign = function () { return bg('<path opacity=".5" d="M0 20 Q215 70 430 20 V44 Q215 94 0 44 Z"/><g opacity=".55"><path d="M60 92 H150 V190 H60 Z M280 92 H370 V190 H280 Z"/></g><g fill="#e9dfc6" opacity=".7"><circle cx="105" cy="124" r="16"/><path d="M80 176 Q105 140 130 176 Z"/><circle cx="325" cy="124" r="16"/><path d="M300 176 Q325 140 350 176 Z"/></g><path opacity=".75" d="M110 214 H320 V230 H110 Z M126 230 H144 V262 H126 Z M286 230 H304 V262 H286 Z"/>'); };
+  /* 宗四第五格:庄园秋猎——远山、两侧的树、一道矮篱 */
+  SETS.hunt = function () { return bg('<path opacity=".3" d="M0 150 Q110 90 215 140 Q330 80 430 135 V262 H0 Z"/><g opacity=".6"><path d="M28 262 V120 h10 V262 Z M10 130 Q33 30 56 130 Q33 150 10 130 Z"/><path d="M392 262 V112 h10 V262 Z M372 124 Q397 20 422 124 Q397 146 372 124 Z"/></g><path opacity=".55" d="M0 222 H430 V230 H0 Z M70 208 h6 v54 h-6z M150 208 h6 v54 h-6z M274 208 h6 v54 h-6z M354 208 h6 v54 h-6z"/>'); };
   SETS.desk = function () { return bg('<path opacity=".4" d="M0 0 H430 V262 H0 Z"/><path opacity=".5" fill="#e0b860" d="M300 0 L250 120 H350 Z"/><path opacity=".85" d="M286 0 h28 v14 h-28z"/><path opacity=".75" d="M210 200 H400 V216 H210 Z M226 216 H244 V262 H226 Z M366 216 H384 V262 H366 Z"/><g opacity=".8" transform="rotate(78 120 236)"><path d="M100 180 H140 V190 H100 Z M104 190 H112 V250 H104 Z M128 190 H136 V250 H128 Z M100 150 H108 V190 H100 Z"/></g><g fill="#e9dfc6" opacity=".75"><path d="M250 232 l34 -8 l6 22 l-34 8z M300 240 l30 4 l-3 20 l-30 -4z"/></g>'); };
 
   var CSS =
@@ -91,7 +93,7 @@
     '.wp-time.set{color:#2a1a08;background:linear-gradient(180deg,#f0d789,#b98d32);box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.5)}' +
     '.wp-slot{position:absolute;bottom:6px;top:78px;border-radius:8px;cursor:pointer}' +
     '.wp-slot.empty{border:2px dashed rgba(255,244,214,.38);background:rgba(20,12,8,.14)}' +
-    '.wp-zone.done .wp-slot,.wp-zone.done .wp-time{cursor:default}' +
+    '.wp-zone.done .wp-slot,.wp-zone.done .wp-time,.time-given .wp-time{cursor:default}' +
     '.wp-slot.open{border:2px dashed rgba(255,244,214,.8);background:rgba(20,12,8,.34);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:normal 54px/1 Georgia,serif;color:rgba(255,244,214,.75)}.wp-slot.open b{font:normal 17px/1 "Songti SC","STSong",serif;letter-spacing:2px;color:#f3e7c9}' +
     '.wp-zone.done::after{content:"";position:absolute;inset:-6px;border-radius:4px;box-shadow:0 0 0 2px rgba(240,215,137,.75),0 0 26px rgba(240,215,137,.4);pointer-events:none}' +
     '.wp-zone.drop::before{content:"";position:absolute;inset:-4px;border-radius:4px;background:rgba(255,236,170,.14);box-shadow:0 0 0 2px rgba(255,236,170,.8);pointer-events:none}' +
@@ -170,7 +172,7 @@
     /* 大图:透明的靶子、凭据纸条 */
     '.wp-tab{position:absolute;inset:0;width:100%;height:100%}' +
     '.wp-spot{position:absolute;border-radius:10px;cursor:pointer}' +
-    '.wp-spot::after{content:attr(data-n);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;padding:1px 10px;font-size:15px;white-space:nowrap;color:#f3e7c9;background:rgba(24,13,8,.82);border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}' +
+    '.wp-spot::after{content:attr(data-n) "\\A" attr(data-d);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;padding:5px 12px;font-size:15px;line-height:1.5;width:max-content;max-width:330px;white-space:pre-line;text-align:left;color:#f3e7c9;background:rgba(24,13,8,.9);border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}' +
     '.wp-spot.big::after{top:6px;margin:0}' +
     '.wp-spot:hover,.wp-spot.drop{box-shadow:0 0 0 3px rgba(255,236,170,.85),0 0 18px rgba(255,236,170,.5);background:rgba(255,236,170,.1)}' +
     '.wp-spot:hover::after,.wp-spot.drop::after{opacity:1}' +
@@ -204,7 +206,8 @@
 
   var S = null;   // 当前这出戏的状态
 
-  function piece(id) { return S.data.pieces[id] || {}; }
+  /* 一件东西可以中途换样子:pieces[id].turn={flag,art,name};某一格摆对时(panes[i].sets=flag)立起这面旗,此后它在各格、窗台上都按 turn 画(宗四:贝利尼由活人变成墓碑) */
+  function piece(id) { var p = S.data.pieces[id] || {}; if (!p.turn || !S.flags[p.turn.flag]) return p; var q = {}, k; for (k in p) q[k] = p[k]; for (k in p.turn) q[k] = p.turn[k]; return q; }
   function artOf(id) { var p = piece(id); return p.type === 'time' ? '' : (ART[p.art || id] ? ART[p.art || id]() : ''); }
   /* 这出戏眼下要走的步子:没到手的线人回信里的那几件(S.off)不算 */
   function liveSteps() { return S.data.steps.filter(function (x) { return S.off.indexOf(x.piece) < 0; }); }
@@ -281,26 +284,21 @@
      门里的人站得靠后(脚踩在 548 那条线上,画得小一点),到了门外就站到过道上(572,大一点)——诺塔一直在门里,不和门外的人站成一排。 */
   var LX = 600, NX = 752, GX = 852;
   function tabLayout() {
-    /* 气泡:开场只有三幅——路易吉握刀的手、「诺塔和沾血的钱袋」(买凶杀人)、朱塞佩握刀的手,连成一个念头。之后只会少、不会多:
-       朱塞佩那边任何一样被还了清白,气泡就立刻从中间切开(cut),正中「诺塔和钱袋」那一幅归朱塞佩这边,路易吉那边只剩握刀的手。 */
-    var F = S.flags, cut = !!(F.split || F.m_knife || F.m_nota || F.m_money), V = S.van || {};
-    /* 空了的框不留着(用户 2026-12-03):一幅画被凭据抹掉以后,先淡成一个空框给人看一眼,再整个消失(V 记着哪几幅已经消失);
-       气泡跟着收窄,里面一幅都不剩的那只气泡连同它的小泡泡一起拿掉。 */
-    return {
-      cut: cut, iw: 200, noL: cut && !!V.knifeL,
-      bub: cut ? (V.knifeL ? [] : [[430, 12, 260, 242]]).concat([V.m_knife ? [850, 12, 260, 242] : [850, 12, 490, 242]])
-               : [V.knifeL ? [665, 12, V.m_knife ? 260 : 525, 242] : [400, 12, V.m_knife ? 525 : 790, 242]],
-      kL: cut ? 460 : 455, nL: 695,                        // 路易吉这边只有握刀的手;nL=合着时正中那一幅的位置
-      nG: cut ? 880 : 695, kG: cut ? 1110 : 935,           // 朱塞佩这边:诺塔、握刀的手
-      /* 门洞:谁还在门里,门洞就开到能看见他;被还了清白的人站在门外(门板盖不到他身上) */
-      wall: !!(F.split || F.knifeL), dl: F.knifeL ? NX - 66 : LX - 74, dr: F.split ? NX + 58 : GX + 78, dt: 252   // dt=门洞上沿:压在所有人头顶之上,不遮脸
-    };
+    /* 画上不再有气泡(用户 2026-12-20):能驳的只有车厢里的人和他们身上的东西。
+       门洞:谁还在门里,门洞就开到能看见他;被请出去的人站在门外(门板盖不到他身上) */
+    var F = S.flags;
+    return { wall: !!(F.split || F.outL), dl: F.outL ? NX - 66 : LX - 74, dr: F.split ? NX + 58 : GX + 78, dt: 252 };   // dt=门洞上沿:压在所有人头顶之上,不遮脸
   }
   function tabDraw() {
     if (S.data.scene === 'tear') return tearDraw();
     if (S.data.scene === 'tear3') return tear3Draw();
     var F = S.flags, A = tabLayout(), sc = w.MP_WINDOW.scene(0); if (!sc) return; vigN = 0;
-    var gIn = !F.split, lIn = !F.knifeL;                       // 朱塞佩/路易吉还在不在包厢里
+    var gIn = !F.split, lIn = !F.outL;                         // 朱塞佩/路易吉还在不在包厢里
+    /* 路易吉的刀:法医那件凭据丢上来以前刀上带血;丢上来以后整把刀从画上消失(用户 2026-12-21)。朱塞佩腰间的钱袋:账本丢上来以前沾着血 */
+    var kBlood = '<g fill="#b01818"><path d="M32 -5 L58 0 L32 5 Z"/><circle cx="44" cy="12" r="3.5"/><circle cx="53" cy="20" r="2.5"/></g>';
+    var knifeDown = function (x, y, k) { return '<g transform="translate(' + x + ' ' + y + ') rotate(84) scale(' + k + ')"><path fill="#5a3418" stroke="#1a1014" stroke-width="2" d="M-14 -7 H10 V7 H-14 Z"/><path d="M-10 -7 V7 M6 -7 V7" stroke="#c9a548" stroke-width="3"/><path fill="#dfe4ea" stroke="#1a1014" stroke-width="2" d="M10 -7 L52 0 L10 7 Z"/>' + kBlood + '</g>'; };
+    var purse = '<g transform="translate(66 176) scale(.55)"><path d="M30 44 H66 L60 56 Q92 78 76 112 H20 Q4 78 36 56 Z" fill="#8a6a44" stroke="#2a1a10" stroke-width="4"/><path d="M30 44 H66 L60 56 H36 Z" fill="#5a4028"/><path d="M36 56 H60" stroke="#c9a548" stroke-width="6"/><path d="M48 20 V44" stroke="#2a1a10" stroke-width="5"/>' +
+      (F.m_money ? '' : '<g fill="#b01818"><path d="M34 66 q12 16 0 28 q-12 -12 0 -28z"/><circle cx="60" cy="90" r="9"/><circle cx="46" cy="104" r="6"/><path d="M40 114 q6 16 0 26 q-6 -10 0 -26z"/></g>') + '</g>';
     var h = '<svg class="wp-tab" viewBox="0 0 ' + TW + ' ' + TH + '" preserveAspectRatio="none">' +
       '<defs><linearGradient id="tbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(58,34,22,0)"/><stop offset=".2" stop-color="rgba(58,34,22,.82)"/><stop offset="1" stop-color="rgba(40,22,14,.96)"/></linearGradient>' +
       '<linearGradient id="tbCor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(96,62,36,0)"/><stop offset=".16" stop-color="#6e4728"/><stop offset="1" stop-color="#4c2e18"/></linearGradient>' +
@@ -318,10 +316,10 @@
     var at = function (cx, flip, inner, out, lean) { var k = out ? 1.04 : .93, foot = out ? 574 : 548; return '<g transform="translate(' + cx + ' ' + foot + ')' + (lean ? ' rotate(' + lean + ')' : '') + ' scale(' + (flip ? -k : k) + ' ' + k + ') translate(-60 -300)">' + inner + '</g>'; };
     /* —— 包厢里的人:诺塔总在(被攻击的样子:身子往后仰,眼睛睁着);朱塞佩在他身后制着他、路易吉举刀刺他的胸口;最后是两个黑影 —— */
     if (F.__all) h += '<g opacity=".96">' + cloak(NX + 34, 342, 2.6) + cloak(NX - 44, 348, 2.5) + '</g>';
-    if (gIn) h += at(GX, true, person('giuseppe', 'hold', true));
+    if (gIn) h += at(GX, true, person('giuseppe', 'hold', true) + purse);
     h += at(NX, false, person('nota', gIn || F.__all ? 'pinned' : 'stand'), false, 9);
     if (gIn) h += at(GX, true, armsOf('giuseppe', 'hold'));                                   // 他的两只手盖在诺塔身上
-    if (lIn) h += at(LX, false, person('luigi', 'stab'));
+    if (lIn) h += F.knifeL ? at(LX, false, person('luigi', 'stand')) : at(LX, false, person('luigi', 'stab') + '<g transform="translate(160 122)">' + kBlood + '</g>');
     /* —— 中间那一层:包厢的门(过道一侧的板壁)。它一出现,还在门里的人只能从门洞里看见,被还了清白的人站在门外 —— */
     if (A.wall) {
       h += '<path fill-rule="evenodd" fill="url(#tbCor)" d="M0 232 H' + TW + ' V562 H0 Z M' + A.dl + ' ' + A.dt + ' H' + A.dr + ' V562 H' + A.dl + ' Z"/>' +
@@ -332,30 +330,25 @@
         '<path d="M0 316 H' + (A.dl - 160) + ' M' + (A.dr + 16) + ' 316 H' + TW + '" stroke="#c9a548" stroke-width="4" opacity=".55"/>' +
         '<rect x="0" y="558" width="' + A.dl + '" height="52" fill="#3a2a20"/><rect x="' + A.dr + '" y="558" width="' + (TW - A.dr) + '" height="52" fill="#3a2a20"/><path d="M0 558 H' + A.dl + ' M' + A.dr + ' 558 H' + TW + '" stroke="#1c120a" stroke-width="5"/>';
       /* 门外的人:左右没动,只是往前站到了过道上 */
-      if (!gIn) h += at(GX, true, person('giuseppe', 'stand'), true);
-      if (!lIn) h += at(LX, false, person('luigi', 'stand'), true) + '<g transform="translate(' + (LX + 42) + ' 478) rotate(84)"><path fill="#5a3418" stroke="#1a1014" stroke-width="2" d="M-14 -7 H10 V7 H-14 Z"/><path d="M-10 -7 V7 M6 -7 V7" stroke="#c9a548" stroke-width="3"/><path fill="#dfe4ea" stroke="#1a1014" stroke-width="2" d="M10 -7 L52 0 L10 7 Z"/></g>';
+      if (!gIn) h += at(GX, true, person('giuseppe', 'stand') + purse, true);
+      if (!lIn) h += at(LX, false, person('luigi', 'stand'), true) + (F.knifeL ? '' : knifeDown(LX + 42, 478, 1));
     }
-    /* —— 气泡和里面的画:被还了清白的那一幅淡成一个空框,别的不动,也不添新的 —— */
-    A.bub.forEach(function (b) { h += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="60" fill="rgba(236,232,244,.5)" stroke="rgba(255,255,255,.9)" stroke-width="4"/>'; });
-    h += '<g fill="rgba(236,232,244,.62)" stroke="rgba(255,255,255,.8)" stroke-width="2">' + (A.noL ? '' : '<circle cx="' + (LX - 14) + '" cy="262" r="13"/><circle cx="' + (LX - 4) + '" cy="280" r="8"/>') + '<circle cx="' + (GX + 14) + '" cy="262" r="13"/><circle cx="' + (GX + 4) + '" cy="280" r="8"/></g>';
-    var V = S.van || (S.van = {}), VT = S.vanT || (S.vanT = {}), S0 = S;
-    var gone = function (x, key) {
-      if (V[key]) return '';                                                    // 已经演过「变空」:不再留空框
-      if (!VT[key]) VT[key] = setTimeout(function () { if (S !== S0) return; V[key] = true; tabDraw(); }, 3200);   // 空框先亮出来(叠化 1.8 秒 + 停一拍),再整个消失
-      return '<rect x="' + x + '" y="62" width="' + A.iw + '" height="' + (A.iw * .75) + '" rx="14" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="10 9"/>';
-    };
-    h += (F.knifeL ? gone(A.kL, 'knifeL') : vig(A.kL, A.iw, VIG.knife('#5c4a36', false)));
-    h += A.cut ? vig(A.nG, A.iw, VIG.nota(!F.m_nota, F.m_money ? 'clean' : 'blood')) : vig(A.nL, A.iw, VIG.nota(true, 'blood'));   // 朱塞佩这一幅:脸和钱袋在同一格里,各由一件凭据去改
-    h += F.m_knife ? gone(A.kG, 'm_knife') : vig(A.kG, A.iw, VIG.knife('#28334f', true));
     var lab = function (t, x) { return '<text x="' + x + '" y="604" text-anchor="middle" font-size="21" font-family="Songti SC,STSong,serif" fill="#f6ecd2" stroke="#1a0e0a" stroke-width="4" paint-order="stroke">' + t + '</text>'; };
     h += lab('路易吉', LX) + lab('诺塔', NX - 2) + lab('朱塞佩', GX + 20) + '</svg>';
-    /* 靶子(盖在画布上的透明块):气泡里朱塞佩那两幅、路易吉手里的刀、三个人 */
-    var vh = A.iw * .75, R = { m_nota: [A.nG, 62, A.iw, vh],
-      luigi: [LX - 60, 270, 120, 300], giuseppe: [GX - 24, 270, 100, 300], nota: [NX - 52, 270, 92, 290], knifeL: lIn ? [LX + 78, 368, 130, 56] : [LX + 16, 448, 70, 80] };
-    if (!V.m_knife) R.m_knife = [A.kG, 62, A.iw, vh];                           // 那一幅消失以后，那里就不再是靶子
+    /* 靶子(盖在画布上的透明块):三个人,再加路易吉的刀、朱塞佩的钱袋(后铺的在上面,所以刀和钱袋压在人身上) */
+    var R = { luigi: [LX - 60, 270, 120, 300], giuseppe: [GX - 24, 270, 100, 300], nota: [NX - 52, 270, 92, 290],
+      purse: gIn ? [GX - 62, 446, 64, 56] : [GX - 66, 462, 66, 58] };
+    if (!F.knifeL) R.knifeL = lIn ? [LX + 78, 368, 130, 56] : [LX + 16, 452, 66, 104];
     tabCommit(sc, h, R);
   }
   /* 换画面不硬切:新的一层叠在上面,用 1.8 秒慢慢显出来,显完再把旧的一层淡掉;再按 R 重铺靶子(后铺的在上面) */
+  /* 鼠标停在靶子上时说的话:这个人/这件东西眼下在画里是什么情形(spots[id].before/after;alt=还没驳倒、但别处已经变了时的说法) */
+  function spotState(id) {
+    var sp = S.data.spots[id] || {}, F = S.flags, done = sp.on === 'all' ? F.__all : F[sp.on];
+    if (done) return L(sp.after) || '';
+    if (sp.alt && F[sp.alt.flag]) return L(sp.alt.text) || '';
+    return L(sp.before) || '';
+  }
   function tabCommit(sc, h, R, big) {
     var olds = [].slice.call(sc.querySelectorAll('.wp-tab')), box = document.createElement('div'); box.innerHTML = h; var nu = box.firstChild;
     if (!olds.length) sc.appendChild(nu);
@@ -365,7 +358,7 @@
     }
     S.zones.forEach(function (z) { z.remove(); }); S.zones = [];
     Object.keys(R).forEach(function (id) {
-      var z = document.createElement('div'); z.className = 'wp-spot' + (big && big[id] ? ' big' : ''); z.dataset.s = id; z.dataset.n = L((S.data.spots[id] || {}).name); z._r = R[id];
+      var z = document.createElement('div'); z.className = 'wp-spot' + (big && big[id] ? ' big' : ''); z.dataset.s = id; z.dataset.n = L((S.data.spots[id] || {}).name); z.dataset.d = spotState(id); z._r = R[id];
       S.ui.insertBefore(z, S.ui.querySelector('.wp-tray')); S.zones.push(z);
     });
     tabFit();
@@ -389,6 +382,7 @@
     lamarca: { coat: '#6f6a62', dark: '#4c4842', leg: '#3c3a38', hair: '#4a3626', specs: 1 },
     fontana: { coat: '#3c3430', dark: '#26201c', leg: '#2e2a2a', hair: '#2a2018', cap: 1, stub: 1 },
     nota: { coat: '#1c1c24', dark: '#121218', leg: '#2a2a34', hair: '#b9b4ac', must: '#c9c4bc', big: 1 },
+    bellini: { coat: '#6a5438', dark: '#48382a', leg: '#3a322c', hair: '#3a2a1c', must: '#3a2a1c' },   // 宗四:借款人贝利尼(活人的样子;查出他早死了以后换成墓碑,见 pieces.turn)
     deli: { coat: '#5a4630', dark: '#3c2e1e', leg: '#3a3026', hair: '#2a2018', must: '#2a2018', big: 1, cap: 1 },
     poor: { coat: '#6a6258', dark: '#4a443c', leg: '#4a4640', hair: '#5a5048', stub: 1, cap: 1 },
     herd: { coat: '#6a6258', dark: '#4a443c', leg: '#4a4640', hair: '#5a5048', stub: 1, cap: 1, blind: 1 },   // 宗三右幅倒地的人:左眼是白的
@@ -551,7 +545,7 @@
   /* ---------- 宗三(scene:'tear3'):小报《街巷闲谈》笔下的诺塔。三幅画,一幅只讲一件事;凭据丢到哪一幅,那一幅就照文书改过来(整幅换,不再撕口) ----------
      用户 2026-12-04 定的画法:
      左幅·救济款:一条岔路通两头,一头福瑞医院、一头贴着封条的施粮点,两处上方各有日期,粮车走在去医院的路上。
-       改后:多出诺塔府,府里一辆粮车送到施粮点,施粮点开了门(一月十五日);岔路口多出蒙塔尼奥拉庄园,去医院那辆车上装的是从庄园追回来的钱(二月一日)。
+       改后:多出诺塔府,府里一辆粮车送到施粮点,施粮点开了门(一月十五日);岔路口多出拉蒙塔尼奥庄园,去医院那辆车上装的是从庄园追回来的钱(二月一日)。
      中幅·德利西:诺塔庄园门开着,诺塔同德利西在门前握手。改后:门关了,诺塔不在,德利西几个人抱着头逃,后面一伙黑衣人在追。
      右幅·结案:农民打扮的人倒在血泊里(一只眼是白的),持枪的人站在旁边。改后:持枪的人不见了,倒地的人占了画面正中,伸开的右臂上没有枪伤,天上一只羊头的影子。 */
   function tear3Draw() {
@@ -581,12 +575,12 @@
     var a = back(0, 't3SkyA', '#6c665c', 190);
     a += road('M265 470 V400 L120 290 V262') + road('M265 400 L410 290 V262');
     if (F.bowl) a += road('M92 470 Q40 380 96 300');
-    a += house(40, 140, 160, 122, '#8a7a62', '#6a5a46', F.bowl ? 'open' : 'seal') + tag(120, 150, '施粮点') + tag(120, 46, F.bowl ? '一月十五日' : '十二月', true);
+    a += house(40, 140, 160, 122, '#8a7a62', '#6a5a46', F.bowl ? 'open' : 'seal') + tag(120, 150, '施粮点') + tag(120, 14, F.bowl ? '一八七四年' : '一八七三年', true) + tag(120, 46, F.bowl ? '一月十五日复发' : '十二月停发', true);   // 年份写明(用户 2026-12-21:日期交代不清)
     if (F.bowl) a += '<g fill="#c98a3c" stroke="#5a3a14" stroke-width="1.5"><ellipse cx="110" cy="252" rx="9" ry="5.5"/><ellipse cx="128" cy="252" rx="9" ry="5.5"/><ellipse cx="119" cy="243" rx="9" ry="5.5"/></g>';
-    a += house(322, 130, 180, 132, '#b9ad98', '#8a7c68', 'dark') + tag(412, 140, '福瑞医院') + tag(412, 40, '二月一日', true);
+    a += house(322, 130, 180, 132, '#b9ad98', '#8a7c68', 'dark') + tag(412, 140, '福瑞医院') + tag(412, 12, '一八七四年', true) + tag(412, 44, '二月一日拨款', true);
     a += cart(346, 362, .62, F.bowl ? 'money' : 'grain');
     if (F.bowl) a += house(36, 456, 112, 62, '#5a4e58', '#3a3040', 'dark') + tag(92, 524, '诺塔侯爵府') + cart(74, 392, .56, 'grain') +
-      house(204, 456, 122, 62, '#7a6a4a', '#5a4a30', 'dark') + tag(265, 524, '蒙塔尼奥拉庄园');
+      house(204, 456, 122, 62, '#7a6a4a', '#5a4a30', 'dark') + tag(265, 524, '拉蒙塔尼奥庄园');
     /* —— 中幅:诺塔庄园的大门 —— */
     var b = back(1, 't3SkyB', '#201c26', 416);
     b += '<path d="M530 416 V220 H1050 V416 Z" fill="#3a3644" stroke="#0e0c12" stroke-width="4"/><path d="M530 220 H1050" stroke="#55506a" stroke-width="10"/>' +
@@ -620,6 +614,23 @@
     for (var i = S.zones.length - 1; i >= 0; i--) { var r = S.zones[i].getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return S.zones[i]; }
     return null;
   }
+  /* 进度进存档(opts.save 由引擎给,写到这一宗的存档里):手里的凭据、图上已经改掉的几处、各格摆了什么。刷新/退出后回来接着演 */
+  function keep() {
+    if (!S || !S.opts.save) return; var f = {}; Object.keys(S.flags).forEach(function (k) { if (k !== '__all' && S.flags[k]) f[k] = 1; });
+    try { S.opts.save({ have: S.have.slice(), flags: f, panes: S.panes.map(function (p) { return { time: p.time || null, items: p.items.slice(), done: !!p.done }; }) }); } catch (e) {}
+  }
+  /* 大图:凭据都用完了。最后一件凭据的说明先留着,玩家点「继续」才往下(同窗格版,用户 2026-12-20:说明没看完就被换掉):
+     第一下=画面收尾(黑影浮出)+ auto 那句话;第二下=进收场词。没有 auto 的直接进收场词。 */
+  function tabFinale() {
+    S.fin = true; closeDoc(); S.ui.classList.add('finale'); S.ui.querySelector('.wp-top').classList.add('end');
+    var nb = S.ui.querySelector('.wp-next'), au = L(alt(S.data.auto));
+    nb.textContent = '继续'; nb.classList.add('on');
+    nb.onclick = function () {
+      if (!S) return; S.flags.__all = true; tabDraw();
+      if (!au) { endLines(0); return; }
+      say(au); sfx('pageTurn'); nb.onclick = function () { endLines(0); };
+    };
+  }
   function toss(spotId, id) {
     if (!S || S.fin) return;
     if (!id) { say('先从下面拿一张凭据，再点图上它说的那个地方。'); return; }
@@ -630,14 +641,8 @@
       S.zones.forEach(function (z) { if (z.dataset.s === spotId) { z.classList.remove('shake'); void z.offsetWidth; z.classList.add('shake'); } });
       return;
     }
-    S.flags[st.flag] = true; S.have.splice(S.have.indexOf(id), 1); sfx('ting'); tabDraw(); drawTray(); hotDocs(); say(L(st.cap));
-    if (liveSteps().every(function (x) { return S.flags[x.flag]; })) {
-      S.fin = true; closeDoc();
-      S.timer = setTimeout(function () {
-        if (!S) return; S.flags.__all = true; tabDraw(); S.ui.classList.add('finale'); S.ui.querySelector('.wp-top').classList.add('end'); say(L(alt(S.data.auto))); sfx('pageTurn');
-        S.timer = setTimeout(function () { if (S) endLines(0); }, S.data.auto ? 5200 : 0);
-      }, 4200);
-    }
+    S.flags[st.flag] = true; S.have.splice(S.have.indexOf(id), 1); sfx('ting'); tabDraw(); drawTray(); hotDocs(); say(L(st.cap)); keep();
+    if (liveSteps().every(function (x) { return S.flags[x.flag]; })) tabFinale();
   }
 
   /* ---------- 窗格 ---------- */
@@ -671,8 +676,9 @@
     if (p.done || (def.time && !p.time) || p.items.some(function (x) { return !x; })) return;
     var ok = (!def.time || p.time === def.time) && def.items.every(function (id) { return p.items.indexOf(id) >= 0; });
     if (ok) {
-      p.done = true; drawPane(i); sfx('ting'); say(L(def.cap)); hotDocs();
-      if (S.panes.every(function (x) { return x.done; })) setTimeout(finale, 2600);
+      p.done = true; if (def.sets && !S.flags[def.sets]) { S.flags[def.sets] = true; S.panes.forEach(function (x, n) { if (n !== i) drawPane(n); }); drawTray(); }
+      drawPane(i); sfx('ting'); say(L(def.cap)); hotDocs();
+      if (S.panes.every(function (x) { return x.done; })) setTimeout(finale, 1500);
       return;
     }
     var note = L(S.data.wrong);
@@ -692,12 +698,12 @@
       var at = p.items.indexOf(id);
       if (at < 0) { half = Math.max(0, Math.min(p.items.length - 1, half | 0)); at = !p.items[half] ? half : p.items.indexOf(null); if (at < 0) at = half; p.items[at] = id; }
     }
-    sfx('drop'); drawPane(i); check(i); return true;
+    sfx('drop'); drawPane(i); check(i); keep(); return true;
   }
   function takeOut(i, what) {
     var p = S.panes[i]; if (!p || p.done) return;
     if (what === 'time') p.time = null; else p.items[what] = null;
-    sfx('pickup'); drawPane(i);
+    sfx('pickup'); drawPane(i); keep();
   }
 
   /* ---------- 托盘 ---------- */
@@ -745,12 +751,10 @@
   function finale() {
     if (!S || S.fin) return; S.fin = true; closeDoc();
     S.ui.classList.add('finale'); S.ui.querySelector('.wp-top').classList.add('end');
-    var n = S.data.panes.length, i = -1;
-    (function step() {
-      if (!S) return; i++;
-      if (i < n) { spot([i]); say(L(S.data.panes[i].cap)); sfx('pageTurn'); S.timer = setTimeout(step, 3400); return; }
-      endLines(0);
-    })();
+    /* 最后摆对的那一格的图注先留着,玩家看完点「继续」直接进收场词。
+       原先这里还会从第一格起把六句图注再播一遍,和摆对时蹦出的是同一句话,用户 2026-12-20 定去掉。 */
+    var btn = S.ui.querySelector('.wp-next');
+    btn.textContent = '继续'; btn.classList.add('on'); btn.onclick = function () { endLines(0); };
   }
   function endLines(k) {
     var end = (S.data.end || []).filter(fits), btn = S.ui.querySelector('.wp-next');
@@ -889,7 +893,27 @@
     canvas.appendChild(ui); canvas.classList.add('wp-on');
     if (opts.have) ui.classList.add('nodocs');   // 东西已经在壁炉里烧出来了:窗下只放它们,不再翻摘抄条
     S = { data: data, opts: opts, off: opts.off || [], ui: ui, canvas: canvas, zones: [], have: (opts.have || []).slice(), sel: null, fin: false, tab: TABM, flags: {},
-      panes: (data.panes || []).map(function (d) { return d.given ? { time: d.time, items: d.items.slice(), done: true } : { time: null, items: d.items.map(function () { return null; }), done: false }; }) };
+      panes: (data.panes || []).map(function (d) { return d.given ? { time: d.time, items: d.items.slice(), done: true } : { time: data.timeGiven ? (d.time || null) : null, items: d.items.map(function () { return null; }), done: false }; }) };   // timeGiven:款项/钟点一开始就印在格子里,不用玩家摆(宗四,用户 2026-12-20)
+    if (data.timeGiven) ui.classList.add('time-given');
+    /* 接着上回演(opts.saved=上回存下的进度):凭据、图上改掉的几处、各格摆的东西照原样放回去;摆对过的格子重新核一遍才算数 */
+    var sv = opts.saved;
+    if (sv) {
+      if (sv.have) S.have = sv.have.filter(function (id, n, a) { return data.pieces[id] && S.off.indexOf(id) < 0 && a.indexOf(id) === n; });
+      if (TABM && sv.flags) (data.steps || []).forEach(function (st) { if (sv.flags[st.flag] && S.off.indexOf(st.piece) < 0) S.flags[st.flag] = true; });
+      if (!TABM && sv.panes && sv.panes.length === S.panes.length) sv.panes.forEach(function (p, i) {
+        var d = data.panes[i]; if (d.given || !p || !p.items || p.items.length !== d.items.length) return;
+        var q = { time: data.timeGiven ? (d.time || null) : (data.pieces[p.time] ? p.time : null), items: p.items.map(function (x) { return x && data.pieces[x] ? x : null; }), done: false };
+        q.done = !!p.done && (!d.time || q.time === d.time) && d.items.every(function (id) { return q.items.indexOf(id) >= 0; });
+        S.panes[i] = q;
+      });
+      if (!TABM) (data.panes || []).forEach(function (d, i) { if (d.sets && S.panes[i].done) S.flags[d.sets] = true; });
+      /* 存档是旧版戏留下的(这出戏后来换过人/凭据):窗台上本该有、存档里却没有的补回来(大图里已经用掉的不补) */
+      if (sv.have && opts.have) (data.picks || []).forEach(function (k) {
+        if (!data.pieces[k.piece] || S.off.indexOf(k.piece) >= 0 || S.have.indexOf(k.piece) >= 0) return;
+        if (TABM && (data.steps || []).some(function (st) { return st.piece === k.piece && S.flags[st.flag]; })) return;
+        S.have.push(k.piece);
+      });
+    }
     ui.querySelector('.wp-ask').textContent = L(data.ask); say(L(data.intro || data.tip));
     var docs = ui.querySelector('.wp-docs');
     data.docs.forEach(function (d) { if (!data.picks.some(function (k) { return k.doc === d.id; })) return;   // 只有收来的摘抄条(有东西可提炼的那几份)
@@ -917,7 +941,7 @@
       if (S.afterPaper) { if (t.classList.contains('wp-shut')) { var ap = S.afterPaper; S.afterPaper = null; ap(); } return; }
       if (t.classList.contains('wp-shut') || t.classList.contains('wp-read')) { closeDoc(); return; }
       var pk = t.closest('.wp-pick');
-      if (pk) { if (!pk.classList.contains('got')) { pk.classList.add('got'); if (S.have.indexOf(pk.dataset.p) < 0) S.have.push(pk.dataset.p); sfx('penMark'); drawTray(); } return; }
+      if (pk) { if (!pk.classList.contains('got')) { pk.classList.add('got'); if (S.have.indexOf(pk.dataset.p) < 0) S.have.push(pk.dataset.p); sfx('penMark'); drawTray(); keep(); } return; }
       if (S.fin) return;
       var d = t.closest('[data-d]'); if (d) { openDoc(d.dataset.d); return; }
       if (S.tab) { var sp = t.closest('.wp-spot'); if (sp) { var sid = S.sel; toss(sp.dataset.s, sid); } return; }
@@ -926,11 +950,15 @@
       var half = +((t.closest('.wp-slot') || t).dataset.s || 0), isTime = t.classList.contains('wp-time');
       if (p.done) { if (S.sel && S.data.panes[i].open && half >= p.items.length) { var sid = S.sel; S.sel = null; place(i, sid, half); drawTray(); } else say(L(S.data.panes[i].cap)); return; }
       if (S.sel) { var id = S.sel; S.sel = null; place(i, id, half); drawTray(); }
-      else if (isTime && p.time) takeOut(i, 'time');
+      else if (isTime && p.time && !S.data.timeGiven) takeOut(i, 'time');
       else if (t.classList.contains('wp-slot') && p.items[half]) takeOut(i, half);
     });
     if (opts.have) ui.style.transition = 'none';   // 镜头转过来时,词已经在窗下了
     void ui.offsetWidth; ui.classList.add('in');
+    keep();
+    if (sv) {   // 上回已经全摆对了、只差看收场:直接停在「继续」
+      if (TABM ? liveSteps().length && liveSteps().every(function (x) { return S.flags[x.flag]; }) : S.panes.length && S.panes.every(function (x) { return x.done; })) { if (TABM) tabFinale(); else finale(); }
+    }
   }
   function stop() {
     if (!S) return; var s = S; S = null; clearTimeout(s.timer);

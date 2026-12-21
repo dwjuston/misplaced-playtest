@@ -68,7 +68,7 @@
   }
   function refresh() { draw(); photo(); [].forEach.call(document.querySelectorAll('img.hp-img'), function (im) { if (im.getAttribute('src') !== url) im.src = url; }); [].forEach.call(document.querySelectorAll('img.hp-photo'), function (im) { if (im.getAttribute('src') !== purl) im.src = purl; }); }
   window.MP_HUNT = {
-    CAP: '蒙塔尼奥拉庄园秋猎。前排左起：韦尔杜拉公爵、帕里佐罗议员、丰塔纳先生、安福西先生。',
+    CAP: '拉蒙塔尼奥庄园秋猎。前排左起：韦尔杜拉公爵、帕里佐罗议员、丰塔纳先生、安福西先生。',
     setFace: function (cv) { if (face || !cv) return; face = cv; refresh(); },
     hasFace: function () { return !!face; },
     url: function () { if (!url) draw(); return url; },

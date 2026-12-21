@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/i18n-fonts.css?v=f180">
 <title>错置 — 卷宗归档</title>
 <style>
-@font-face{ font-family:"LongCang"; src:url("assets/LongCang-subset.woff2?v=f222") format("woff2"); font-display:swap; }
+@font-face{ font-family:"LongCang"; src:url("assets/LongCang-subset.woff2?v=f225") format("woff2"); font-display:swap; }
 
 @font-face{ font-family:"ZhaohuaTitle"; src:url("assets/ZhaohuaTitleA-subset.woff2?v=f222") format("woff2"); font-weight:700; font-display:swap; }
 
@@ -972,6 +972,8 @@ body,#canvas{font-family:var(--fam-ui);}
   #qBook .qb-in::-webkit-scrollbar{ display:none; }
   #d2Letter.book .rs-report{ padding-left:30px; padding-right:58px; }
   #d2Letter .rs-notray .rs-src{ display:none; }
+  #d2Letter .rs-notray.rs-stick .rs-ft{ display:none; }   /* 开卷那封信(宗五)也一样:不设词条区和按钮 */
+  #d2Letter:not(.book):not(.rest) .rs-notray .rs-report{ flex:1; }
   #d2Letter.rest .rs-notray .rs-ft{ display:none; }   /* 复原信卷也不设词条区和按钮:黄签贴对了自己化成字 */   /* 不设词条区:信纸占满左页 */
   #d2Letter.book .rs-notray .rs-report{ flex:1; }
   #d2Letter.book .rs-line{ font-size:var(--rf,26px); }
@@ -991,7 +993,16 @@ body,#canvas{font-family:var(--fam-ui);}
   .hp-photo{ float:right; width:92px; height:118px; margin:2px 0 6px 10px; border:1px solid #2b211a; background:#d8ccb1; }
   .blot{ display:inline-block; width:5.5em; height:1em; vertical-align:-.15em; background:radial-gradient(ellipse at 30% 50%,#3a2d22 0,#5b4937 45%,rgba(120,100,80,.25) 75%,transparent 100%); filter:blur(.6px); }
   #qBook .qb-front{ margin-top:280px; text-align:center; font-size:30px; letter-spacing:.5em; color:#7a5520; }
-  #qBook .qb-rep{ background:linear-gradient(180deg,#faf4e2,#f1e6c8); margin:-10px -18px 0; padding:20px 24px 18px; box-shadow:0 3px 10px rgba(60,40,15,.35); transform:rotate(-.5deg); }
+  #qBook .qb-rep{ background:linear-gradient(180deg,#faf4e2,#f1e6c8); margin:-10px -18px 0; padding:20px 24px 18px; box-shadow:0 3px 10px rgba(60,40,15,.35); }   /* 正着贴:原先歪半度,信一长(宗五那封)下边就斜出去好几个像素(用户 2026-12-21) */
+  /* 贴着的信不止一张(随信的图、附页):翻的是这封信,不是本子(用户 2026-12-20)。纸的右下/左下各一只小折角;后面还有纸时底下露一道边 */
+  #qBook .qb-sheet{ position:relative; }
+  #qBook .qb-rep.cont .f-encl-k{ display:none; }   /* 附页接上一张的:不再盖「附」字章 */
+  #qBook .qb-sheet.multi{ padding-bottom:44px; }   /* 折角底下留白,不压着末行字 */
+  #qBook .qb-sheet.more{ box-shadow:0 3px 10px rgba(60,40,15,.35), 5px 5px 0 -1px #efe3c4, 6px 6px 5px rgba(60,40,15,.3); }
+  #qBook .qb-lf{ position:absolute; bottom:0; width:38px; height:38px; cursor:url("assets/cursor-point.png") 14 4,pointer; transition:transform .15s ease; }
+  #qBook .qb-lf.n{ right:0; background:linear-gradient(to bottom right,transparent 0 49%,#8a7040 49% 53%,#d8c79a 53% 100%); filter:drop-shadow(-2px -2px 2px rgba(60,40,15,.3)); transform-origin:100% 100%; }
+  #qBook .qb-lf.p{ left:0; background:linear-gradient(to bottom left,transparent 0 49%,#8a7040 49% 53%,#d8c79a 53% 100%); filter:drop-shadow(2px -2px 2px rgba(60,40,15,.3)); transform-origin:0 100%; }
+  #qBook .qb-lf:hover{ transform:scale(1.18); }
   /* 同一件事的后话贴在前一封底下:第二张纸条错开一点,看得出是后补上去的 */
   /* 同一页上的第二封:短信一封,不做成和上面一样的整幅——窄一圈、正着贴、留一道空当,
      一眼看出是后补上去的一小张,不是压在上面(用户 2026-12-18:「不至于叠着吧」) */
@@ -1193,6 +1204,18 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-pnote.done .d2-pnote-ft{ opacity:1; }
   @keyframes d2-pre-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,196,96,0); } 50%{ box-shadow:0 0 0 6px rgba(242,196,96,.55), 0 0 22px rgba(242,196,96,.6); } }
   #canvas.d2-pre-hot:not(.d2-up) .d2-look-tab{ animation:d2-pre-pulse 1.4s ease-in-out infinite; }
+  /* 宗五开场的眼神:桌面压暗,眼神蒙在上面,独白在下 */
+  #d2PreEye{ position:fixed; inset:0; z-index:300; background:#080604; opacity:0; transition:opacity .7s ease, background .8s ease; cursor:pointer; }   /* 桌面压黑(用户 2026-12-21 定);层级要高过推演(#mpTrial 115),推演是从眼神底下出来的 */
+  #d2PreEye.in{ opacity:1; }
+  #d2PreEye.under{ background:rgba(8,6,4,.3); }   /* 念完:黑底下换成法庭,黑先退开、法庭从眼神底下露出来,眼神最后淡掉 */
+  /* 眼神 21:9,左右两边同桌面(16:9)对齐,所以比桌面矮,上下各空出一条;独白排在下面那一条里。--cl/--ct/--cw/--ch=桌面在屏幕上的位置,JS 量 */
+  #d2PreEye .pe-eye{ position:absolute; left:var(--cl,0px); top:calc(var(--ct,0px) + var(--ch,100vh) / 2); width:var(--cw,100vw); aspect-ratio:21/9; transform:translateY(-50%); overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%); }
+  #d2PreEye .pe-eye img{ width:100%; height:100%; object-fit:cover; display:block; }
+  #d2PreEye .pe-sub{ position:absolute; left:var(--cl,0px); width:var(--cw,100vw); top:calc(var(--ct,0px) + var(--ch,100vh) * .881); height:calc(var(--ch,100vh) * .119); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#efe6d2; font-family:"Songti SC","STSong","Noto Serif SC",serif; font-size:calc(var(--cw,100vw) * .0165); letter-spacing:.12em; line-height:1.5; text-shadow:0 2px 10px #000,0 0 22px #000; }
+  #d2PreEye .pe-sub p{ margin:0; opacity:0; transform:translateY(8px); transition:opacity .6s ease, transform .6s ease; }
+  #d2PreEye .pe-sub p.show{ opacity:1; transform:none; }
   .d2-pre-gobtn{ display:none; position:absolute; left:50%; top:14px; transform:translateX(-50%); padding:10px 30px; border-radius:10px; z-index:58; cursor:pointer;
     background:rgba(42,26,16,.92); border:1px solid #9a7a3e; color:#f0e4c8; font-size:22px; letter-spacing:6px; animation:d2-pre-pulse 1.4s ease-in-out infinite; }
   #canvas.desk2.d2-up.d2-pre-go .d2-pre-gobtn{ display:block; }
@@ -2208,6 +2231,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* ====================== 卷二　新文书类型 ====================== */
   .file .f-salut{ font-family:var(--fam-ui); font-size:1.35em; line-height:1.25; letter-spacing:1px; color:var(--ink); }   /* 写在正文首段里的抬头（通知类）：与信件抬头(.f-title)同一字号 */
   .file p:has(> .f-salut){ text-indent:0; }
+  .file .f-body p.f-subh, .file p.f-subh{ text-indent:0; text-align:center; font-weight:700; letter-spacing:1px; margin:.9em 0 .45em; }   /* 报纸文内的小标题(paras 里带 h:1 的那一段) */
   .file .doc-kicker{ font-weight:400; font-size:15px; color:var(--ink); line-height:1.42; margin-bottom:9px; text-wrap:balance; }
   /* 登记表：按正式文书的范式写——标目领起一段，正文接在后头，首行缩进、段间留白，
      和信件/通告同一套段落样式（原来的阴影分区是整块容器，分页切不开）。 */
@@ -2680,30 +2704,30 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n.js?v=f332"></script>
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
-<script src="scripts/archive-vols.js?v=f367"></script>
-<script src="scripts/archive-vols-case2.js?v=f108"></script>
-<script src="scripts/archive-vols-case3.js?v=f181"></script>
-<script src="scripts/archive-vols-case4.js?v=f140"></script>
-<script src="scripts/archive-vols-case5.js?v=f108"></script>
-<script src="scripts/trial.js?v=f34"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
+<script src="scripts/archive-vols.js?v=f368"></script>
+<script src="scripts/archive-vols-case2.js?v=f118"></script>
+<script src="scripts/archive-vols-case3.js?v=f196"></script>
+<script src="scripts/archive-vols-case4.js?v=f152"></script>
+<script src="scripts/archive-vols-case5.js?v=f123"></script>
+<script src="scripts/trial.js?v=f39"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=22"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
-<script src="scripts/visit.js?v=14"></script>
-<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=78"></script><script src="scripts/window-line.js?v=1"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
-<script src="scripts/cipher-letter.js?v=7"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
+<script src="scripts/visit.js?v=18"></script>
+<script src="scripts/window-wall.js?v=6"></script><script src="scripts/window-play.js?v=93"></script><script src="scripts/window-line.js?v=2"></script><script src="scripts/case-passage.js?v=12"></script><!-- 来人(迪·普莱西进屋):门外脚步预告 + 问话 -->
+<script src="scripts/cipher-letter.js?v=9"></script><!-- 暗语信(宗五·金戒):打乱的词拼回六句,第三个字连成一列 -->
 <script src="scripts/archive-cases.js?v=f002"></script>
 <script src="scripts/sfx.js?v=f184"></script>
 <script src="scripts/sfx-samples.js?v=f186"></script>
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
-<script src="scripts/case-docs.js?v=50"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=153"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/case-docs.js?v=52"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
+<script src="scripts/event-book.js?v=184"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
 <script src="scripts/sketchbook.js?v=22"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
-<script src="scripts/sketch-map.js?v=33"></script>
-<script src="scripts/hunt-print.js?v=3"></script>
+<script src="scripts/sketch-map.js?v=34"></script>
+<script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f727"></script>
+<script src="scripts/archive-multi.js?v=f745"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

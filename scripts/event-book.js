@@ -133,7 +133,7 @@
     {k:'muni',name:'市政与救济',c:'#6a7a3e'},{k:'hosp',name:'医院与绑架',c:'#8a5a2a'},
     {k:'bank',name:'银行与利益',c:'#2f6a7a'},{k:'rail',name:'铁路与走私',c:'#6b4a7a'},
     {k:'gang',name:'维拉巴特帮',c:'#4a6a3a'},{k:'train',name:'列车谋杀',c:'#9a3a2a'},
-    {k:'archive',name:'档案室命案',c:'#7a4a5a'},{k:'loose',name:'未归类',c:'#6b6250'}   // 2026-12-15:原「审判·终审」一列(一直空着)让给各卷没用上的文书,只占最下面一格
+    {k:'archive',name:'档案室命案',c:'#7a4a5a'},{k:'loose',name:'未归类',c:'#6b6250'}   // 2026-12-15:原「审判·终审」一列(一直空着)让给各卷没用上的文书(2026-12-21 起按年份分进各行)
   ];
   /* 上墙模式的样式:把夹子那套规则里的 #eb-root 换成 .eb-wall 再出一份(年表、标识、筛选条长得一样),后面几行是板上的尺寸微调。 */
   CSS += CSS.replace(/#eb-root/g,'.eb-wall') + `
@@ -211,6 +211,76 @@
   .eb-wall.casel .eb-chip>svg{display:none}
   .eb-wall.casel .eb-chip:not(.file)>svg{display:block;position:absolute;left:0;bottom:0;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1.5px #3f2c17}
   `;
+
+  /* ====== 格架第二版(占位,用户 2026-12-21):书脊朝外、行列牌放大、格架上不挂头像、气道敞开放摆设 ====== */
+  CSS += `
+  .eb-wall.casel .eb-faces{display:none !important}
+  .eb-wall.casel .eb-no{display:none !important}
+  .eb-wall.casel .eb-th{width:152px;height:36px;line-height:36px;font-size:20px;letter-spacing:1px;border-radius:3px;color:#3a2408;background:linear-gradient(180deg,#ecd48c,#b98f38) !important;border-left:11px solid var(--tc,#6b6250);box-sizing:border-box;box-shadow:inset 0 0 0 1px rgba(60,36,8,.55),0 2px 3px rgba(0,0,0,.5)}
+  .eb-wall.casel .eb-rail b{display:block;min-width:100px;padding:7px 0 6px;font-size:23px;letter-spacing:1px;text-align:center;border-radius:3px;background:linear-gradient(180deg,#f6eed8,#dccb9f);box-shadow:inset 0 0 0 1px rgba(60,36,8,.5),0 2px 3px rgba(0,0,0,.5)}
+  .eb-wall.casel .eb-rail span{top:calc(50% + 21px);font-size:11px}
+  .eb-wall.casel .eb-cell.eb-cell-sp{flex-wrap:nowrap;align-items:flex-end;align-content:normal;justify-content:flex-start;gap:2px;padding:4px 14px 9px 24px}
+  .eb-wall.casel .eb-cell .eb-chip.eb-sp{flex:0 1 var(--sw,16px);min-width:8px;width:auto !important;height:var(--sh,76px) !important;background:var(--sc,#5a4630);border-radius:2px 2px 0 0;box-shadow:inset 2px 0 0 rgba(255,255,255,.14),inset -3px 0 0 rgba(0,0,0,.3);filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));overflow:visible}
+  .eb-wall.casel .eb-chip.eb-sp::before{content:"";position:absolute;left:2px;right:3px;top:13%;height:27%;background:var(--lc,#efe6cf);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+  .eb-wall.casel .eb-chip.eb-sp::after{content:"";position:absolute;left:0;right:0;bottom:11%;height:6px;border-top:2px solid rgba(226,196,108,.6);border-bottom:2px solid rgba(226,196,108,.6)}
+  .eb-wall.casel .eb-chip.eb-sp>svg{display:none !important}
+  .eb-wall.casel .eb-chip.eb-sp:hover{transform:translateY(-7px)}
+  .eb-wall.casel .eb-chip.eb-sp .eb-cnt{left:50%;right:auto;bottom:-7px;transform:translateX(-50%);min-width:13px;height:13px;font-size:9px}
+  .eb-wall.casel .eb-chip.eb-sp.eb-flash{animation:eb-want 1.1s ease-in-out 4;filter:brightness(1.3) drop-shadow(0 0 8px #ffd76a)}
+  /* 气道:不要门、不写字。三根铜管和底下接收柜的三根对齐,前面用隔板和摆设挡着 */
+  .d2-chase.eb-open{background:linear-gradient(90deg,#96321a,#a63a18 50%,#96321a);box-shadow:0 14px 30px rgba(0,0,0,.55)}
+  .d2-chase.eb-open::before,.d2-chase.eb-open::after,.d2-chase.eb-open .pl{display:none}
+  .d2-chase.eb-open .ch-top{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,#4a1c0d 0 5%,#a8482a 5% 12%,#5a2212 12% 17%,#93401f 17% 24%,#5a2212 24% 28%,#7a321a 28%);box-shadow:inset 0 -5px 0 #3a160b}
+  .d2-chase.eb-open .ch-in{position:absolute;left:23px;right:23px;bottom:0;background:linear-gradient(180deg,#2a1630,#1e1024)}
+  .d2-chase.eb-open .ch-sh{position:absolute;left:0;right:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,4,12,.6),rgba(8,4,12,.12) 40%,transparent)}
+  .d2-chase.eb-open .ch-bd{position:absolute;left:0;right:0;height:23px;background:linear-gradient(180deg,#d0652a 0 16%,#b93b14 16% 82%,#7a2a10);z-index:2}
+  .d2-chase.eb-open .ch-base{position:absolute;left:0;right:0;bottom:0;z-index:2;background:linear-gradient(180deg,#d0652a 0 12%,#a63a18 12% 60%,#7a2a10)}
+  .d2-chase.eb-open .ch-it{position:absolute;z-index:3;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+  .d2-chase.eb-open .ch-it svg{display:block;width:100%;height:100%;overflow:visible}
+  .d2-chase.eb-open .ch-it.hot{cursor:pointer;pointer-events:auto;transition:transform .2s ease}
+  .d2-chase.eb-open .ch-it.hot:hover{transform:translateY(-8px)}
+  .d2-chase.eb-open .ch-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;padding:5px 14px;border-radius:4px;font:700 22px/1.3 var(--fam-ui,"Songti SC",serif);color:#3a2408;background:#f0dcae;box-shadow:0 3px 6px rgba(0,0,0,.5);cursor:pointer;pointer-events:auto}
+  /* 人物志(占位):一本摊开的相册,一次只看一个人——左页相片和名字,右页名下文书;不滚动,翻页靠右边的色签和页角(用户 2026-12-21:「改成单页的形式，不要上下滚动，我们是一个拟物设计」) */
+  #eb-modal .eb-dv.eb-album{width:1040px;height:660px;max-width:none;flex:none;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:block;position:relative;transform-origin:50% 50%}
+  #eb-modal .eb-album .ab-cover{position:absolute;inset:0;border-radius:10px;background:#4a2a22;box-shadow:inset 0 0 0 3px #2f1812,inset 0 0 0 10px #5a342a,0 26px 60px rgba(0,0,0,.6)}
+  #eb-modal .eb-album .ab-pg{position:absolute;top:18px;bottom:18px;width:486px;box-sizing:border-box;background:#f1e7cf;color:#342a1e;font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif}
+  #eb-modal .eb-album .ab-l{left:24px;padding:0;overflow:hidden;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#f1e7cf 0 86%,#ddcfae)}
+  /* 左页:相片裁成竖椭圆(宽高 5:6,高 428=页高的三分之二强),像老相册纸板上开的椭圆窗;下面手写全名和一句简介 */
+  #eb-modal .eb-album .ab-ph{position:relative;width:356px;height:428px;margin:30px auto 0;border-radius:50%;overflow:hidden;background:#d9cba6;box-shadow:0 0 0 1px rgba(60,40,20,.55),0 0 0 7px #e9dcbd,0 0 0 8px rgba(60,40,20,.35)}
+  #eb-modal .eb-album .ab-ph img,#eb-modal .eb-album .ab-ph svg{display:block;width:100%;height:100%;object-fit:cover}
+  /* 个别人的取景单独调(用户 2026-12-21)。椭圆窗 356x428,相片按宽铺满是 356x475、上下各裁 23.5;下面直接写摆放后的尺寸和位置。
+     迪·普莱西:放大约 10%(1.1x1.02x0.98)、上移约 53;相片下边够不着的那几个像素用制服的颜色垫底。
+     莱昂:缩小 1%、下移 10 像素;相片文件上方和两侧补过底色(整张大了一成),所以这里的尺寸是 356x1.1x0.99。 */
+  #eb-modal .eb-album .ab-ph.p-officer{background:#1d1932}
+  #eb-modal .eb-album .ab-ph img.p-officer{position:absolute;left:-17.7px;top:-100px;width:391.5px;height:522.3px;max-width:none}
+  /* 莱奥波多:放大 1%、下移 10。帕里佐罗:缩小 1%、下移 10(两侧各缺不到 2 像素,用相片的底色垫) */
+  #eb-modal .eb-album .ab-ph img.p-leopoldo{position:absolute;left:-1.78px;top:-15.9px;width:359.56px;height:479.75px;max-width:none}
+  #eb-modal .eb-album .ab-ph.p-palizzolo{background:#2e3d34}
+  #eb-modal .eb-album .ab-ph img.p-palizzolo{position:absolute;left:1.78px;top:-11.1px;width:352.44px;height:470.25px;max-width:none}
+  #eb-modal .eb-album .ab-ph img.p-leon{position:absolute;left:-15.85px;top:-58.15px;width:387.7px;height:516.9px;max-width:none}
+  #eb-modal .eb-album .ab-ph::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 3px 10px rgba(30,18,8,.55);pointer-events:none}
+  #eb-modal .eb-album .ab-nm,#eb-modal .eb-album .ab-in{margin:0;padding:0 30px;text-align:center;font-family:"LongCang","Kaiti SC","STKaiti",serif;font-weight:400}
+  #eb-modal .eb-album .ab-nm{margin-top:26px;font-size:34px;line-height:1.2;white-space:nowrap;color:#2a2118}
+  #eb-modal .eb-album .ab-in{white-space:nowrap;letter-spacing:0;padding:0 14px;margin-top:12px;font-size:21px;line-height:1.4;color:#4a3e2e}
+  #eb-modal .eb-album .ab-l.ab-more{padding:44px 44px 34px 40px}
+  #eb-modal .eb-album .ab-r{right:44px;padding:44px 40px 34px 46px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#d8c9a6,#f1e7cf 12%)}
+  #eb-modal .eb-album .ab-hd{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(60,40,20,.55);font-size:19px;letter-spacing:3px;color:#6a5a44;display:flex;justify-content:space-between}
+  #eb-modal .eb-album .ab-ln{margin:0;height:40px;padding:0 2px;font-size:19px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px dotted rgba(106,90,68,.4);cursor:pointer}
+  #eb-modal .eb-album .ab-ln:hover{background:rgba(154,122,62,.16)}
+  #eb-modal .eb-album .ab-ln span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+  #eb-modal .eb-album .ab-ln em{font-style:normal;color:#6a5a44;white-space:nowrap;font-size:15px}
+  /* 素色纸签:一人一枚,粘在书页的上沿——压在封皮上面、被书页盖住下半截(不是贴在封皮外头);
+     左页一排、右页一排,中间订口那一段不放签。签上手写人名;翻到的那一枚和页面同色、高一点。 */
+  #eb-modal .eb-album .ab-tabs{position:absolute;top:-16px;height:40px;display:flex;align-items:flex-end;gap:4px}
+  #eb-modal .eb-album .ab-tabs.l{left:36px}
+  #eb-modal .eb-album .ab-tabs.r{left:540px}
+  #eb-modal .eb-album .ab-tab{box-sizing:border-box;height:34px;padding:6px 6px 0;border-radius:4px 4px 0 0;background:#d8caa6;box-shadow:inset 0 0 0 1px rgba(60,40,20,.35),0 -1px 3px rgba(0,0,0,.35);cursor:pointer;transition:height .15s;font-style:normal;font-family:"LongCang","Kaiti SC","STKaiti",serif;font-size:14px;line-height:1;color:#5a4a36;white-space:nowrap}
+  #eb-modal .eb-album .ab-tab.on{height:40px;background:#f1e7cf;color:#2a2118}
+  #eb-modal .eb-album .ab-turn{position:absolute;bottom:18px;width:64px;height:64px;cursor:pointer;z-index:2}
+  #eb-modal .eb-album .ab-turn.p{left:24px;background:linear-gradient(45deg,#c9b98f 0 50%,transparent 50%)}
+  #eb-modal .eb-album .ab-turn.n{right:44px;background:linear-gradient(-45deg,#c9b98f 0 50%,transparent 50%)}
+  #eb-modal .eb-album .ab-turn.off{display:none}
+  `;
   var HIDDEN='#8f8a80';
   /* hidden:true=未明牌,事件簿里先显「？」;宗五卷一缉捕归案后明牌显真名真色(c 即明牌后的颜色)。 */
   var PEOPLE={
@@ -223,7 +293,7 @@
   /* 动态解析人物:未明牌且尚未缉捕→显「？」+灰;否则真名真色。渲染处一律用它取代直接读 PEOPLE。 */
   /* 明牌时机(2026-11-22 定):丰塔纳、帕里佐罗——宗五的号外(两人落网)一登进事件簿就翻牌;菲利佩洛——要等他本人露面(庭审节点 reveal:'filipello')。
      旧规矩(宗五卷一封缄后)留作兜底。翻过的牌记在 localStorage,不会再盖回去。 */
-  var EXTRA_HEAD='【号外】“天鹅”走进警察局';
+  var EXTRA_HEAD='前市长遇害案嫌犯落网！竟有一名国会议员！', EXTRA_HEAD_OLD=['【号外】前市长遇害案嫌犯落网！竟有一名国会议员！','【号外】“天鹅”走进警察局','【号外】「天鹅」走进警察局　丰塔纳归案'];   // 2026-12-21 大标题加上丰塔纳;旧存档里登记的还是旧题
   function REVEAL_KEY(){ return 'missplaced_s'+ebSlot()+'_eb_reveal_v1'; }
   function revealedSet(){ try{ return JSON.parse(localStorage.getItem(REVEAL_KEY())||'[]')||[]; }catch(e){ return []; } }
   function revealPerson(id){ if(!id||!PEOPLE[id]) return; var a=revealedSet(); if(a.indexOf(id)>=0) return; a.push(id); try{ localStorage.setItem(REVEAL_KEY(),JSON.stringify(a)); }catch(e){} MX=null; if(els&&els.mx) rebuild(); }
@@ -231,7 +301,7 @@
     if(revealedSet().indexOf(id)>=0) return true;
     if(id==='filipello') return false;
     if(suspectsCaught()) return true;
-    try{ return deliveredDocs().some(function(d){ return d.head===EXTRA_HEAD; }); }catch(e){ return false; }
+    try{ return deliveredDocs().some(function(d){ return d.head===EXTRA_HEAD||EXTRA_HEAD_OLD.indexOf(d.head)>=0; }); }catch(e){ return false; }
   }
   function pget(id){ var p=id&&PEOPLE[id]; if(!p) return null; var h=!!p.hidden && !isRevealed(id); return {name:p.name, c:h?HIDDEN:p.c, hidden:h}; }
 
@@ -312,7 +382,7 @@
     '福瑞医院募捐告示': {t:'muni', y:'y1873', p:'nota'},            // 诺塔募捐就任之举
     '德利西致拉扎罗': {t:'gang', y:'y1873', p:null},                // 帮派头目德利西托人搭线市长→维拉巴特帮线(散件)
     /* 卷二 追回的钱(1873) */
-    '财政处收款凭单': {t:'muni', y:'y1874', p:'nota'},              // 诺塔自蒙塔尼奥拉追回救济款
+    '财政处收款凭单': {t:'muni', y:'y1874', p:'nota'},              // 诺塔自拉蒙塔尼奥追回救济款
     '拨款令': {t:'muni', y:'y1874', p:'nota'},                      // 诺塔把救济款转拨慈善医院
     '面包钱进了医院': {t:'muni', y:'y1874', p:'nota'},              // 揭诺塔把救济款挪进医院
     /* 卷三 新供货商(1874) */
@@ -336,7 +406,7 @@
     '【线人回信】被击毙的羊倌': {t:'hosp', y:'y1875', p:'leopoldo'},
     '【线人回信】三封来信的核实': {t:'muni', y:'y1875', p:'nota'},       // 卷五回信:逐条驳三名旧仆登报的来信
     '【线人回信】小粮车与一家三口': {t:'muni', y:'y1873', p:'nota'},     // 卷五宗末信回信①:童谣是真事+三名旧仆的来历
-    '【线人回信】天鹅印的归属': {t:'hosp', y:'y1875', p:null, pAfter:'palizzolo'},   // 2026-12-10 用户定:正文说「不能确定出自哪一户」→先当无头像散件,帕里佐罗明牌之后才归到他名下   // 回信②:天鹅纹=蒙塔尼奥拉庄园(帕里佐罗)
+    '【线人回信】天鹅印的归属': {t:'hosp', y:'y1875', p:null, pAfter:'palizzolo'},   // 2026-12-10 用户定:正文说「不能确定出自哪一户」→先当无头像散件,帕里佐罗明牌之后才归到他名下   // 回信②:天鹅纹=拉蒙塔尼奥庄园(帕里佐罗)
     /* 宗四 v5《授意的痕迹》——事件簿按 v5 五卷重排:卷一银行任命/卷二庄园复原图/卷三贝利尼核查/卷四丰塔纳行踪/卷五拉玛卡死因(NGI)。
        旧公开审计那套(延期交易核查/涂抹签名/匿名电报/韦尔杜拉经营/董事会聘函/拉玛卡遇害结报等)已随 v5 玩法去掉,不再入簿。 */
     /* 卷一 银行任命(2026-12-10 用户定:行改 1880——举荐 1879-01、致诺塔 1880-01-30、任命 1880-02-01,就近并一行):荐举+任命→诺塔头像;致诺塔=友人警示NGI放款隐患(非诺塔之举,散件) */
@@ -371,6 +441,7 @@
     '【调查报告】关于诺塔巴尔托洛家族金戒的核查': {t:'archive', y:'y1901', p:'nota'},
     '【讯问笔录】洛雷托·洛·莫纳科': {t:'gang', y:'y1901', p:null},   // 2026-12-10 自宗四卷四挪来:金戒是菲利佩洛从死者身上拿的
     '【号外】诺塔巴尔托洛之子遇害！': {t:'archive', y:'y1901', p:'leopoldo'},
+    '诺塔巴尔托洛之子遇害！': {t:'archive', y:'y1901', p:'leopoldo'},   // 2026-12-21 抬头去掉【号外】;上一行留给旧存档
     '【调查报告】档案室命案': {t:'archive', y:'y1901', p:null},
     '【补充讯问】辨认戒指的工作人员': {t:'archive', y:'y1901', p:null},
     '【证词】莱昂对袭击者的辨认': {t:'archive', y:'y1901', p:null},
@@ -386,6 +457,9 @@
     '【庭审记录】倒填的账簿': {t:'train', y:'trial', p:'fontana'},
     '【补充鉴定】两把刀': {t:'train', y:'trial', p:'nota'},
     '【号外】“天鹅”走进警察局': {t:'train', y:'trial', p:null},
+    '【号外】「天鹅」走进警察局　丰塔纳归案': {t:'train', y:'trial', p:null},
+    '【号外】前市长遇害案嫌犯落网！竟有一名国会议员！': {t:'train', y:'trial', p:null},
+    '前市长遇害案嫌犯落网！竟有一名国会议员！': {t:'train', y:'trial', p:null},
     /* 银行线口供(8750/银行交易/威胁=事发1888;庄园宴会=1893;其余审理期) */
     '【庭审记录】8750里拉': {t:'bank', y:'trial', p:'palizzolo'},   // 庭上质证→审理期(8750本案1888,但这是庭审口供)
     '【庭审记录】银行交易': {t:'bank', y:'trial', p:'palizzolo'},   // 庭上质证→审理期
@@ -395,6 +469,10 @@
     /* 维拉巴特帮线口供(均审理期) */
     '【调查报告】丰塔纳的行踪': {t:'gang', y:'trial', p:'fontana'},
     '【证词】德利西': {t:'gang', y:'trial', p:'fontana'},                   // #15 宗五卷一旧证复核→丰塔纳头像
+    /* 质证、口供一律归审理期(用户 2026-12-21 重申):这三份当庭质证纪要原先靠兜底规则落在事发年 */
+    '质证纪要·丰塔纳锁定二月一日苏塞亲交': {t:'train', y:'trial', p:'fontana'},
+    '质证纪要·莱昂当庭呈交金戒': {t:'archive', y:'trial', p:'nota'},
+    '质证纪要·莱昂当庭指认丰塔纳': {t:'archive', y:'trial', p:'fontana'},
     '【狱中供述】巴托拉尼': {t:'gang', y:'trial', p:'fontana'},             // #15 同上→丰塔纳头像
     '【辩护陈述】德利西的旧怨': {t:'gang', y:'trial', p:null},
     '【辩护陈述】苦役犯的供述': {t:'gang', y:'trial', p:null},
@@ -586,6 +664,18 @@
   /* 没用上的文书(排除件)不再丢掉(用户 2026-12-15):收进「未归类」那一格,一宗一叠,不分年份、不挂头像,照样能翻、能举证。
      卷封了就一直在;还没封的那一卷,玩家在桌上已经把它们收走了也算(引擎给 MP_LOOSE_VOL 报哪一卷)。 */
   var LOOSE_ROW='trial';
+  /* 没用上的文书留在「未归类」那一列,但按年份分进各行(用户 2026-12-21:「弃置件不进正格，但按照年份分进对应的行」)。
+     年份取文书自己写的那一年;年表上没有这一年的行,就放进离它最近的一行(一样近取靠后的),不为它另开一行;
+     文书上没写年份的(童谣、受潮的登记卡),跟它那一卷的正件走。 */
+  var CNUM='〇一二三四五六七八九';
+  function looseRowOf(no,vno,head,text){
+    var m=String(text||'').match(/一[八九][〇零一二三四五六七八九]{2}年/), fb=rowOf(no,vno,head);
+    if(!m) return fb;
+    var y=+m[0].slice(0,4).replace(/零/g,'〇').split('').map(function(ch){ return CNUM.indexOf(ch); }).join('');
+    var best=null, bd=1e9;
+    allYearKeys().forEach(function(k){ if(!/^y\d+$/.test(k)) return; var v=+k.slice(1), dd=Math.abs(v-y); if(dd<bd || (dd===bd && v>+best.slice(1))){ bd=dd; best=k; } });
+    return best||fb;
+  }
   function looseNow(no,vi){ var f=w.MP_LOOSE_VOL, o=null; try{ o=f&&f(); }catch(e){} return !!o && CN[o.c-1]===no && o.v===vi; }
   function isExcluded(no, head, text){
     for(var i=0;i<EB_EXCLUDE.length;i++){ var r=EB_EXCLUDE[i];
@@ -625,7 +715,7 @@
      try{
       var ex=isExcluded(c.no,d.head,d.text); if(ex && ex.into) return;
       if(ex){                            // 没用上的:进「未归类」那一格
-        if(volDone(c.no,vi) || looseNow(c.no,vi)) add('loose|'+LOOSE_ROW,{kind:'doc',loose:true,ci:ci,vi:vi,di:di,head:d.head,text:d.text,cell:d.cell,no:c.no,fy:LOOSE_ROW});
+        if(volDone(c.no,vi) || looseNow(c.no,vi)) { var ly=looseRowOf(c.no,v.no,d.head,d.text); add('loose|'+ly,{kind:'doc',loose:true,ci:ci,vi:vi,di:di,head:d.head,text:d.text,cell:d.cell,no:c.no,fy:ly}); }
         return;
       }
       if(!volDone(c.no,vi)) return;                                  // 未完成卷的文书不揭示(举证模式除外)
@@ -681,6 +771,7 @@
      点一枚切到该人/该件;下级=当前分组名下的各页(该人有几份文书就几页),单页则不显页签。
      点格里任一标识都进同一弹窗、定位到对应分组。groups=[{person,label,docs}],startG=初始分组,cellKey=落位格("看过"标记)。 */
   function showDocs(groups, startG, cellKey){
+    albumOff();
     var dv=els.dv, curG=startG||0, curD=0;
     if(cellKey) markOpenCell(cellKey);
     /* A:点开即视为「已看」——记下此格哪些是新件(供弹窗里高亮那几页),再从未读集清掉、重绘格子以抹去「新」点。 */
@@ -756,15 +847,121 @@
   /* 文书目录(canon G65):一张纸钉在格架中间的气送柜门上,点开按「第几宗→第几卷→文书」的顺序列出已入簿的每一份,
      后面标它在哪一格:年份(行)＋主题(列),合起来就是格架上的那一格(canon G69,原先写的是 L列R行);没归类的年份留一横、主题写「未归类」。
      只列已入簿的,不提前露出后面的文书。 */
-  function indexSheet(split){
-    var wall=split&&_wallHost&&_wallHost.parentNode.parentNode, door=wall&&wall.querySelector('.d2-chase'); if(!door) return;
-    if(door.querySelector('.eb-index')) return;
-    var sh=el('<div class="eb-index"><b>文书目录</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>');
-    ['pointerdown','mousedown'].forEach(function(t){ sh.addEventListener(t,function(e){ e.stopPropagation(); }); });
-    sh.addEventListener('click',function(e){ e.stopPropagation(); showIndex(); });
-    door.appendChild(sh);
+  /* 气道(占位,用户 2026-12-21):去掉柜门,不写「气送」。管子不画(用户同日:「邮管别画了」)。
+     不和旁边对齐的大格(旁边两三层=这里一格),里头立着人物志、文书目录(都是书脊朝外)和一盆高的植物。
+     尺寸按墙上的实际像素(柜宽 372、高 1854),不跟年表一起缩放。cN=层数,cabH=格架图上柜体的高(同 render)。 */
+  var CH_CELLS={ 7:[2,3,2], 8:[3,2,3], 9:[2,3,2,2] };
+  function decoSvg(k){
+    var pot=function(x,y,w,h){ return '<path d="M'+x+' '+y+'h'+w+'l-'+(w*.14)+' '+h+'h-'+(w*.72)+'z" fill="#b5603a"/><path d="M'+(x+w*.55)+' '+y+'h'+(w*.45)+'l-'+(w*.14)+' '+h+'h-'+(w*.2)+'z" fill="#7a3a26"/><rect x="'+(x-4)+'" y="'+(y-10)+'" width="'+(w+8)+'" height="12" fill="#c9764a"/>'; };
+    var leaf=function(x,y,rx,ry,a,c){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+a+' '+x+' '+y+')" fill="'+c+'"/>'; };
+    if(k==='tall'){ var g=''; [[150,300,-8],[120,250,-28],[182,240,22],[100,180,-40],[200,170,38],[150,150,0],[128,90,-18],[176,80,16],[150,30,4]].forEach(function(q,i){ g+=leaf(q[0],q[1],34,74,q[2],i%2?'#3f6a50':'#57896a'); });
+      return '<svg viewBox="0 0 300 500"><path d="M150 400V60" stroke="#2f4a38" stroke-width="7"/>'+g+pot(95,400,110,96)+'</svg>'; }
+    if(k==='album') return '<svg viewBox="0 0 130 300"><rect x="6" y="6" width="118" height="290" rx="3" fill="#4a2a22"/><rect x="6" y="6" width="16" height="290" fill="#2f1812"/><path d="M124 6v290h-18z" fill="rgba(0,0,0,.28)"/><path d="M6 34h118M6 44h118M6 250h118M6 260h118" stroke="#c9a24a" stroke-width="3"/><rect x="32" y="70" width="70" height="150" fill="#e2c46c"/><rect x="36" y="74" width="62" height="142" fill="none" stroke="#7a5a1e" stroke-width="2"/><text x="67" y="118" text-anchor="middle" font-size="34" font-weight="700" fill="#3a2608" font-family="Songti SC,serif"><tspan x="67">人</tspan><tspan x="67" dy="42">物</tspan><tspan x="67" dy="42">志</tspan></text></svg>';
+    if(k==='index') return '<svg viewBox="0 0 150 300"><rect x="10" y="10" width="124" height="286" fill="#34405e"/><rect x="10" y="10" width="22" height="286" fill="#232c44"/><path d="M134 10v286h-20z" fill="rgba(0,0,0,.25)"/><rect x="42" y="40" width="76" height="150" fill="#efe6cf"/><text x="80" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="#3a2608" font-family="Songti SC,serif"><tspan x="80">文</tspan><tspan x="80" dy="34">书</tspan><tspan x="80" dy="34">目</tspan><tspan x="80" dy="34">录</tspan></text><path d="M10 232h124M10 246h124" stroke="#c9a24a" stroke-width="3"/></svg>';
+    return '';
   }
+  function chaseBuild(split, cN, cabH){
+    var wall=split&&_wallHost&&_wallHost.parentNode.parentNode, door=wall&&wall.querySelector('.d2-chase'); if(!door) return;
+    var sig=cN+'|'+(_personFilter||''); if(door._ebSig===sig) return; door._ebSig=sig;
+    Array.prototype.slice.call(door.querySelectorAll('.ch-top,.ch-in,.ch-bd,.ch-it,.ch-sh,.ch-base')).forEach(function(n){ n.remove(); });
+    door.classList.add('eb-open');
+    var H=door.offsetHeight||1854, u=H/cabH, top=100*u, rowH=(cabH-130)/cN*u, baseH=30*u, cells=CH_CELLS[cN]||CH_CELLS[9];
+    door.appendChild(el('<div class="ch-top" style="height:'+top.toFixed(1)+'px"></div>'));
+    var inn=el('<div class="ch-in" style="top:'+top.toFixed(1)+'px"></div>'); door.appendChild(inn);
+    door.appendChild(el('<div class="ch-base" style="height:'+(30*u).toFixed(1)+'px"></div>'));   // 底下和左右两段一样有一条底座
+    var hot=function(n,fn){ n.classList.add('hot'); ['pointerdown','mousedown'].forEach(function(t){ n.addEventListener(t,function(e){ e.stopPropagation(); }); }); n.addEventListener('click',function(e){ e.stopPropagation(); fn(); }); };
+    var put=function(k,w,h,left,floor){ var n=el('<div class="ch-it" style="left:'+left+'px;top:'+(floor-h).toFixed(1)+'px;width:'+w+'px;height:'+h+'px">'+decoSvg(k)+'</div>'); inn.appendChild(n); return n; };
+    var r=0, mainDone=false;
+    cells.forEach(function(n,ci){
+      var y0=r*rowH, y1=(r+n)*rowH, floor=y1-(ci===cells.length-1?0:11); r+=n;
+      inn.appendChild(el('<div class="ch-sh" style="top:'+(y0+(ci?11:0)).toFixed(1)+'px;height:'+(y1-y0-(ci?11:0)).toFixed(1)+'px"></div>'));   // 每格上沿压一层暗:管子在很后面,隔板的影子落在它上头
+      if(ci<cells.length-1) inn.appendChild(el('<div class="ch-bd" style="top:'+(y1-11.5).toFixed(1)+'px"></div>'));
+      if(n>=3){ put('tall',240,Math.min(470,(y1-y0)-40),40,floor); return; }
+      if(!mainDone && ci>0){ mainDone=true; var a=put('album',112,258,44,floor); hot(a, showPeople); put('index',104,208,168,floor); hot(inn.lastChild, showIndex);
+        if(_personFilter){ var info=pget(_personFilter), tg=el('<span class="ch-tag">只看：'+esc(info&&!info.hidden?info.name:'未明牌')+'　✕</span>'); ['pointerdown','mousedown'].forEach(function(t){ tg.addEventListener(t,function(e){ e.stopPropagation(); }); }); tg.addEventListener('click',function(e){ e.stopPropagation(); _personFilter=null; render(); }); tg.style.top='auto'; tg.style.bottom='100%'; tg.style.marginBottom='8px'; a.appendChild(tg); }
+        return; }
+      /* 其余的格空着:没什么可摆的就不硬摆;摆的东西都立在隔板上,不挂、不斜靠(用户 2026-12-21) */
+    });
+  }
+  /* 人物志(占位,用户 2026-12-21):格架上不再挂头像,长相和「谁名下有哪些文书」收进这本册子。
+     只列格架上已经有文书的人;没明牌的照旧是「？未明牌」的剪影。用户同日再定:「把人物志的整个左页变成这个人物的照片」「旁边用库里面仿手写的字体写下这个人的全名，和一句简介。此外不要有任何东西」——(又改:「人物全名和一句话简介需要和相片待在同一页，另外一页显示他的名下文书」)(再改)左页:相片裁成竖椭圆(宽高 5:6,高占页面三分之二),下面手写体(LongCang)的全名和一句简介;右页是名下文书;不要彩条之类的现代装饰;「只看此人」、页码不要。翻页靠右边一人一枚的色签(颜色同书脊签条)和页角。
+     点一份文书=合上册子,格架上那一册闪几下;「只看此人」=原来顶上那排筛选签。 */
+  /* 全名和一句简介(写在人物志右页)。简介是占位——照游戏里现成的称呼写的身份,正式的句子等用户定。 */
+  var PEOPLE_BIO={
+    luigi:{full:'路易吉·卡鲁索', line:'三三七次列车制动员。'},
+    giu:{full:'朱塞佩·卡罗洛', line:'三三七次列车检票员。'},
+    nota:{full:'埃马努埃莱·诺塔巴尔托洛', line:'侯爵，前巴勒莫市长，西西里银行前总经理。'},
+    leopoldo:{full:'莱奥波多·诺塔巴尔托洛', line:'侯爵之子，海军中尉。'},
+    fontana:{full:'比亚吉奥·丰塔纳', line:'维拉巴特帮首领。'},
+    palizzolo:{full:'拉斐莱·帕里佐罗', line:'国会议员，西西里银行理事。'},
+    filipello:{full:'马泰奥·菲利佩洛', line:'维拉巴特帮关联者。'}
+  };
+  /* 人物志里另收的几个人:格架上没有他们名下的文书,右页空着。称呼和简介都是占位,等用户定。 */
+  /* at=他在哪一卷露面:{no:宗,after:该宗第几卷(从 0 数)封缄之后};露面之前是剪影、名字写「？」。莱昂从头就在。
+     书记员在宗一卷一读毕的对谈里自报姓名;庭长在宗一卷三读毕的对谈里;迪·普莱西在宗三卷一开头进屋;马尔凯萨诺在宗五卷五。 */
+  var ALBUM_EXTRA={
+    leon:{name:'莱昂', tab:'莱昂', line:'法官。'},
+    clerk:{name:'温琴佐·比安奇', tab:'书记员', line:'庭长派来的书记员。', at:{no:'一',after:0}},
+    presid:{name:'庭长', tab:'庭长', line:'', at:{no:'一',after:2}},
+    marchesano:{name:'马尔凯萨诺', tab:'马尔凯萨诺', line:'诺塔家属的代理律师。', at:{no:'五',after:3}},
+    officer:{name:'迪·普莱西', tab:'迪·普莱西', line:'看守这间屋子的警官。', at:{no:'二',after:4}}
+  };
+  var ALBUM_HEAD=['leon','clerk','presid'], ALBUM_TAIL=['marchesano','officer'];
+  var ALBUM_RIGHT=['fontana','palizzolo','filipello','marchesano','officer'];   // 这几个人的纸签粘在右页上沿,其余在左页
+  function albumReached(at){ if(!at) return true; var i=CN.indexOf(at.no); if(i<0) return true;
+    if(readArchiveSet(at.no).has(at.after)) return true;
+    for(var j=i+1;j<CN.length;j++){ if(readArchiveSet(CN[j]).size) return true; } return false; }
+  function ainfo(id){ var x=ALBUM_EXTRA[id]; if(!x) return pget(id); var h=!albumReached(x.at); return {name:x.name,c:h?HIDDEN:'#8f8a80',hidden:h}; }
+  var _abPage=0;
+  function showPeople(startId){
+    if(!MX) MX=buildMatrix();
+    var by={}; Object.keys(MX).forEach(function(k){ MX[k].forEach(function(en){ if(en.kind==='face'&&en.person){ (by[en.person]=by[en.person]||[]).push({en:en,key:k}); } }); });
+    var yr=function(a){ var y=String(a.key).split('|')[1]; return y==='trial'?9999:+y.slice(1); };
+    /* 一个对开=左右两页。每人第一个对开:左页相片+手写的全名和一句简介,右页名下文书(最多 12 份);
+       再多就续到下一个对开,左右各 12 份。只收格架上已经有文书的人。 */
+    var R1=12, RN=12, spreads=[], ids=[];
+    ALBUM_HEAD.concat(Object.keys(PEOPLE),ALBUM_TAIL).forEach(function(id){ var ds=by[id];
+      if(ALBUM_EXTRA[id]){ ids.push(id); spreads.push({id:id, first:true, right:[], total:0}); return; }
+      if(!ds) return; ids.push(id);
+      ds.sort(function(a,b){ return yr(a)-yr(b)||a.en.ci-b.en.ci||a.en.vi-b.en.vi||a.en.di-b.en.di; });
+      spreads.push({id:id, first:true, right:ds.slice(0,R1), total:ds.length});
+      for(var i=R1;i<ds.length;i+=RN*2) spreads.push({id:id, first:false, left:ds.slice(i,i+RN), right:ds.slice(i+RN,i+RN*2), total:ds.length});
+    });
+    var dv=els.dv; dv.classList.add('eb-album');
+    var sc=Math.min(1, window.innerWidth*.94/1040, window.innerHeight*.9/660); dv.style.transform=sc<1?('scale('+sc.toFixed(4)+')'):'';
+    if(!spreads.length){ dv.innerHTML='<div class="ab-cover"></div><div class="ab-pg ab-l"></div><div class="ab-pg ab-r"></div>'; els.modal.classList.add('show'); return; }
+    if(startId){ for(var q=0;q<spreads.length;q++){ if(spreads[q].id===startId){ _abPage=q; break; } } }
+    if(_abPage>=spreads.length) _abPage=0;
+    var line=function(a){ var k=String(a.key).split('|'), th=null; THREADS.forEach(function(t){ if(t.k===k[0]) th=t; });
+      return '<p class="ab-ln" data-h="'+esc(a.en.head).replace(/"/g,'&quot;')+'"><span>'+esc(String(a.en.head).replace(/^【[^】]*】/,''))+'</span><em>'+(k[1]==='trial'?'审理期':k[1].slice(1))+'　'+esc(th?th.name:'')+'</em></p>'; };
+    function draw(){
+      var sp=spreads[_abPage], id=sp.id, info=ainfo(id), bio=PEOPLE_BIO[id]||ALBUM_EXTRA[id]||{}, nm=info.hidden?'？':(bio.full||info.name);
+      var L = sp.first
+        ? '<div class="ab-pg ab-l"><div class="ab-ph'+(info.hidden?'':' p-'+id)+'">'+(info.hidden?portrait(info.c):'<img class="p-'+id+'" src="assets/people/'+id+'.jpg" alt="">')+'</div><p class="ab-nm">'+esc(nm)+'</p>'+(info.hidden||!bio.line?'':'<p class="ab-in">'+esc(bio.line)+'</p>')+'</div>'
+        : '<div class="ab-pg ab-l ab-more" style="--pc:'+info.c+'">'+sp.left.map(line).join('')+'</div>';
+      var tabOf=function(x){ var pi=ainfo(x); return '<i class="ab-tab'+(x===id?' on':'')+'" data-p="'+x+'">'+(pi.hidden?'？':esc(ALBUM_EXTRA[x]?ALBUM_EXTRA[x].tab:String(pi.name).split('·')[0]))+'</i>'; };
+      var onR=function(x){ return ALBUM_RIGHT.indexOf(x)>=0; };
+      dv.innerHTML='<div class="ab-cover"></div>'+
+        '<div class="ab-tabs l">'+ids.filter(function(x){ return !onR(x); }).map(tabOf).join('')+'</div>'+
+        '<div class="ab-tabs r">'+ids.filter(onR).map(tabOf).join('')+'</div>'+L+
+        '<div class="ab-pg ab-r" style="--pc:'+info.c+'">'+(sp.first&&sp.total?'<p class="ab-hd"><span>名下文书</span><span>'+sp.total+' 份</span></p>':'')+sp.right.map(line).join('')+'</div>'+
+        '<i class="ab-turn p'+(_abPage>0?'':' off')+'"></i><i class="ab-turn n'+(_abPage<spreads.length-1?'':' off')+'"></i>';
+      var go=function(n){ return function(e){ e.stopPropagation(); _abPage=n; draw(); }; };
+      dv.querySelector('.ab-turn.p').onclick=go(_abPage-1); dv.querySelector('.ab-turn.n').onclick=go(_abPage+1);
+      Array.prototype.forEach.call(dv.querySelectorAll('.ab-tab'),function(t){ t.onclick=function(e){ e.stopPropagation(); for(var i=0;i<spreads.length;i++){ if(spreads[i].id===t.dataset.p){ _abPage=i; break; } } draw(); }; });
+      /* 点一份文书=翻开它(和在格架上点那一册一样;举证时翻开的那页上有「出示」) */
+      Array.prototype.forEach.call(dv.querySelectorAll('.ab-ln'),function(pp){ pp.onclick=function(e){ e.stopPropagation(); var h=pp.dataset.h, chip=null;
+        Array.prototype.forEach.call(els.mx.querySelectorAll('.eb-chip'),function(c){ if(!chip&&c._heads&&c._heads.indexOf(h)>=0&&!c._loose) chip=c; });
+        if(!chip) return; chip.click();
+        var bare=h.replace(/^【[^】]*】/,''); Array.prototype.forEach.call(els.dv.querySelectorAll('.eb-dvtab'),function(t){ var tx=(t.textContent||'').trim(); if(!t.classList.contains('on') && (tx===h||tx===bare)) t.click(); }); }; });
+    }
+    draw(); els.modal.classList.add('show');
+  }
+  function closeAlbum(){ els.modal.classList.remove('show'); }
+  /* 弹窗换回文书/目录时,把相册那套尺寸收掉 */
+  function albumOff(){ if(els.dv){ els.dv.classList.remove('eb-album'); els.dv.style.transform=''; } }
   function showIndex(){
+    albumOff();
     if(!MX) MX=buildMatrix();
     var all=[]; Object.keys(MX).forEach(function(k){ MX[k].forEach(function(en){ all.push({en:en,key:k}); }); });
     var HEAD='<p class="eb-idxh"><i></i><span>文书</span><em>年份</em><b>主题</b></p>';
@@ -780,8 +977,8 @@
     });
     /* 年份＝格架上的行,主题＝格架上的列(canon G69,原先写的是 L列R行)。没归类的那一份年份留一横,主题写「未归类」。 */
     function cellOf2(a){
-      if(a.en.loose) return {y:'—',name:'未归类',c:null};
       var q=String(a.key||'').split('|'), th=null;
+      if(a.en.loose){ var ly=a.en.fy||q[1]||''; return {y: /^y\d+$/.test(ly) ? ly.slice(1) : (ly==='trial' ? '审理期' : '—'), name:'未归类', c:null}; }
       THREADS.forEach(function(t){ if(t.k===q[0]) th=t; });
       var y=q[1]||'';
       return { y: /^y\d+$/.test(y) ? y.slice(1) : (y==='trial' ? '审理期' : '—'), name: th?th.name:'—', c: th?th.c:null };
@@ -825,10 +1022,10 @@
     if(_wallBox) _wallBox.style.setProperty('--casel-top', (45/cabH*100).toFixed(2)+'%');
     if(_wallBox) _wallBox.classList.toggle('casel-tight', casel && cN>7);
     if(casel) g.style.gridTemplateColumns = split ? '6.062% repeat(6,9.524%) 11.671% repeat(2,12.234%) .659%' : '7.37% repeat(8,minmax(0,1fr))';
-    g.innerHTML=''; indexSheet(split);
+    g.innerHTML=''; chaseBuild(split, cN, cabH);
     cols.forEach(function(col,cix){
       var isNewCol = col.t!=='rail' && !_lastCols.has(col.th.k);   // 上次没有、这次才出现的列→长出动画
-      var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+'">'+esc(col.th.name)+'</div>');
+      var node=col.t==='rail'?el('<div class="eb-corner">年表</div>'):el('<div class="eb-th'+(isNewCol?' eb-col-grow':'')+'" style="background:'+col.th.c+';--tc:'+col.th.c+'">'+esc(col.th.name)+'</div>');
       if(cix===0)node.classList.add('eb-first'); g.appendChild(node);
     });
     _lastCols=new Set(activeThreads.map(function(th){return th.k;}));
@@ -840,7 +1037,7 @@
           var key=col.th.k+'|'+row.k, entries=MX[key]||[];
           var dimd=false;   // #16 质证不再按 focus 弱化/灰显任何格——全部保持全亮,不提示正确答案范围(玩家自行判断该举哪份)
           var cellFresh=_lastRev && entries.some(function(en){ return !!en.loose===!!_lastRev.loose && en.no===_lastRev.no && gameplayVol(en.no,en.vi)===_lastRev.vol; });   // 接收了最近一卷新件的格→整格高亮
-          node=el('<div class="eb-cell '+(entries.length?'':'empty')+' '+(dimd?'eb-dim':'')+(cellFresh?' eb-cell-fresh':'')+'" data-cell="'+key+'"></div>');
+          node=el('<div class="eb-cell '+(entries.length?'':'empty')+' '+(dimd?'eb-dim':'')+(cellFresh?' eb-cell-fresh':'')+(casel&&col.th.k!=='loose'?' eb-cell-sp':'')+'" data-cell="'+key+'"></div>');
           var groups=[], byP={}, byB={};
           entries.forEach(function(en){
             if(_personFilter && !(en.kind==='face' && en.person===_personFilter)) return;   // 人物筛选:只留选中人物的头像件,隐去其余(他人头像/散件/合订)
@@ -877,7 +1074,13 @@
             else if(gp.bundle){ face=docIcon(); title=(BUNDLE_NAME[gp.bundle]||'合订文件')+(MAP_BUNDLE[gp.bundle]?'':'　·　'+cnt+' 页'); isFile=true; }
             else { face=docIcon(); var o1=gp.docs[0]; title=o1.head+(o1.cell?('　·　'+o1.cell):''); isFile=true; }
             var isMapB=!!(gp.bundle&&MAP_BUNDLE[gp.bundle]);   // 一整张地图:只算一件,不标页数
-            var chip=el('<div class="eb-chip eb-b'+(isMapB?1:cnt>=4?3:cnt>=2?2:1)+' '+(isFile?'file':'')+(isMapB?' eb-mapchip':'')+revCls+(hasNew?' eb-hasnew':'')+'"'+revStyle+' title="'+esc(title)+'">'+face+(cnt>1&&!isMapB?'<span class="eb-cnt">'+cnt+'</span>':'')+(hasNew?'<span class="eb-new-dot"></span>':'')+'</div>');
+            /* 格架上归了类的文书立着放、书脊朝外(占位,用户 2026-12-21):厚薄看份数,高矮和布面颜色按标题错开;
+               签条的颜色=名下那个人(没明牌是灰的),没有主体人的是白签。没归类的仍是躺着的一摞纸。 */
+            var spine = casel && !gp.docs[0].loose, spCls='';
+            if(spine){ var hs=0, h0=String(gp.docs[0].head); for(var hi=0;hi<h0.length;hi++) hs=(hs*31+h0.charCodeAt(hi))>>>0;
+              var SPC=['#5a4630','#3f5a48','#34405e','#6a3a34','#4a3a52','#6b5a3a'];
+              spCls=' eb-sp'; revStyle=' style="'+(freshN?'animation-delay:'+(450+(_freshIdx-1)*140)+'ms;':'')+'--sw:'+(isMapB?26:cnt>=4?30:cnt>=2?22:15)+'px;--sh:'+(64+hs%5*4)+'px;--sc:'+SPC[hs%SPC.length]+';--lc:'+(gp.face?pget(gp.person).c:'#efe6cf')+'"'; }
+            var chip=el('<div class="eb-chip eb-b'+(isMapB?1:cnt>=4?3:cnt>=2?2:1)+' '+(isFile?'file':'')+(isMapB?' eb-mapchip':'')+spCls+revCls+(hasNew?' eb-hasnew':'')+'"'+revStyle+' title="'+esc(title)+'">'+face+(cnt>1&&!isMapB?'<span class="eb-cnt">'+cnt+'</span>':'')+(hasNew?'<span class="eb-new-dot"></span>':'')+'</div>');
             chip._heads=gp.docs.map(function(d){return d.head;}); chip._loose=!!gp.docs[0].loose;
             if(_collect && collectNeed(chip).length) chip.classList.add('eb-want');   // 几格戏取材:用得上的文书亮着   // 这枚标识名下的文书(上墙模式:文书飞进簿子时按它找落点)
             chip.onclick=(function(g,ch){return function(e){e.stopPropagation();
@@ -1054,7 +1257,7 @@
     lastChipRect:function(){ try{ return _lastChip&&_lastChip.isConnected?_lastChip.getBoundingClientRect():null; }catch(e){ return null; } },
     collect:collect, collectAll:collectAll,
     deliver:deliver, hasDelivered:function(h){ try{ return deliveredDocs().some(function(d){ return d.head===h; }); }catch(e){ return false; } },   // 这张线人回信的附件到过玩家手里没有
-    revealPerson:revealPerson, present:present, endPresent:endPresent, isPresenting:function(){ return !!presentMode; },
+    revealPerson:revealPerson, presentPrompt:function(t,hint){ if(!presentMode) return; presentMode.prompt=t; updatePresentBar(); var b=els.present; if(b) b.classList.toggle('eb-phint',!!hint); }, present:present, endPresent:endPresent, isPresenting:function(){ return !!presentMode; },
     /* docByHead(head):按标题取文书全文 {head,text}(全宗静态/引擎文书 + 送证件),供质证举对后把该份摊到对话场景中央。 */
     docByHead:function(h){
       var hit=null;
