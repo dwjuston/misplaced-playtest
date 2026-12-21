@@ -1981,7 +1981,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         if (d2Cam === 'desk') d2LookRight(true, true);                // 门开了:镜头转过去看(画本/线人本开着就同时合上)
         visitLock = true; canvas.classList.add('d2-lock');           // 他在屋里的这一段:不能低头、不能转开
         visitT.push(setTimeout(() => { if (!alive()) return;
-          MP_VISIT.talk({ lines: lines, onDone: () => { if (!alive()) return; visitLock = false; canvas.classList.remove('d2-lock'); d2WorldEl.classList.remove('feet', 'rattle'); d2LookRight(false, true); visitPush(VISIT_KEY, vol0); visitRun = false; persist(); then(); } });
+          MP_VISIT.talk({ lines: lines, onLine: l => { if (l && l.reveal && window.EventBook && EventBook.revealPerson) EventBook.revealPerson(l.reveal); }, onDone: () => { if (!alive()) return; visitLock = false; canvas.classList.remove('d2-lock'); d2WorldEl.classList.remove('feet', 'rattle'); d2LookRight(false, true); visitPush(VISIT_KEY, vol0); visitRun = false; persist(); then(); } });
         }, wasRight ? 300 : 1500));
       }) });
     }), data.wait == null ? 16000 : data.wait));

@@ -296,7 +296,7 @@
   var EXTRA_HEAD='前市长遇害案嫌犯落网！竟有一名国会议员！', EXTRA_HEAD_OLD=['【号外】前市长遇害案嫌犯落网！竟有一名国会议员！','【号外】“天鹅”走进警察局','【号外】「天鹅」走进警察局　丰塔纳归案'];   // 2026-12-21 大标题加上丰塔纳;旧存档里登记的还是旧题
   function REVEAL_KEY(){ return 'missplaced_s'+ebSlot()+'_eb_reveal_v1'; }
   function revealedSet(){ try{ return JSON.parse(localStorage.getItem(REVEAL_KEY())||'[]')||[]; }catch(e){ return []; } }
-  function revealPerson(id){ if(!id||!PEOPLE[id]) return; var a=revealedSet(); if(a.indexOf(id)>=0) return; a.push(id); try{ localStorage.setItem(REVEAL_KEY(),JSON.stringify(a)); }catch(e){} MX=null; if(els&&els.mx) rebuild(); }
+  function revealPerson(id){ if(!id||!(PEOPLE[id]||ALBUM_EXTRA[id])) return; var a=revealedSet(); if(a.indexOf(id)>=0) return; a.push(id); try{ localStorage.setItem(REVEAL_KEY(),JSON.stringify(a)); }catch(e){} MX=null; if(els&&els.mx) rebuild(); }
   function isRevealed(id){
     if(revealedSet().indexOf(id)>=0) return true;
     if(id==='filipello') return false;
@@ -898,20 +898,23 @@
   };
   /* 人物志里另收的几个人:格架上没有他们名下的文书,右页空着。称呼和简介都是占位,等用户定。 */
   /* at=他在哪一卷露面:{no:宗,after:该宗第几卷(从 0 数)封缄之后};露面之前是剪影、名字写「？」。莱昂从头就在。
-     书记员在宗一卷一读毕的对谈里自报姓名;庭长在宗一卷三读毕的对谈里;迪·普莱西在宗三卷一开头进屋;马尔凯萨诺在宗五卷五。 */
+     书记员在宗一卷一读毕的对谈里自报姓名;庭长在宗一卷三读毕的对谈里。
+     迪·普莱西、马尔凯萨诺(用户 2026-12-21:「迪·普莱西改成报完名字再翻开，马尔凯萨诺出场前不放签」):台词行上的 reveal 一到就翻开(记在明牌那张表里);
+     at 只作旧存档的兜底。noTab=露面之前连签都不放。 */
   var ALBUM_EXTRA={
     leon:{name:'莱昂', tab:'莱昂', line:'法官。'},
     clerk:{name:'温琴佐·比安奇', tab:'书记员', line:'庭长派来的书记员。', at:{no:'一',after:0}},
     presid:{name:'庭长', tab:'庭长', line:'', at:{no:'一',after:2}},
-    marchesano:{name:'马尔凯萨诺', tab:'马尔凯萨诺', line:'诺塔家属的代理律师。', at:{no:'五',after:3}},
-    officer:{name:'迪·普莱西', tab:'迪·普莱西', line:'看守这间屋子的警官。', at:{no:'二',after:4}}
+    marchesano:{name:'马尔凯萨诺', tab:'马尔凯萨诺', line:'诺塔家属的代理律师。', at:{no:'五',after:4}, noTab:true},
+    officer:{name:'迪·普莱西', tab:'迪·普莱西', line:'看守这间屋子的警官。', at:{no:'三',after:0}}
   };
   var ALBUM_HEAD=['leon','clerk','presid'], ALBUM_TAIL=['marchesano','officer'];
   var ALBUM_RIGHT=['fontana','palizzolo','filipello','marchesano','officer'];   // 这几个人的纸签粘在右页上沿,其余在左页
   function albumReached(at){ if(!at) return true; var i=CN.indexOf(at.no); if(i<0) return true;
     if(readArchiveSet(at.no).has(at.after)) return true;
     for(var j=i+1;j<CN.length;j++){ if(readArchiveSet(CN[j]).size) return true; } return false; }
-  function ainfo(id){ var x=ALBUM_EXTRA[id]; if(!x) return pget(id); var h=!albumReached(x.at); return {name:x.name,c:h?HIDDEN:'#8f8a80',hidden:h}; }
+  function albumHidden(id){ var x=ALBUM_EXTRA[id]; return !!x && revealedSet().indexOf(id)<0 && !albumReached(x.at); }
+  function ainfo(id){ var x=ALBUM_EXTRA[id]; if(!x) return pget(id); var h=albumHidden(id); return {name:x.name,c:h?HIDDEN:'#8f8a80',hidden:h}; }
   var _abPage=0;
   function showPeople(startId){
     if(!MX) MX=buildMatrix();
@@ -921,7 +924,7 @@
        再多就续到下一个对开,左右各 12 份。只收格架上已经有文书的人。 */
     var R1=12, RN=12, spreads=[], ids=[];
     ALBUM_HEAD.concat(Object.keys(PEOPLE),ALBUM_TAIL).forEach(function(id){ var ds=by[id];
-      if(ALBUM_EXTRA[id]){ ids.push(id); spreads.push({id:id, first:true, right:[], total:0}); return; }
+      if(ALBUM_EXTRA[id]){ if(ALBUM_EXTRA[id].noTab && albumHidden(id)) return; ids.push(id); spreads.push({id:id, first:true, right:[], total:0}); return; }
       if(!ds) return; ids.push(id);
       ds.sort(function(a,b){ return yr(a)-yr(b)||a.en.ci-b.en.ci||a.en.vi-b.en.vi||a.en.di-b.en.di; });
       spreads.push({id:id, first:true, right:ds.slice(0,R1), total:ds.length});

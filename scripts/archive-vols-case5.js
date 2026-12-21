@@ -704,7 +704,7 @@ const VOL5_5 = {
       /* 这一场借门口来人的画面(用户 2026-12-21:「复用迪普莱西在门口的场景。谁说话就更换谁的头像」);戒指摆在原先摆线人信的位置。台词原样未动。 */
       { visit: [
         { who: 'v', name: '迪·普莱西', por: 'officer', text: '庭长的手令？……好，一刻钟。我就在门口等着。' },
-        { who: 'v', name: '马尔凯萨诺', por: 'marchesano', text: '莱昂法官，我是诺塔家属的律师马尔凯萨诺。庭长准我进来一刻钟，就档案室一案向您取一份陈述。' },
+        { who: 'v', name: '马尔凯萨诺', por: 'marchesano', reveal: 'marchesano', text: '莱昂法官，我是诺塔家属的律师马尔凯萨诺。庭长准我进来一刻钟，就档案室一案向您取一份陈述。' },
         { who: 'v', name: '马尔凯萨诺', por: 'marchesano', text: '这位是庭长派来的书记员，由他记录。另外有一位证人，需要请您当面辨认一样东西。' },
         { who: 'l', name: '莱昂', por: 'leon', text: '（从衣袋里取出那枚金戒，放在桌上。）请这位证人看一看。', prop: '<img src="assets/ring.png" alt="">' },
         { who: 'v', name: '菲利佩洛', por: 'filipello', text: '是这一枚，戒面上刻着 N。', reveal: 'filipello' },
