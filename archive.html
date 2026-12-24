@@ -1421,6 +1421,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #d2World .w3{ position:absolute; width:64px; height:182px; transform-style:preserve-3d; pointer-events:none; }
   #d2World .w3.live{ pointer-events:auto; cursor:grab; }
   #d2World .w3.drag{ cursor:grabbing; }
+  #canvas:not(.d2-up) #d2World .w3.up{ translate:0 0 8px; }   /* 俯视桌面时所有立着的筒(架上的也算)都抬到标签牌那一层(z=5)之上:牌子挨着筒时压在筒盖底下,不盖住筒盖(用户 2026-12-24) */
   #d2World .w3.up.free, #d2World .w3.up.drag{ translate:0 0 8px; }   /* 立在桌上的筒(和正拖着的):平视桌面时筒是压扁的,抬到文书那一层(z=5)之上,不被文书盖住 */
   #d2World .w3.mv{ transition:left .26s cubic-bezier(.3,.9,.4,1), top .26s cubic-bezier(.3,.9,.4,1); }
   #d2World .w3 .sh{ position:absolute; left:6px; right:-2px; top:14px; bottom:2px; border-radius:16px; background:rgba(0,0,0,.42); filter:blur(7px); transform:translateZ(1px); transition:all .5s ease; }
@@ -2743,7 +2744,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f791"></script>
+<script src="scripts/archive-multi.js?v=f796"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -3090,7 +3091,7 @@ body,#canvas{font-family:var(--fam-ui);}
     if (!ok) alert('当前不在可过关的卷面(可能已在过场/结算中)');
   };
   /* 跳步:只把当前这一步做完(标签一张张挂上/疑点一张张贴上),然后走原来的验证,不直接过关 */
-  var st = mkBtn('⏭ 跳步', false, '把当前这一步替你做完:标签逐张对位、无关文书逐只发走、疑点逐张贴上,然后接原来的验证;格子戏里=自动填入一步');
+  var st = mkBtn('⏭ 跳步', false, '每点一次往前一小步:①邮筒全部到位并倒出标签 ②撕破的标签全部拼好 ③标签一次挂一张 ④疑点一次贴一张 ⑤填空一次填一个;做完接原来的验证。格子戏里=自动填入一步');
   st.style.marginLeft='6px';
   st.onclick = function(){ var r = window.__mpDev && window.__mpDev.step && window.__mpDev.step(); if (!r || r==='roll') alert('这一步还不能跳步(目前管:画本、挂标签、发走无关文书、贴疑点、贴回信、写信寄出、格子戏)'); };
   r2.appendChild(st);

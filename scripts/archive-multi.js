@@ -370,7 +370,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       progress[v].off = Object.assign({}, state.off);
       progress[v].cap = Object.assign({}, state.cap);
       progress[v].filed = Object.assign({}, state.filed);
-      progress[v].dock = state.dock.slice(); progress[v].seat = Object.assign({}, state.seat || {}); progress[v].free = Object.assign({}, state.free || {}); progress[v].lab = state.lab || null;
+      progress[v].dock = state.dock.slice(); progress[v].seat = Object.assign({}, state.seat || {}); progress[v].free = Object.assign({}, state.free || {}); progress[v].lab = state.lab || null; progress[v].labAt = Object.assign({}, state.labAt || {}); progress[v].labZ = Object.assign({}, state.labZ || {});
       progress[v].tube = { at: state.tube.at.slice(), next: state.tube.next };
       if (isRestore()) { progress[v].rest = state.restSave || null; progress[v].restDone = !!state.restDone; }   // 复原卷：信里已取的词条/已填的空
     }
@@ -429,7 +429,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       state.cap = Object.assign({}, s.cap);
       state.filed = {};
       if (state.stage === 'doubt') Object.keys(state.cellOf).forEach(k => { state.filed[k] = true; });   // 疑点阶段：挂了标签的都已登记成公文
-      state.dock = (s.dock || []).slice(); state.seat = Object.assign({}, s.seat || {}); state.free = Object.assign({}, s.free || {}); state.lab = s.lab || null;
+      state.dock = (s.dock || []).slice(); state.seat = Object.assign({}, s.seat || {}); state.free = Object.assign({}, s.free || {}); state.lab = s.lab || null; state.labAt = Object.assign({}, s.labAt || {}); state.labZ = Object.assign({}, s.labZ || {});
       state.tube = { at: [0, 1, 2].map(k => (s.tube && Array.isArray(s.tube.at) && s.tube.at[k]) || null), next: (s.tube && s.tube.next) || 0 };
       DOCS.forEach(d => {   // 还没送达 / 停在送达口的，仍算在邮管里
         const qi = state.pileOrder.indexOf(d.id);
@@ -3084,7 +3084,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     { const ai = ids.indexOf(ASK_DOC); if (ai > 0) { ids.splice(ai, 1); ids.unshift(ASK_DOC); } }   // 线人的信最先送到;其余文书顺序随机
     state.pileOrder = ids; state.labOut = isRestore(); try { localStorage.removeItem(LAB_KEY); } catch (e) {} labClass();                                          // 标签要等全部文书上架后,由最后一只筒送来
     DOCS.forEach(d => { state.loc[d.id] = 'bundle'; });
-    state.desk = {}; deskZ = 10; state.cap = {}; state.filed = {}; state.dock = []; state.off = {}; state.doubtOf = {}; state.stage = 'tag';
+    state.desk = {}; deskZ = 10; state.cap = {}; state.filed = {}; state.dock = []; state.labAt = {}; state.labZ = {}; state.off = {}; state.doubtOf = {}; state.stage = 'tag';
     state.burn = {};                                       // 新的一卷:上一卷贴掉/被带走的信不算在这一卷头上
     state.tube = { at: [null, null, null], next: 0 };
     state.phase = 'spread';
@@ -3381,6 +3381,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
         e.style.transformOrigin = ((e._x0 + e._x1) / 2) + 'px 50%';
         if (q[0] !== 'a') e.addEventListener('pointerdown', ev => tornDown(ev, n.id, q[0]));
         e.addEventListener('click', ev => ev.stopPropagation());
+        if (state.labZ && state.labZ[n.id + '|' + q[0]]) e.style.zIndex = state.labZ[n.id + '|' + q[0]];
         rack.appendChild(e); T.el[n.id + '|' + q[0]] = e;
       });
     });
@@ -3446,7 +3447,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   function tornDown(e, id, k) {
     if (!tornOn() || state.phase !== 'spread' || state.stage !== 'tag' || (e.button != null && e.button !== 0)) return;
     e.preventDefault(); e.stopPropagation();
-    const el = torn.el[id + '|' + k], r = canvas.getBoundingClientRect(), sc = (r.width / 1920) || 1;
+    const el = torn.el[id + '|' + k], r = canvas.getBoundingClientRect(), sc = (r.width / 1920) || 1; labRaise(id + '|' + k, el);
     const g = tornDrag = { key: id + '|' + k, id: id, k: k, el: el, sc: sc, sx: e.clientX, sy: e.clientY, L: parseFloat(el.style.left) || 0, T: parseFloat(el.style.top) || 0, moved: false };
     const mv = ev => {
       const dx = (ev.clientX - g.sx) / sc, dy = (ev.clientY - g.sy) / sc; if (!g.moved && Math.hypot(dx, dy) < 5) return;
@@ -3559,6 +3560,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       });
       at(2150, () => { w.classList.remove('open'); sfx('lidShut', .45); });                        // 盖上盖子
     };
+    w._spit = spit;                                        // 调试「跳步」用:替玩家把标签筒放下、倒出标签
     labDragWire(w, ok, spit, settle);
   }
   /* 标签筒的拖:等在管口时拖出来松手=开盖吐标签(spit);已经放下的(kept)再拖=挪个地方(settle),不挪动就松手不算。 */
@@ -3692,13 +3694,16 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     return rest;
   }
   function labRestXY(nodeId, rest) { const r = (rest || labRows())[nodeId] || 0; return { left: LAB.ux - LAB.sideL, top: capSeenY(DOCK.top + r * DOCK.pitch) - LAB.sideT - LAB.h / 2 }; }
+  /* 标签牌的层级和文书一个道理(用户 2026-12-24:「点击也会跑到最上面来」):点一下、拿起来,都排到最上面;谁后碰谁在上,顺序随进度存。碎片也用同一个计数。 */
+  function labRaise(key, el) { const Z = state.labZ || (state.labZ = {}); let m = 10; Object.keys(Z).forEach(q => { if (Z[q] > m) m = Z[q]; }); if (Z[key] !== m || m === 10) Z[key] = m + 1; if (el) el.style.zIndex = Z[key];
+    clearTimeout(labRaise._t); labRaise._t = setTimeout(() => { try { persist(); } catch (e) {} }, 400); }   // 只点不拖也要把顺序存下
   function labPlace() {                                 // 把所有牌子（正拖着的那块除外）摆到各自该在的位置
     tornPlace();
     const rest = labRows();
     NODES.forEach(n => { const el = nodeEls[n.id]; if (!el) return;
       if (labDrag && labDrag.moved && labDrag.node === n.id) return;
-      const d = labBoundDoc(n), xy = d ? labBoundXY(d) : (tornOn() && torn.rest && torn.rest[n.id]) || labRestXY(n.id, rest);
-      el.style.left = xy.left + 'px'; el.style.top = xy.top + 'px'; });
+      const d = labBoundDoc(n), xy = d ? labBoundXY(d) : (tornOn() && torn.rest && torn.rest[n.id]) || (state.labAt && state.labAt[n.id]) || labRestXY(n.id, rest);   // 没挂着的牌子:玩家搁在哪就在哪(state.labAt),没搁过的才排在右栏默认位置
+      el.style.left = xy.left + 'px'; el.style.top = xy.top + 'px'; el.style.zIndex = (state.labZ && state.labZ[n.id]) || ''; });
   }
   /* 牌子松手会挂给哪只筒(用户 2026-12-24 定):以筒为圆心、开盖后外缘为半径画一个圆(半径 LAB_R),架上的筒和立在桌上的筒同一个规则。
      牌子的任何一部分碰到圆,或者指针进了圆,就算;几只筒的圆叠在一起时(架上座距 108,比直径小),挂给离得最近的那只。
@@ -3725,6 +3730,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     if (!D2 || state.phase !== 'spread' || state.stage !== 'tag') return;
     if (e.button != null && e.button !== 0) return;
     const el = nodeEls[nodeId]; if (!el) return;
+    labRaise(nodeId, el);
     const r = canvas.getBoundingClientRect(), sc = (r.width / 1920) || 1, er = el.getBoundingClientRect();
     labDrag = { node: nodeId, sx: e.clientX, sy: e.clientY, moved: false, rl: r.left, rt: r.top, sc: sc,
       gx: (e.clientX - er.left) / sc, gy: (e.clientY - er.top) / sc, snap: null };
@@ -3759,9 +3765,15 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const el = nodeEls[g.node]; if (el) el.classList.remove('dragging', 'snapped');
     if (!g.moved) return;                              // 没拖动：交给 click（点选）
     if (el) { el._strDragged = true; setTimeout(() => { el._strDragged = false; }, 60); }
-    if (g.snap) { if (state.cellFill[g.node] === g.snap) render(); else stringAttach(g.node, g.snap); }
-    else if (state.cellFill[g.node]) stringDetach(g.node);   // 已绑的牌子拖出热区松手＝解开，回待用列
+    if (g.snap) { if (state.cellFill[g.node] === g.snap) render(); else stringAttach(g.node, g.snap); return; }
+    /* 没挂上:牌子就留在松手的地方(用户 2026-12-24:「随指针在区域内可以自由拖动摆放 不要像现在这样固定在一个位置」)。
+       区域=右栏、桌垫的高度以内;松手在外面就收到最近的界内位置。已挂的牌子拖出来松手=摘下,同样留在松手处。 */
+    if (el) { const W = el.offsetWidth || LAB.w, at = { left: Math.round(Math.max(6, Math.min(1900 - LAB.sideL - W, parseFloat(el.style.left) || 0))), top: Math.round(Math.max(DESK.top - LAB.sideT, Math.min(DESK.top + DESK.h - LAB.h - LAB.sideT, parseFloat(el.style.top) || 0))) };
+      (state.labAt || (state.labAt = {}))[g.node] = at;
+      if (tornOn() && torn.done[g.node]) { torn.at['L' + g.node] = at; tornSave(); } }
+    if (state.cellFill[g.node]) stringDetach(g.node);   // 已绑的牌子拖出热区松手＝解开
     else { sfx('lift'); render(); }
+    try { persist(); } catch (e2) {}
   }
   /* 画线：只有绑着的标签才有——从壳子边到标签牌的孔，一小截。正在拖、已吸到某只壳子旁时也先画出来。 */
   let stringsEl = null; const strEls = {};
@@ -3774,7 +3786,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     stringsEl.setAttribute('class', 'd2-strings'); stringsEl.setAttribute('viewBox', x0 + ' 0 ' + wd + ' 1080');
     stringsEl.setAttribute('width', wd); stringsEl.setAttribute('height', '1080');
     stringsEl.style.left = x0 + 'px'; stringsEl.style.transformOrigin = (xB - x0) + 'px 0px';
-    stringsEl.style.transform = 'matrix3d(1,0,-1.2,0, 0,1,0,0, 0,0,1,0, 0,0,2,1)';      // z = 2 + 1.2 ×（牌孔 x − 该点 x）
+    stringsEl.style.transform = 'matrix3d(1,0,-1.2,0, 0,1,0,0, 0,0,1,0, 0,0,10,1)';     // z = 10 + 1.2 ×（牌孔 x − 该点 x）。牌孔那头原先只有 2,比标签牌那一层(5)低,线到牌子左沿就被盖住、进不到孔里(用户 2026-12-24:「现在不在孔洞中心」)
     if (d2WorldEl) d2WorldEl.appendChild(stringsEl); else $('d2Dock').parentNode.insertBefore(stringsEl, $('d2Dock').nextSibling);
     return stringsEl;
   }
@@ -3825,7 +3837,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       }
       o.p.setAttribute('d', d); o.k.setAttribute('cx', A.x); o.k.setAttribute('cy', A.y);
       if (o.v) {                                                             // 竖面：底边压在桌面上这只筒的那一行，面里的 y 是高度（与斜面同一条 z = 2 + 1.2×(牌孔x − x)）
-        const zA = 2 + 1.2 * (vxB - A.x), zB = 2;
+        const zA = 10 + 1.2 * (vxB - A.x), zB = 10;
         o.v.style.left = vx0 + 'px'; o.v.style.top = (c.y - vH) + 'px';
         o.vp.setAttribute('d', 'M ' + A.x + ' ' + (vH - zA) + ' Q ' + ((A.x + B.x) / 2) + ' ' + (vH - (zA + zB) / 2 + 14) + ' ' + B.x + ' ' + (vH - zB));
         o.vk.setAttribute('cx', A.x); o.vk.setAttribute('cy', vH - zA);
@@ -4896,7 +4908,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     state.selected = null; state.selPile = null; state.selRead = null; state.selCell = null; state.peek = null;
     state.locked = {}; state.badCells = {};
     state.visited = []; state.stroking = false;
-    state.desk = {}; deskZ = 10; state.stage = 'tag'; state.doubtOf = {}; state.off = {}; state.cap = {}; state.filed = {}; state.dock = []; state.tube = { at: [null, null, null], next: 0 }; tubeClear(); gate1Reset(); gate2Reset(); restReset();
+    state.desk = {}; deskZ = 10; state.stage = 'tag'; state.doubtOf = {}; state.off = {}; state.cap = {}; state.filed = {}; state.dock = []; state.labAt = {}; state.labZ = {}; state.tube = { at: [null, null, null], next: 0 }; tubeClear(); gate1Reset(); gate2Reset(); restReset();
     $('bundleWrap').classList.remove('opened');
     [ropeCore, ropeTwist, ropeShadow, ropeLive].forEach(p => p.setAttribute('d', ''));
     boardWrap.classList.remove('packing');   // 保留 wrapped：回到开场小包裹
@@ -6839,7 +6851,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     state.selected = state.selPile = state.selRead = state.selCell = null; state.peek = null;
     state.locked = {}; state.badCells = {};
     state.visited = []; state.stroking = false;
-    state.desk = {}; deskZ = 10; state.stage = 'tag'; state.doubtOf = {}; state.off = {}; state.cap = {}; state.filed = {}; state.dock = []; state.tube = { at: [null, null, null], next: 0 }; tubeClear(); deskSize = {};
+    state.desk = {}; deskZ = 10; state.stage = 'tag'; state.doubtOf = {}; state.off = {}; state.cap = {}; state.filed = {}; state.dock = []; state.labAt = {}; state.labZ = {}; state.tube = { at: [null, null, null], next: 0 }; tubeClear(); deskSize = {};
     restReset();
     readShownId = null; gate1Reset(); gate2Reset();
     canvas.classList.remove('read-float', 'd2-open');
@@ -6993,8 +7005,10 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           qbOpen(at, true); return qbPaste() ? 'reply' : false;
                 };
         if (state.stage === 'tag') {
+          /* 跳步拆细(用户 2026-12-24):①所有邮筒放到位(含标签筒,倒出标签) ②撕破的标签全部拼好(没有就跳过) ③标签一次挂一张 ④疑点一次贴一张 ⑤填空一次填一个。 */
+          let dockedNow = 0;
           for (let g = 0; g < 40 && (state.tube.next < state.pileOrder.length || state.tube.at.some(Boolean)); g++)
-            for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) tubeDock(k); }
+            for (let k = 0; k < 3; k++) { if (!state.tube.at[k]) tubeArrive(k); if (state.tube.at[k]) { tubeDock(k); dockedNow++; } }
           if (preludeOn && VOLUMES[state.vol].prelude.eye && preludeNoted < 2) {   // 眼神开场:点文书 → 贴来信 → 点两下桌面 → 一句一句点过去
             const pe = $('d2PreEye'); if (pe) return pe._step ? pe._step() : 'wait';
             if (preludeNoted !== 1) return 'wait';
@@ -7013,8 +7027,21 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
             if (preludeNoted === 2) { if (d2Cam === 'wall') { preludeGo(); return 'go'; } d2Look(true); return 'look'; }
             return 'wait';
           }
+          if (ARCHIVE_NODES.length && !state.labOut) {       // ① 邮筒到位:文书筒都上架了,标签筒也替玩家放下(架上有空座放空座,没有就立在桌垫下沿),倒出标签
+            devStepBusy = true; let tries = 0;
+            (function waitLab() {
+              if (state.vol !== vol0 || state.phase !== 'spread' || state.stage !== 'tag' || state.labOut || tries++ > 40) { devStepBusy = false; return; }
+              const w = labRun;
+              if (w && w.classList.contains('wait') && w._spit) { const st = seatFreeNear(DOCK.top + (RACK_N - 1) * DOCK.pitch, '_lab');
+                if (st >= 0) capPut(w, DOCK.x, DOCK.top + st * DOCK.pitch); else capPut(w, 1090, 1000);
+                w._spit(); setTimeout(() => { devStepBusy = false; }, 2300); return; }
+              setTimeout(waitLab, 250);
+            })();
+            return 'tubes';
+          }
+          if (dockedNow) return 'tubes';
           const jobs = [];
-          if (tornLeft()) { const ids = NODES.filter(n => !torn.done[n.id]).map(n => n.id); if (!state.labOut) { ids.forEach(x => tornJoin(x, true)); } else { run(ids.map(x => () => tornJoin(x)), 420, () => {}); return 'torn'; } }   // 撕破的标签:先替玩家拼好
+          if (tornLeft()) { const ids = NODES.filter(n => !torn.done[n.id]).map(n => n.id); run(ids.map(x => () => tornJoin(x)), 420, () => {}); return 'torn'; }   // ② 撕破的标签:全部拼好
           ARCHIVE_NODES.forEach(n => { const id = (DOCS.find(d => CORRECT[d.id] === n.entry) || {}).id;
             if (id && state.cellFill[n.id] !== id) jobs.push(() => stringAttach(n.id, id)); });
           if (!jobs.length) {
@@ -7025,16 +7052,16 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
             }
             const pr = pasteReply(); if (pr !== null) return pr;
             gate1.sig = ''; gate1Schedule(); return 'check'; }
-          run(jobs, 420, () => { gate1Schedule(); });
-          return 'tags';
+          jobs[0](); if (jobs.length === 1) gate1Schedule();   // ③ 一次只挂一张;最后一张挂上后配对门照常判
+          return 'tag';
         }
         if (state.stage === 'doubt') {
           const jobs = [];
           Object.keys(state.doubtOf).forEach(docId => { const sl = slipById(state.doubtOf[docId]); if (!sl || sl.doc !== docId) jobs.push(() => slipDetach(docId)); });
           doubtSlips().filter(x => x.doc && state.doubtOf[x.doc] !== x.id).forEach(x => jobs.push(() => slipAttach(x.id, x.doc)));
           if (!jobs.length) { gate2.sig = ''; gate2Schedule(); return 'check'; }
-          run(jobs, 520, () => { gate2Schedule(); });
-          return 'doubts';
+          jobs[0](); if (jobs.length === 1) gate2Schedule();   // ④ 一次只贴(或揭)一张;最后一张贴上后疑点门照常判
+          return 'doubt';
         }
         if (state.stage === 'lock' && retRun && !retRun.over) {     // 无关文书正等着送回:筒进了管口就替玩家扳扳手,一只一只发走
           devStepBusy = true; let idle = 0;
