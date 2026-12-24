@@ -16,6 +16,7 @@
     { id: 's6', doc: 'd6', at: [2, 0], src: '宗二 · 米达佐来函', txt: '「穿的是工人那种短外套，都戴着科波拉」', newPage: true, draw: ['cap', 'coat'], ok: '短外套和科波拉画上了。前面那一页没有动。' },
     { id: 's5', doc: 'd7', at: [2, 0], src: '宗二 · 旅店伙计来函', txt: '「剃着寸头，眼皮上有颗黑痣。腮骨突出，络腮胡短短的贴着面皮。」', newPage: true, erase: ['patch'], eraseFor: { mark: 'patch' }, draw: ['hair', 'face', 'beard', 'mark'], ok: '脸画出来了。摘了帽子是寸头；不是眼罩，是眼皮上的一颗黑痣。' },
     { id: 's7', doc: 'd7', after: 's5', at: [2, 0], src: '宗二 · 旅店伙计来函', txt: '「看着四十上下」', draw: ['age'], ok: '皱着的眉头、眼角和法令纹画上了。' },
+    { id: 's11', doc: 'd7', after: 's5', at: [2, 0], src: '宗二 · 旅店伙计来函', txt: '「他喝酒用的是左手，掏钱也是」', draw: ['hand'], ok: '惯用左手，记在旁边了。' },
     { id: 's9', doc: '_ask', see: '.hp-img', at: [4, 3], src: '宗四 · 线人寄来的秋猎图', txt: '图上的他还年轻', newPage: true, erase: ['age'], draw: [], ok: '年轻时就是这张脸。' },
     { id: 's8', src: '宗五 · 拿给迪莱蒂认', txt: '「好像是……我不太确定。」', erase: 'coat', draw: ['cloak'], redraw: true, ok: '迪莱蒂：「就是他。」' }
   ];
@@ -163,6 +164,11 @@
         line(x, 'M382 292 C390 289,396 285,401 280', 1.1); line(x, 'M383 298 C391 299,398 299,404 298', 1.1); line(x, 'M382 304 C389 308,395 312,400 317', 1.1);     // 眼角(他的左眼)
         line(x, 'M250 312 C262 318,276 318,288 313', 1, 0.7); line(x, 'M332 313 C344 318,358 318,370 312', 1, 0.7);                                              // 眼袋
         line(x, 'M290 346 C276 362,266 380,262 400', 1.5); line(x, 'M330 346 C344 362,354 380,358 400', 1.5);                                                    // 法令纹
+      } },
+    { id: 'hand', name: '惯用手', brush: 40, zone: function (x, y) { return x >= 446 && x <= 612 && y >= 300 && y <= 400; }, art: function (x) {   // 惯用手画不到脸上:在画像旁边记一笔(用户 2026-12-24「惯用手要特别在画本上记一笔」);是这个人的特征,另起一页时跟着带过去
+        x.fillStyle = 'rgba(' + INK + ',.9)'; x.font = '34px "Kaiti SC","STKaiti","KaiTi",serif'; x.textBaseline = 'middle';
+        x.fillText('惯用', 462, 330); x.fillText('左手', 496, 368);
+        line(x, 'M460 392 C500 386,560 388,596 380', 1.2);
       } }
   ];
 

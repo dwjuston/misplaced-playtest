@@ -359,7 +359,7 @@ const VOL_4 = {
     name: { zh: '卷宗三', en: 'Volume III' }, bundleLabel: { zh: '卷宗三', en: 'Vol. III' }, fascicolo: 'FASCICOLO III',
     boardTag: { zh: '依序一笔贯通（①→④）', en: 'One stroke, in order (①→④)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye1.png',   // 过场眼神：底=眼神6 → 点击淡入 眼神1
-    openToast: { zh: '六份。四件归档，两件弃置。', en: 'Six papers. Four to file, two to discard.' },
+    openToast: { zh: '六份。四份挂标签归档，两份不用挂。', en: 'Six papers. Four to label and file, two to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -497,7 +497,7 @@ const VOL_5 = {
   doubts: { slips: [
       { id: 'p1', doc: 'w2', text: { zh: '平常不管，为什么偏偏这天管？', en: 'He never minded before — why that day?' } },
       { id: 'p2', doc: 'w3', text: { zh: '门推不开，他为什么不查？', en: 'The door would not open — why didn’t he look into it?' } },
-      { id: 'p3', doc: 'w4', text: { zh: '登上一等车的那两个人是谁？', en: 'Who were the two who boarded first class?' } },
+      { id: 'p3', doc: 'w4', face: true, text: { zh: '登上一等车的那两个人是谁？', en: 'Who were the two who boarded first class?' } },
       { id: 'p4', doc: 'w7', text: { zh: '夏拉站还在的扳手，谁拿走了？', en: 'The wrench was there at Sciara — who took it?' } },
       { id: 'p5', doc: null, text: { zh: '站长当时为什么不在站台？', en: 'Why was the stationmaster away from the platform?' } }
     ] },

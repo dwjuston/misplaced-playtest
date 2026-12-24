@@ -241,6 +241,33 @@
   .d2-chase.eb-open .ch-it.hot:hover{transform:translateY(-8px)}
   .d2-chase.eb-open .ch-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;padding:5px 14px;border-radius:4px;font:700 22px/1.3 var(--fam-ui,"Songti SC",serif);color:#3a2408;background:#f0dcae;box-shadow:0 3px 6px rgba(0,0,0,.5);cursor:pointer;pointer-events:auto}
   /* 人物志(占位):一本摊开的相册,一次只看一个人——左页相片和名字,右页名下文书;不滚动,翻页靠右边的色签和页角(用户 2026-12-21:「改成单页的形式，不要上下滚动，我们是一个拟物设计」) */
+  /* 地图(canon G94、G95):格架那一格里立着的一卷纸,摊开是一大张;四张图在纸的上沿换。 */
+  #eb-modal .eb-dv.eb-mapv{width:1120px;height:800px;max-width:none;flex:none;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:block;position:relative;font-family:"Songti SC","Noto Serif CJK SC",serif;color:#342a1e}
+  #eb-modal .eb-mapv .mp-sheet{position:absolute;left:34px;right:34px;top:46px;bottom:0;background:#f1e7cf;box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 0 60px rgba(150,120,70,.22)}
+  #eb-modal .eb-mapv .mp-roll{position:absolute;top:34px;bottom:-12px;width:40px;border-radius:20px;background:linear-gradient(90deg,#a48a5a,#efe2bf 38%,#d9c79a 62%,#8a7146);box-shadow:0 14px 24px rgba(0,0,0,.5)}
+  #eb-modal .eb-mapv .mp-roll.l{left:0}#eb-modal .eb-mapv .mp-roll.r{right:0}
+  #eb-modal .eb-mapv .mp-tabs{position:absolute;left:70px;top:8px;display:flex;gap:6px}
+  #eb-modal .eb-mapv .mp-tab{padding:8px 18px 9px;background:#d9c9a0;border:1px solid #9a7a3e;border-bottom:0;font-size:18px;cursor:pointer;color:#5a4a34;border-radius:4px 4px 0 0;white-space:nowrap}
+  #eb-modal .eb-mapv .mp-tab.on{background:#f1e7cf;color:#2a2018;font-weight:700}
+  #eb-modal .eb-mapv .mp-tab small{font-size:12px;margin-left:8px;opacity:.7;font-weight:400}
+  #eb-modal .eb-mapv svg{position:absolute;left:44px;right:44px;top:60px;bottom:14px;width:calc(100% - 88px);height:calc(100% - 74px)}
+  #eb-modal .eb-mapv path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+  #eb-modal .eb-mapv .coast{stroke:#4a3a26;stroke-width:1.4}#eb-modal .eb-mapv .rail{stroke:#2a2018;stroke-width:2;stroke-dasharray:8 4}
+  #eb-modal .eb-mapv .st1{stroke:#4a3a26;stroke-width:2.2}#eb-modal .eb-mapv .st2{stroke:#8a7a5c;stroke-width:1.1}#eb-modal .eb-mapv .blk{stroke:#6a5a44;stroke-width:1;fill:rgba(106,90,68,.12)}
+  #eb-modal .eb-mapv .sea{font-size:15px;fill:#8a9a9a;letter-spacing:8px;font-style:italic}
+  #eb-modal .eb-mapv .trk{stroke:#6a5a44;stroke-width:1.2;stroke-dasharray:3 3}#eb-modal .eb-mapv .alley{stroke:#6a5a44;stroke-width:1.8;stroke-dasharray:1 4}#eb-modal .eb-mapv .route{stroke:#7a3022;stroke-width:1.4;stroke-dasharray:6 5}
+  #eb-modal .eb-mapv .lab{font-size:13px;fill:#2a2018;paint-order:stroke;stroke:#f1e7cf;stroke-width:3px}#eb-modal .eb-mapv .lab.dim{font-size:11px;fill:#8a7a62}
+  #eb-modal .eb-mapv .ic{stroke:#2a2018;stroke-width:1.5;fill:#f1e7cf}#eb-modal .eb-mapv .ic.fill{fill:#2a2018}#eb-modal .eb-mapv .ic.gar{stroke:#5a6a2a}
+  #eb-modal .eb-mapv .pl.has{cursor:pointer}
+  #eb-modal .eb-mapv .cnt circle{fill:#9a2f22}#eb-modal .eb-mapv .cnt text{fill:#fff;font:700 8.5px sans-serif;text-anchor:middle}
+  #eb-modal .eb-mapv .ring{fill:none;stroke:#c8452a;stroke-width:2.2;opacity:0}#eb-modal .eb-mapv .pl.hot .ring{opacity:1}
+  #eb-modal .eb-mapv .bar path{stroke:#2a2018;stroke-width:1.2}#eb-modal .eb-mapv .bar text{font-size:10.5px;fill:#2a2018}
+  #eb-modal .eb-mapv .mp-pop{position:absolute;box-sizing:border-box;width:380px;max-height:420px;overflow:auto;background:#fbf5e2;border:1px solid #6a5a3c;box-shadow:4px 8px 20px rgba(0,0,0,.4);padding:12px 14px;z-index:5;display:none;white-space:normal}
+  #eb-modal .eb-mapv .mp-pop h3{margin:0 0 6px;font-size:20px;border-bottom:1px solid #c3ac82;padding-bottom:5px}#eb-modal .eb-mapv .mp-pop h3 small{font-weight:400;font-size:13px;color:#6a5a44;margin-left:8px}
+  #eb-modal .eb-mapv .mp-it{padding:6px 7px;border-radius:3px;cursor:pointer;line-height:1.5;font-size:17px}#eb-modal .eb-mapv .mp-it:hover{background:#eadcb6}
+  #eb-modal .eb-mapv .mp-it i{display:block;font-style:normal;font-size:13px;color:#6a5a44}
+  #eb-modal .eb-mapv .mp-none{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:18px;color:#6a5a44}
+  #eb-modal .eb-mapback{position:absolute;left:16px;top:16px;font-size:15px;cursor:pointer;color:#f0e0bf;border:1px solid #9a7a3e;border-radius:4px;padding:3px 10px}
   #eb-modal .eb-dv.eb-album{width:1040px;height:660px;max-width:none;flex:none;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:block;position:relative;transform-origin:50% 50%}
   #eb-modal .eb-album .ab-cover{position:absolute;inset:0;border-radius:10px;background:#4a2a22;box-shadow:inset 0 0 0 3px #2f1812,inset 0 0 0 10px #5a342a,0 26px 60px rgba(0,0,0,.6)}
   #eb-modal .eb-album .ab-pg{position:absolute;top:18px;bottom:18px;width:486px;box-sizing:border-box;background:#f1e7cf;color:#342a1e;font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif}
@@ -857,6 +884,7 @@
     if(k==='tall'){ var g=''; [[150,300,-8],[120,250,-28],[182,240,22],[100,180,-40],[200,170,38],[150,150,0],[128,90,-18],[176,80,16],[150,30,4]].forEach(function(q,i){ g+=leaf(q[0],q[1],34,74,q[2],i%2?'#3f6a50':'#57896a'); });
       return '<svg viewBox="0 0 300 500"><path d="M150 400V60" stroke="#2f4a38" stroke-width="7"/>'+g+pot(95,400,110,96)+'</svg>'; }
     if(k==='album') return '<svg viewBox="0 0 130 300"><rect x="6" y="6" width="118" height="290" rx="3" fill="#4a2a22"/><rect x="6" y="6" width="16" height="290" fill="#2f1812"/><path d="M124 6v290h-18z" fill="rgba(0,0,0,.28)"/><path d="M6 34h118M6 44h118M6 250h118M6 260h118" stroke="#c9a24a" stroke-width="3"/><rect x="32" y="70" width="70" height="150" fill="#e2c46c"/><rect x="36" y="74" width="62" height="142" fill="none" stroke="#7a5a1e" stroke-width="2"/><text x="67" y="118" text-anchor="middle" font-size="34" font-weight="700" fill="#3a2608" font-family="Songti SC,serif"><tspan x="67">人</tspan><tspan x="67" dy="42">物</tspan><tspan x="67" dy="42">志</tspan></text></svg>';
+    if(k==='map') return '<svg viewBox="0 0 70 300"><defs><linearGradient id="ebmr" x1="0" x2="1"><stop offset="0" stop-color="#a48a5a"/><stop offset=".4" stop-color="#efe2bf"/><stop offset=".7" stop-color="#d9c79a"/><stop offset="1" stop-color="#8a7146"/></linearGradient></defs><rect x="12" y="8" width="46" height="288" rx="20" fill="url(#ebmr)"/><ellipse cx="35" cy="14" rx="23" ry="8" fill="#f1e7cf" stroke="#8a7146" stroke-width="1.5"/><path d="M35 14c5-2 9 1 8 4s-7 3-9 0" fill="none" stroke="#8a7146" stroke-width="1.5"/><path d="M12 150h46M12 162h46" stroke="#8a2f22" stroke-width="4"/><rect x="18" y="52" width="34" height="78" fill="#efe6cf" stroke="#8a7146"/><text x="35" y="84" text-anchor="middle" font-size="26" font-weight="700" fill="#3a2608" font-family="Songti SC,serif"><tspan x="35">地</tspan><tspan x="35" dy="32">图</tspan></text></svg>';
     if(k==='index') return '<svg viewBox="0 0 150 300"><rect x="10" y="10" width="124" height="286" fill="#34405e"/><rect x="10" y="10" width="22" height="286" fill="#232c44"/><path d="M134 10v286h-20z" fill="rgba(0,0,0,.25)"/><rect x="42" y="40" width="76" height="150" fill="#efe6cf"/><text x="80" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="#3a2608" font-family="Songti SC,serif"><tspan x="80">文</tspan><tspan x="80" dy="34">书</tspan><tspan x="80" dy="34">目</tspan><tspan x="80" dy="34">录</tspan></text><path d="M10 232h124M10 246h124" stroke="#c9a24a" stroke-width="3"/></svg>';
     return '';
   }
@@ -878,6 +906,7 @@
       if(ci<cells.length-1) inn.appendChild(el('<div class="ch-bd" style="top:'+(y1-11.5).toFixed(1)+'px"></div>'));
       if(n>=3){ put('tall',240,Math.min(470,(y1-y0)-40),40,floor); return; }
       if(!mainDone && ci>0){ mainDone=true; var a=put('album',112,258,44,floor); hot(a, showPeople); put('index',104,208,168,floor); hot(inn.lastChild, showIndex);
+        if(w.MP_EBMAP){ put('map',58,244,290,floor); hot(inn.lastChild, showMap); }   // 地图:和人物志、文书目录并排的第三件(用户 2026-12-24)
         if(_personFilter){ var info=pget(_personFilter), tg=el('<span class="ch-tag">只看：'+esc(info&&!info.hidden?info.name:'未明牌')+'　✕</span>'); ['pointerdown','mousedown'].forEach(function(t){ tg.addEventListener(t,function(e){ e.stopPropagation(); }); }); tg.addEventListener('click',function(e){ e.stopPropagation(); _personFilter=null; render(); }); tg.style.top='auto'; tg.style.bottom='100%'; tg.style.marginBottom='8px'; a.appendChild(tg); }
         return; }
       /* 其余的格空着:没什么可摆的就不硬摆;摆的东西都立在隔板上,不挂、不斜靠(用户 2026-12-21) */
@@ -960,9 +989,101 @@
     }
     draw(); els.modal.classList.add('show');
   }
+  /* 地图(canon G94、G95;用户 2026-12-24:「将地图作为一种查看文书的手段」「悬浮在地图里该处地点时 玩家就能看到此处发生的事件 点击可看文章全文」
+     「地图是独立于人物志的东西，它摆在实体事件簿中人物志的旁边」)。文书不分归不归档:只要读到了那一卷,那一卷里出在这处的事就挂上。
+     线人回信的附件要等那一卷封了、或那封回信已经送到才算读到。数据在 scripts/eb-map.js。 */
+  var _mapPage='r';
+  function mapSeen(m){
+    var cur=w.MP_ACTIVE_CASE||1; if(m[0]<cur) return true; if(m[0]>cur) return false;
+    var cv=currentVol(); if(m[2]) return m[1]<=cv;
+    if(m[1]<cv) return true;
+    try{ if(readArchiveSet(CN[m[0]-1]).has(m[1])) return true; }catch(e){}
+    var bare=String(m[3]).replace(/^【[^】]*】/,''); return deliveredDocs().some(function(d){ return String(d.head).replace(/^【[^】]*】/,'')===bare; });
+  }
+  function mapDoc(m){
+    var c=w.MP_CASES&&w.MP_CASES[m[0]], v=c&&c.volumes&&c.volumes[m[1]], tx='', head=m[3]; if(!v) return {head:head,text:''};
+    try{
+      if(m[2]){ var d=null; (v.docs||[]).forEach(function(x){ if(!d&&x.id===m[2]&&!x.again) d=x; }); if(d){ tx=flat(d); head=S(d.title&&d.title.zh)||head; } }
+      else ((v.ask&&v.ask.attaches)||[]).forEach(function(t){ if(!tx&&S(t.head).replace(/<[^>]+>/g,'')===m[3]) tx=String(t.text||'').replace(/<[^>]+>/g,''); });
+    }catch(e){}
+    return {head:head,text:tx};
+  }
+  function showMap(){
+    var D=w.MP_EBMAP; if(!D) return; albumOff();
+    var dv=els.dv, NS='http://www.w3.org/2000/svg'; dv.classList.add('eb-mapv');
+    var sc=Math.min(1, window.innerWidth*.94/1120, window.innerHeight*.92/830); dv.style.transform=sc<1?('scale('+sc.toFixed(4)+')'):'';
+    var ms=function(p){ return (p.m||[]).filter(mapSeen); };
+    var cur=w.MP_ACTIVE_CASE||1, cv=currentVol();
+    var shown=function(p){ return p.k==='real'||ms(p).length>0||(p.vis&&(p.vis[0]<cur||(p.vis[0]===cur&&p.vis[1]<=cv))); };
+    var E=function(par,tag,at,txt){ var e=document.createElementNS(NS,tag); for(var k in at) e.setAttribute(k,at[k]); if(txt!=null) e.textContent=txt; par.appendChild(e); return e; };
+    var dd=function(pts){ return 'M'+pts.map(function(q){ return q[0]+' '+q[1]; }).join('L'); };
+    function icon(g,ic,x,y){
+      if(ic==='st') E(g,'circle',{class:'ic fill',cx:x,cy:y,r:4});
+      else if(ic==='town') E(g,'circle',{class:'ic',cx:x,cy:y,r:4.6});
+      else if(ic==='house') E(g,'rect',{class:'ic',x:x-4.5,y:y-4.5,width:9,height:9});
+      else if(ic==='church'){ E(g,'rect',{class:'ic',x:x-4.5,y:y-4,width:9,height:8}); E(g,'path',{class:'ic',d:'M'+x+' '+(y-4)+'v-8M'+(x-3)+' '+(y-9)+'h6'}); }
+      else if(ic==='gar') E(g,'path',{class:'ic gar',d:'M'+x+' '+(y-5)+'l5 5l-5 5l-5-5z'});
+      else if(ic==='bridge') E(g,'path',{class:'ic',d:'M'+(x-8)+' '+(y+4)+'q8-13 16 0M'+(x-8)+' '+(y+4)+'v4M'+(x+8)+' '+(y+4)+'v4',style:'fill:none;stroke-width:1.9'});
+      else if(ic==='tun') E(g,'path',{class:'ic fill',d:'M'+(x-5)+' '+(y+4)+'v-5q5-8 10 0v5z'});
+      else if(ic==='mark') E(g,'path',{class:'ic',d:'M'+(x-4)+' '+(y-4)+'l8 8M'+(x+4)+' '+(y-4)+'l-8 8',style:'stroke:#7a3022;stroke-width:1.9'});
+      else if(ic==='alley') E(g,'circle',{class:'ic fill',cx:x,cy:y,r:2.4});
+    }
+    var popT=null, popId=null, pop=null, svgEl=null;
+    function hidePop(now){ clearTimeout(popT); var f=function(){ popId=null; if(pop) pop.style.display='none'; Array.prototype.forEach.call(dv.querySelectorAll('.pl.hot'),function(n){ n.classList.remove('hot'); }); }; if(now) f(); else popT=setTimeout(f,260); }
+    function showPop(p,g){ clearTimeout(popT); if(popId===p.id) return; hidePop(true); popId=p.id; g.classList.add('hot');
+      var M=ms(p);
+      pop.innerHTML='<h3>'+esc(p.n)+'<small>'+M.length+' 件事</small></h3>'+M.map(function(x,k){ return '<div class="mp-it" data-k="'+k+'">'+esc(x[4])+'<i>宗'+CN[x[0]-1]+'卷'+CN[x[1]]+'《'+esc(String(x[3]).replace(/^【[^】]*】/,''))+'》</i></div>'; }).join('');
+      pop.style.display='block'; pop.scrollTop=0;
+      /* 位置按纸面自己的坐标算,不量屏幕(量屏幕在刚摊开时会偏):点在图上的位置→纸面,弹框放右边,放不下放左边,上下左右都收在纸里 */
+      var pgH=+svgEl.getAttribute('viewBox').split(' ')[3], bw=dv.offsetWidth-88, bh=dv.offsetHeight-74, k=Math.min(bw/D.W,bh/pgH), ox=44+(bw-D.W*k)/2, oy=60+(bh-pgH*k)/2;
+      var bb=g.querySelector('.hit').getBBox(), L=ox+bb.x*k, R=ox+(bb.x+bb.width)*k, T=oy+bb.y*k, PW=pop.offsetWidth, PH=pop.offsetHeight;
+      var x=R+10; if(x+PW>dv.offsetWidth-44) x=L-PW-10; x=Math.max(44,Math.min(x,dv.offsetWidth-44-PW));
+      var y=Math.max(56,Math.min(T-20,dv.offsetHeight-10-PH));
+      pop.style.left=x+'px'; pop.style.top=y+'px';
+      pop.onclick=function(e){ e.stopPropagation(); var t=e.target.closest&&e.target.closest('.mp-it'); if(t) openDoc(p,+t.dataset.k); };
+    }
+    /* 点一件事=看那份文书的全文;同一处别的文书排成页签,左上角回地图。这里只是看,不带「出示」(弃置的也在里头,弃置件不作凭据)。 */
+    function openDoc(p,k){
+      var M=ms(p), list=[], at=0; M.forEach(function(x,i){ var j=-1; list.forEach(function(y,q){ if(y[0]===x[0]&&y[1]===x[1]&&y[3]===x[3]) j=q; }); if(j<0){ list.push(x); j=list.length-1; } if(i===k) at=j; });
+      albumOff();
+      (function paint(){ var d=mapDoc(list[at]);
+        dv.innerHTML='<div class="eb-dvh"><span class="eb-mapback">◂ 地图</span><div class="eb-dvname">'+esc(String(d.head).replace(/^【[^】]*】/,''))+'</div></div>'+
+          (list.length>1?'<div class="eb-dvtabs">'+list.map(function(y,i){ return '<span class="eb-dvtab '+(i===at?'on':'')+'" data-d="'+i+'">'+esc(String(y[3]).replace(/^【[^】]*】/,''))+'</span>'; }).join('')+'</div>':'')+
+          '<div class="eb-dvb">'+((w.MP_EXHIBIT&&w.MP_EXHIBIT.forHead)?w.MP_EXHIBIT.forHead(d.head):'')+rich(d.text)+'</div>';
+        dv.querySelector('.eb-mapback').onclick=function(e){ e.stopPropagation(); showMap(); };
+        Array.prototype.forEach.call(dv.querySelectorAll('.eb-dvtab'),function(t){ t.onclick=function(e){ e.stopPropagation(); at=+t.dataset.d; paint(); }; });
+      })();
+    }
+    function draw(){
+      var pg=null; D.pages.forEach(function(q){ if(q.id===_mapPage) pg=q; }); if(!pg){ pg=D.pages[0]; _mapPage=pg.id; }
+      dv.innerHTML='<i class="mp-roll l"></i><i class="mp-roll r"></i><div class="mp-sheet"></div><div class="mp-tabs">'+D.pages.map(function(q){ var n=D.PL.filter(function(x){ return x.pg===q.id&&ms(x).length; }).length;
+        return '<span class="mp-tab'+(q.id===pg.id?' on':'')+'" data-p="'+q.id+'">'+esc(q.name)+(n?'<small>'+n+' 处</small>':'')+'</span>'; }).join('')+'</div><div class="mp-pop"></div>';
+      pop=dv.querySelector('.mp-pop'); pop.onmouseenter=function(){ clearTimeout(popT); }; pop.onmouseleave=function(){ hidePop(); };
+      Array.prototype.forEach.call(dv.querySelectorAll('.mp-tab'),function(t){ t.onclick=function(e){ e.stopPropagation(); _mapPage=t.dataset.p; draw(); }; });
+      var svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 '+D.W+' '+pg.H); svgEl=svg; dv.insertBefore(svg,pop);
+      pg.g.forEach(function(x){ E(svg,'path',{class:x[0],d:x[1]}); }); (pg.sea||[]).forEach(function(q){ E(svg,'text',{class:'sea',x:q[0],y:q[1]},q[2]); });
+      if(pg.km){ var bw=(+pg.scale)*pg.km, bg=E(svg,'g',{class:'bar'}); E(bg,'path',{d:'M20 '+(pg.H-16)+'h'+bw+'M20 '+(pg.H-16)+'v-5M'+(20+bw)+' '+(pg.H-16)+'v-5'}); E(bg,'text',{x:26+bw,y:pg.H-12},pg.km+' 公里'); }
+      else E(E(svg,'g',{class:'bar'}),'text',{x:16,y:pg.H-12},pg.scale);
+      D.PL.filter(function(p){ return p.pg===pg.id&&shown(p); }).forEach(function(p){
+        var xy=p.p, n=ms(p).length, g=E(svg,'g',{class:'pl'+(n?' has':'')});
+        (p.alleys||[]).slice(0,1).forEach(function(a){ E(g,'path',{class:'alley',d:dd(a)}); });
+        (p.extra||[]).forEach(function(a){ E(g,'path',{class:a[0],d:dd(a[1])}); });
+        if(p.route) E(g,'path',{class:'route',d:'M'+p.route[0][0]+' '+p.route[0][1]+'Q'+p.route[1][0]+' '+p.route[1][1]+' '+p.route[2][0]+' '+p.route[2][1]});
+        else icon(g,p.ic,xy[0],xy[1]);
+        E(g,'circle',{class:'ring',cx:xy[0],cy:xy[1],r:14});
+        var t=E(g,'text',{class:'lab'+(p.dim&&!n?' dim':''),x:xy[0]+p.la[0],y:xy[1]+p.la[1]},p.n);
+        if(n){ var c=E(g,'g',{class:'cnt'}); E(c,'circle',{cx:xy[0]+8,cy:xy[1]-8,r:6}); E(c,'text',{x:xy[0]+8,y:xy[1]-5},n);
+          var bb=t.getBBox(), x0=Math.min(xy[0]-14,bb.x-2), y0=Math.min(xy[1]-14,bb.y-2), x1=Math.max(xy[0]+14,bb.x+bb.width+2), y1=Math.max(xy[1]+14,bb.y+bb.height+2);
+          E(g,'rect',{class:'hit',x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'transparent'});
+          g.addEventListener('mouseenter',function(){ showPop(p,g); }); g.addEventListener('mouseleave',function(){ hidePop(); });
+          g.addEventListener('click',function(e){ e.stopPropagation(); showPop(p,g); }); }   // 点一处和悬停一样,先出这里的事;只有一件也不直接翻开(两种地方一个规矩)
+      });
+    }
+    draw(); els.modal.classList.add('show');
+  }
   function closeAlbum(){ els.modal.classList.remove('show'); }
   /* 弹窗换回文书/目录时,把相册那套尺寸收掉 */
-  function albumOff(){ if(els.dv){ els.dv.classList.remove('eb-album'); els.dv.style.transform=''; } }
+  function albumOff(){ if(els.dv){ els.dv.classList.remove('eb-album'); els.dv.classList.remove('eb-mapv'); els.dv.style.transform=''; } }
   function showIndex(){
     albumOff();
     if(!MX) MX=buildMatrix();

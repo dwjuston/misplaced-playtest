@@ -32,7 +32,7 @@ const VOL2_1 = {
       report: [
         '这一卷有两处要问你。',
         '一、二月一日晚，橄榄油商人{1}在阿尔塔维拉看见{2}进了一处农舍，出来时都换了衣裳。这处农舍是谁的？',
-        '二、一八九二年十月，特尔米尼的医馆收过一张兑不出的{3}，来求医的三个人里有两个穿着{4}。那两年这一带有没有人在使假钞？'
+        '二、一八九二年十月，巴勒莫的医馆收过一张兑不出的{3}，来求医的三个人里有两个穿着{4}。那两年这一带有没有人在使假钞？'
       ],
       sign: '—— 莱昂',
       blanks: { 1: { type: 'text', ans: '尼科洛·米达佐' }, 2: { type: 'text', ans: '菲利佩洛、丰塔纳' }, 3: { type: 'text', ans: '一百里拉纸币' }, 4: { type: 'text', ans: '铁路制服' } },
@@ -46,7 +46,7 @@ const VOL2_1 = {
     name: { zh: '卷宗一', en: 'Volume I' }, bundleLabel: { zh: '卷宗一', en: 'Vol. I' }, fascicolo: 'FASCICOLO I',
     boardTag: { zh: '依序一笔贯通（①→⑦）', en: 'One stroke, in order (①→⑦)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye1.png',
-    openToast: { zh: '七份文书，皆可归档。', en: 'Seven papers — all to be filed.' },
+    openToast: { zh: '七份文书，都要挂标签归档。', en: 'Seven papers — all to be labelled and filed.' },
     waitToast: ''
   },
   catalog: {
@@ -54,7 +54,7 @@ const VOL2_1 = {
     entries: [
       { id: 'e1', no: '一', title: { zh: '包厢报告', en: 'The Compartment Report' }, note: { zh: '站务员报告　五号包厢的血迹', en: 'A stationman’s report — blood in compartment five' } },
       { id: 'e2', no: '二', title: { zh: '线索征集', en: 'The Call for Leads' }, note: { zh: '警察局征集 337 次列车命案线索', en: 'Police call for leads on the 337 train murder' } },
-      { id: 'e3', no: '三', title: { zh: '乘务之嫌', en: 'Railwaymen under Suspicion' }, note: { zh: '特尔米尼　三名男子求医·可疑纸币', en: 'Termini — three men, a knife wound, a suspect note' } },
+      { id: 'e3', no: '三', title: { zh: '乘务之嫌', en: 'Railwaymen under Suspicion' }, note: { zh: '巴勒莫　三名男子求医·可疑纸币', en: 'Palermo — three men, a knife wound, a suspect note' } },
       { id: 'e4', no: '四', title: { zh: '乘务自述', en: 'The Crew’s Own Account' }, note: { zh: '警方初步问询路易吉与朱塞佩', en: 'Police first questioning of Luigi and Giuseppe' } },
       { id: 'e5', no: '五', title: { zh: '刀具陈述', en: 'The Knife Statement' }, note: { zh: '乘务员谈路易吉的随身折叠刀', en: 'A guard on Caruso’s folding knife' } },
       { id: 'e6', no: '六', title: { zh: '目击来函', en: 'The Eyewitness Letter' }, note: { zh: '阿尔塔维拉　两名男子夜入农舍', en: 'Altavilla — two men to a farmhouse by night' } },
@@ -68,8 +68,8 @@ const VOL2_1 = {
       { id: 'p2', doc: 'd3', text: { zh: '刀伤、假钞，或和假钞团伙有关。', en: 'A knife wound, a forged note — perhaps tied to a forgers’ ring.' } },
       { id: 'p3', doc: 'd4', text: { zh: '同在一趟车上，真的不熟？', en: 'Same train, same crew — and truly strangers?' } },
       { id: 'p6', doc: 'd5', text: { zh: '会不会也是杀害诺塔的凶器？', en: 'Could it also be the blade that killed Notarbartolo?' } },
-      { id: 'p4', doc: 'd6', text: { zh: '换了衣裳？等等看农舍后续的调查。', en: 'A change of clothes? Wait for what the farmhouse search turns up.' } },
-      { id: 'p7', doc: 'd7', text: { zh: '惯用手也是特征之一。', en: '' } },
+      { id: 'p4', doc: 'd6', face: true, text: { zh: '换了衣裳？等等看农舍后续的调查。', en: 'A change of clothes? Wait for what the farmhouse search turns up.' } },
+      { id: 'p7', doc: 'd7', face: true, text: { zh: '可是站长说的是眼罩，这两个是一个人吗？', en: '' } },
       { id: 'p5', doc: null, text: { zh: '来找家人的两位女眷是谁？', en: 'Who were the two women looking for their relative?' } }
     ] },
   board: {
@@ -113,8 +113,8 @@ const VOL2_1 = {
       sign: { zh: '巴勒莫皇家警察局　局长办公室', en: '' }
     },
     {
-      id: 'd3', kind: 'register', tag: { zh: '报', en: 'Dep.' }, ck: 'DENUNCIA', title: { zh: '可疑事件报告', en: '' }, cell: { zh: '特尔米尼医馆的报案登记', en: '' },
-      sub: { zh: '特尔米尼伊梅雷塞　报告人：彼得罗·曼奇尼，医馆负责人', en: '' },
+      id: 'd3', kind: 'register', tag: { zh: '报', en: 'Dep.' }, ck: 'DENUNCIA', title: { zh: '可疑事件报告', en: '' }, cell: { zh: '巴勒莫医馆的报案登记', en: '' },
+      sub: { zh: '巴勒莫　报告人：彼得罗·曼奇尼，医馆负责人', en: '' },
       cap: { zh: '一八九三年二月七日', en: '' }, seal: { zh: '报案', en: '' },
       lines: [
         { main: { zh: '情由', en: '' }, note: { zh: '去年十月二十一日晚，曾有三名形迹可疑的男子前来求医，其中一人受有刀伤，另外两名穿铁路制服，三人均拒绝报警，其中一名铁路职员曾冲洗刀具。', en: '' } },
@@ -218,7 +218,7 @@ const VOL2_2 = {
     name: { zh: '卷宗二', en: 'Volume II' }, bundleLabel: { zh: '卷宗二', en: 'Vol. II' }, fascicolo: 'FASCICOLO II',
     boardTag: { zh: '依序一笔贯通（①→⑥）', en: 'One stroke, in order (①→⑥)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '九份。六件归档，三件弃置。', en: 'Nine papers. Six to file, three to discard.' },
+    openToast: { zh: '九份。六份挂标签归档，三份不用挂。', en: 'Nine papers. Six to label and file, three to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -388,7 +388,7 @@ const VOL2_3 = {
     name: { zh: '卷宗三', en: 'Volume III' }, bundleLabel: { zh: '卷宗三', en: 'Vol. III' }, fascicolo: 'FASCICOLO III',
     boardTag: { zh: '依序一笔贯通（①→④）', en: 'One stroke, in order (①→④)' },
     eyeBase: 'assets/judge-eye-closed.png', eyeOpen: 'assets/eye2.png',
-    openToast: { zh: '六份。四件归档，两件弃置。', en: 'Six papers. Four to file, two to discard.' },
+    openToast: { zh: '六份。四份挂标签归档，两份不用挂。', en: 'Six papers. Four to label and file, two to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -541,7 +541,7 @@ const VOL2_4 = {
     name: { zh: '卷宗四', en: 'Volume IV' }, bundleLabel: { zh: '卷宗四', en: 'Vol. IV' }, fascicolo: 'FASCICOLO IV',
     boardTag: { zh: '依序一笔贯通（①→④）', en: 'One stroke, in order (①→④)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye2.png',
-    openToast: { zh: '七份。四件归档，三件弃置。', en: 'Seven papers. Four to file, three to discard.' },
+    openToast: { zh: '七份。四份挂标签归档，三份不用挂。', en: 'Seven papers. Four to label and file, three to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -576,7 +576,7 @@ const VOL2_4 = {
       cap: { zh: '一八九三年三月十八日', en: '' }, kicker: { zh: '鉴定报告', en: '' }, seal: { zh: '鉴定', en: '' },
       paras: [
         { zh: '依本局送检要求，对下列两张疑似伪造的一百里拉纸币进行了查验：', en: '' },
-        { zh: '甲件：由特尔米尼伊梅雷塞医馆负责人彼得罗·曼奇尼提交，据称于一八九二年十月二十一日晚收到。', en: '' },
+        { zh: '甲件：由巴勒莫医馆负责人彼得罗·曼奇尼提交，据称于一八九二年十月二十一日晚收到。', en: '' },
         { zh: '乙件：自制动员路易吉·卡鲁索随身钱夹搜获。', en: '' },
         { zh: '经核对，两张纸币均非正式发行的银行券。其纸质、印色及图案细部存在相同异常，尤其票面边框左下角有一处相同的刻印缺损。', en: '' },
         { zh: '据此判断，两张纸币极可能出自同一伪造版样。', en: '' },

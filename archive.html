@@ -924,7 +924,7 @@ body,#canvas{font-family:var(--fam-ui);}
   @keyframes labIn{ from{ opacity:0; transform:translate(var(--fx,-40px),var(--fy,-220px)) scale(.3) rotate(-8deg); } to{ opacity:1; } }
   /* 送标签的筒：镀镍的银白色，一眼看得出不是文书 */
   #d2World .w3.lab{ pointer-events:none; }
-  #d2World .w3.lab.wait{ pointer-events:auto; cursor:grab; }                          /* 躺在管口等玩家拖 */
+  #d2World .w3.lab.wait, #d2World .w3.lab.kept{ pointer-events:auto; cursor:grab; }                          /* 躺在管口等玩家拖 */
   #d2World .w3.lab.wait:hover .c3 > b{ filter:grayscale(.85) brightness(1.35); }
   #d2World .w3.lab .c3 > i:not(.xroll), #d2World .w3.lab .c3 > b, #d2World .w3.lab .c3 .xlid > *{ filter:grayscale(.85) brightness(1.08) contrast(1.05); }
   /* 线人那只筒：只是颜色比别的稍深 */
@@ -1421,6 +1421,7 @@ body,#canvas{font-family:var(--fam-ui);}
   #d2World .w3{ position:absolute; width:64px; height:182px; transform-style:preserve-3d; pointer-events:none; }
   #d2World .w3.live{ pointer-events:auto; cursor:grab; }
   #d2World .w3.drag{ cursor:grabbing; }
+  #d2World .w3.up.free, #d2World .w3.up.drag{ translate:0 0 8px; }   /* 立在桌上的筒(和正拖着的):平视桌面时筒是压扁的,抬到文书那一层(z=5)之上,不被文书盖住 */
   #d2World .w3.mv{ transition:left .26s cubic-bezier(.3,.9,.4,1), top .26s cubic-bezier(.3,.9,.4,1); }
   #d2World .w3 .sh{ position:absolute; left:6px; right:-2px; top:14px; bottom:2px; border-radius:16px; background:rgba(0,0,0,.42); filter:blur(7px); transform:translateZ(1px); transition:all .5s ease; }
   #d2World .w3.up .sh{ left:-2px; right:-8px; top:60px; bottom:54px; border-radius:50%; }
@@ -1673,6 +1674,7 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 和文书同一套（用户 2026-12-14）：悬停＝被点名＝抬起放大，被点名的略亮；挂对了不另作记号；不描边、不发光 */
   .d2-label:hover, .d2-label.hot{ box-shadow:var(--sh-lift), inset 0 0 0 1px rgba(122,48,34,.28); translate:-2px -4px; scale:1.035; }
   .d2-label{ transition-property:left, top, opacity, transform, box-shadow, translate, scale, filter; }
+  #canvas.d2-tubemove .d2-label{ transition:none !important; }   /* 拖着筒挪地方时,挂在它旁边的牌子不许慢半拍 */
   /* 放错（错够次数才具体提示的那一件）：整件红一下，不抖；红褪了右下角翘起来。
      翘角出来以后的起伏照搬文书翻页的折角：绕右下角放大到 1.075、1.5s 一个来回 */
   .d2-label::before, .d2-slipon::before{ content:""; position:absolute; inset:0; border-radius:inherit; background:var(--seal); opacity:0; pointer-events:none; mix-blend-mode:multiply; }
@@ -1709,10 +1711,20 @@ body,#canvas{font-family:var(--fam-ui);}
   /* 法官的章（用户 2026-12-14）：原来的方戳「已登记」换成圆章——蜡封图裁成正圆，大小跟着抬头走，整个落在抬头里，不碰正文那张纸（那张会翻页） */
   .d2-form-seal{ position:absolute; right:4px; top:50%; width:46px; height:46px; margin-top:-23px; border-radius:50%; font-size:0; color:transparent;
     background:url("assets/wax.png") center/118% no-repeat; clip-path:circle(46%); transform:rotate(-6deg); filter:saturate(.9); }
+  /* 第 5 次起给的答案:写在被点出的那份文书旁边(用户 2026-12-23) */
+  .file > .d2-ans{ position:absolute; left:calc(100% - 26px); top:74px; width:max-content; max-width:300px; padding:12px 16px 13px; pointer-events:none; white-space:normal; text-align:left; z-index:6;
+    font-family:var(--fam-whisper); font-size:24px; font-weight:700; line-height:1.4; color:#3a2a18;
+    background:linear-gradient(180deg,#f4e9c8,#e6d6a8); box-shadow:var(--sh-lift); transform:rotate(1.6deg); transform-origin:0 0;
+    animation:d2AnsIn .42s cubic-bezier(.3,1.2,.5,1) both; }
+  @keyframes d2AnsIn{ 0%{ opacity:0; translate:0 -10px; } 100%{ opacity:1; translate:0 0; } }
+  .file > .d2-ans.lft{ left:auto; right:calc(100% - 26px); transform:rotate(-1.6deg); transform-origin:100% 0; }
+  .file > .d2-ans b{ color:#8a2a16; }
   .d2-cap.filed::after{ content:""; position:absolute; right:3px; top:3px; width:17px; height:17px; border-radius:50%; background:var(--good); box-shadow:0 0 0 2px #1e3a22, 0 0 8px rgba(93,138,99,.8); }
   /* —— 线：从标签的孔连到壳子。平时细而淡；命中那份文书 / 悬停标签或壳子 / 正在拖 时变实 —— */
   .d2-strings{ display:none; position:absolute; left:0; top:0; z-index:46; pointer-events:none; overflow:visible; }
   #canvas.desk2 .d2-strings{ display:block; }
+  .d2-strings.d2-str-free{ transform:translateZ(9px); }   /* 桌上的筒到它的标签牌那一小截线:平铺,比文书和压扁的筒高一点 */
+  #canvas.desk2 .d2-side{ z-index:45; }   /* 标签牌要能压在文书上(筒立在桌垫上时牌子贴在筒右边):右栏这一层抬到文书层(44)之上;文书本来就到不了右栏,回信拖上本子时文书层自己升到 70 */
   .d2-strings.d2-str-v{ transform-origin:50% 100%; transform:rotateX(-90deg); }   /* 同一根线的竖面（抬头平视时看的是它）：底边压在桌面上，立起来 */
   .d2-strings .str{ fill:none; stroke:#a5391f; stroke-width:3.5; stroke-linecap:round; opacity:.9; transition:opacity var(--t2) ease, stroke var(--t2) ease, stroke-width var(--t1) ease; }
   .d2-strings .str.loose{ opacity:.8; }
@@ -1754,6 +1766,8 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-slip{ padding:11px 16px; border-radius:3px; color:#22384e; cursor:url("assets/cursor-grab.png") 23 26,grab; touch-action:none; user-select:none;
     background:linear-gradient(180deg,#e6edf4,#cfdbe7); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(58,90,122,.4);
     font-family:var(--fam-ui); font-weight:700; font-size:25px; line-height:1.3; transition:opacity var(--t2) ease, box-shadow var(--t1) ease; }
+  /* 说相貌的疑点:另一种颜色的纸条(canon G99) */
+  .d2-slip.face, .file > .d2-slipon.face{ color:#4a2f14; background:linear-gradient(180deg,#f1dfb8,#e2c88e); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(138,96,40,.5); }
   .d2-slip.used{ opacity:0; pointer-events:none; }
   .d2-slip.lifting{ opacity:.3; }
   .d2-slip{ transition-property:opacity, box-shadow, translate, scale; }
@@ -2704,11 +2718,11 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n.js?v=f332"></script>
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
-<script src="scripts/archive-vols.js?v=f368"></script>
-<script src="scripts/archive-vols-case2.js?v=f118"></script>
-<script src="scripts/archive-vols-case3.js?v=f197"></script>
-<script src="scripts/archive-vols-case4.js?v=f153"></script>
-<script src="scripts/archive-vols-case5.js?v=f124"></script>
+<script src="scripts/archive-vols.js?v=f370"></script>
+<script src="scripts/archive-vols-case2.js?v=f121"></script>
+<script src="scripts/archive-vols-case3.js?v=f198"></script>
+<script src="scripts/archive-vols-case4.js?v=f155"></script>
+<script src="scripts/archive-vols-case5.js?v=f125"></script>
 <script src="scripts/trial.js?v=f39"></script><!-- 质证法庭模块(宗五卷二起);VOL.trial 存在即挂载;举证走事件簿 -->
 <script src="scripts/restore.js?v=22"></script><!-- 七格复原模块(宗四v5卷五);VOL.restore 存在即挂载 -->
 <script src="scripts/visit.js?v=18"></script>
@@ -2720,14 +2734,15 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/tutorial-vol1.js?v=f302"></script>
 <!-- dossier-dock.js 已撤(案卷总览下线)；archive-multi 里对 DossierDock 的调用均有存在性判断，自动走事件簿 -->
 <script src="scripts/case-docs.js?v=52"></script><!-- 事件簿数据(宗一/三/四/五文书+气泡)；宗二另读 MP_CASES[2] -->
-<script src="scripts/event-book.js?v=185"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
-<script src="scripts/sketchbook.js?v=22"></script>
+<script src="scripts/eb-map.js?v=2"></script>
+<script src="scripts/event-book.js?v=188"></script><!-- 事件簿：非宗一挂载，宗一不经过；跨全五宗浏览 + 举证模式/送证。须在 archive-multi 前定义,好让质证卷挂载时能 deliver/present -->
+<script src="scripts/sketchbook.js?v=23"></script>
 <script src="scripts/exhibit-art.js?v=2"></script><!-- 证物图示(占位):药膏盒、假钞、真假对照 -->
-<script src="scripts/sketch-map.js?v=34"></script>
+<!-- 画本里的地图页(scripts/sketch-map.js)已撤:地图归事件簿(canon G94②、G96;用户 2026-12-24「把画本里的地图撤掉」)。文件和引擎里的接口都留着,只是不再载入。 -->
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f746"></script>
+<script src="scripts/archive-multi.js?v=f775"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

@@ -71,7 +71,7 @@ const VOL3_1 = {
     name: { zh: '卷宗一', en: 'Volume I' }, bundleLabel: { zh: '卷宗一', en: 'Vol. I' }, fascicolo: 'FASCICOLO I',
     boardTag: { zh: '依序一笔贯通（①→③）', en: 'One stroke, in order (①→③)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '四份。两件归档，两件弃置。', en: 'Four papers. Two to file, two to discard.' },
+    openToast: { zh: '四份。两份挂标签归档，两份不用挂。', en: 'Four papers. Two to label and file, two to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -201,7 +201,7 @@ const VOL3_2 = {
     name: { zh: '卷宗二', en: 'Volume II' }, bundleLabel: { zh: '卷宗二', en: 'Vol. II' }, fascicolo: 'FASCICOLO II',
     boardTag: { zh: '依序一笔贯通（①→③）', en: 'One stroke, in order (①→③)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '三份归档，其余搁一边。', en: 'Three to file; set the rest aside.' },
+    openToast: { zh: '三份挂标签归档，其余不用挂。', en: 'Three to label and file; leave the rest unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -365,7 +365,7 @@ const VOL3_3 = {
     name: { zh: '卷宗三', en: 'Volume III' }, bundleLabel: { zh: '卷宗三', en: 'Vol. III' }, fascicolo: 'FASCICOLO III',
     boardTag: { zh: '依往来先后一笔贯通（①→③）', en: 'One stroke, in order of correspondence (①→③)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '六份。三件归档，三件弃置。', en: 'Six papers. Three to file, three to discard.' },
+    openToast: { zh: '六份。三份挂标签归档，三份不用挂。', en: 'Six papers. Three to label and file, three to leave unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -514,7 +514,7 @@ const VOL3_4 = {
     name: { zh: '卷宗四', en: 'Volume IV' }, bundleLabel: { zh: '卷宗四', en: 'Vol. IV' }, fascicolo: 'FASCICOLO IV',
     boardTag: { zh: '依序一笔贯通（①→④）', en: 'One stroke, in order (①→④)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '三份归档，其余搁一边。', en: 'Three to file; set the rest aside.' },
+    openToast: { zh: '三份挂标签归档，其余不用挂。', en: 'Three to label and file; leave the rest unlabelled.' },
     waitToast: ''
   },
   catalog: {
@@ -698,7 +698,7 @@ const VOL3_5 = {
     name: { zh: '卷宗五', en: 'Volume V' }, bundleLabel: { zh: '卷宗五', en: 'Vol. V' }, fascicolo: 'FASCICOLO V',
     boardTag: { zh: '依序一笔贯通（①→⑥）', en: 'One stroke, in order (①→⑥)' },
     eyeBase: 'assets/judge-eye-open.png', eyeOpen: 'assets/eye3.png',
-    openToast: { zh: '六份归档，其余搁一边。', en: 'Five to file; set the rest aside.' },
+    openToast: { zh: '六份挂标签归档，其余不用挂。', en: 'Six to label and file; leave the rest unlabelled.' },
     waitToast: ''
   },
   catalog: {
