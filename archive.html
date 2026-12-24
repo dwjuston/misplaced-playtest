@@ -1692,6 +1692,20 @@ body,#canvas{font-family:var(--fam-ui);}
   .d2-label.bad::after, .d2-slipon.bad::after{ opacity:1; animation:d2CurlIn .9s ease 1.3s both, fdogR 1.5s ease-in-out 2.2s infinite; }
   @keyframes d2CurlIn{ 0%{ opacity:0; } 100%{ opacity:1; } }
   .d2-rack.armed .d2-label:not(.used):hover{ translate:-6px -4px; }
+  /* 心声横幅(用户 2026-12-25):桌面压暗、虚焦;橘色横幅当中横过,左边是眼神图里只取眼睛的那一条(图右半本来就是橘的,正好化进横幅),右边空处写心声 */
+  #d2Inner{ position:absolute; inset:0; z-index:320; cursor:pointer; background:rgba(8,6,4,0); -webkit-backdrop-filter:blur(0px); backdrop-filter:blur(0px); transition:background .38s ease, backdrop-filter .38s ease, -webkit-backdrop-filter .38s ease; }
+  #d2Inner.in{ background:rgba(8,6,4,.72); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+  #d2Inner .in-band{ position:absolute; left:0; right:0; top:50%; height:260px; margin-top:-130px; overflow:hidden; background:#e56d14;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 66px,#000 calc(100% - 66px),transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 66px,#000 calc(100% - 66px),transparent 100%);   /* 不描边;上下各羽化 66。羽化罩在整条横幅上(连眼睛一起淡到桌面),不能分开罩:眼睛单独淡出会露出底下的橘色,紫色那半边就被染橘了 */
+    transform:scaleY(0); opacity:0; transition:transform .34s cubic-bezier(.2,.9,.3,1), opacity .22s ease; }
+  #d2Inner.in .in-band{ transform:none; opacity:1; }
+  /* 眼睛(用户 2026-12-25):只露眼睛那一条——眉毛和眼下的细节都切在横幅外;放大到占横幅一半多,在横幅里上下居中。原图宽 1920,这里放到 1040 宽 */
+  #d2Inner .in-eye{ position:absolute; left:0; top:0; bottom:0; width:1040px; -webkit-mask-image:linear-gradient(90deg,#000 90%,transparent); mask-image:linear-gradient(90deg,#000 90%,transparent); }
+  #d2Inner .in-eye img{ position:absolute; left:0; top:-236px; width:1040px; height:auto; display:block; }
+  #d2Inner p{ position:absolute; left:1074px; right:40px; top:0; bottom:0; margin:0; display:flex; align-items:center; justify-content:flex-start;   /* 字幕靠左起、离右眼眼尾(约 954)固定 120;不再在空处居中——句子长短变了间距也不变 */
+    font-family:var(--fam-ui); font-weight:700; font-size:42px; line-height:1.45; letter-spacing:4px; color:#1d1436;
+    opacity:0; transform:translateX(18px); transition:opacity .5s ease .28s, transform .5s ease .28s; }
+  #d2Inner.in p{ opacity:1; transform:none; }
   @keyframes d2Nudge{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 70%{ transform:translateX(5px); } }
   .d2-label.nudge, .d2-slip.nudge{ animation:d2Nudge .4s ease; }
   /* —— 登记后的公文样子：原文书像贴在一张公文纸上（外面多一圈边），抬头栏印着它的标签。标签全部挂对时一份接一份变 —— */
@@ -2744,7 +2758,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f800"></script>
+<script src="scripts/archive-multi.js?v=f811"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

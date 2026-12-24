@@ -3853,13 +3853,25 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   /* ----- 疑点纸条（卷数据 VOL.doubts.slips：[{id, text, doc}]；doc 为空＝扰乱纸条，应留在本子里）----- */
   function doubtSlips() { return (VOL && VOL.doubts && VOL.doubts.slips) || []; }
   function slipById(id) { return doubtSlips().find(x => x.id === id); }
+  /* 心声横幅(用户 2026-12-25):橘色横幅横在画面当中,眼神图只取眼睛那一条放在一边,空出来的地方写心声;出横幅时桌面压暗、虚焦。点一下或过几秒收掉。 */
+  function innerSay(txt) {
+    const old = $('d2Inner'); if (old) old.remove();
+    const ov = document.createElement('div'); ov.id = 'd2Inner';
+    const src = 'assets/judge-eye-open.png';
+    ov.innerHTML = '<div class="in-band"><div class="in-eye"><img src="' + (window.MPA ? MPA(src) : src) + '" alt=""></div><p>' + txt + '</p></div>';
+    canvas.appendChild(ov); void ov.offsetWidth; ov.classList.add('in'); sfx('blink');
+    let gone = false; const t0 = Date.now();
+    const close = () => { if (gone) return; gone = true; ov.classList.remove('in'); setTimeout(() => { if (ov.parentNode) ov.remove(); }, 420); };
+    ov.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (Date.now() - t0 > 450) close(); });
+    setTimeout(close, 3600);
+  }
   function slipAttach(slipId, docId) {
     if (state.phase !== 'spread' || state.stage !== 'doubt' || !fileEls[docId] || state.off[docId] || state.loc[docId] !== 'pile') return;
     /* 说相貌的疑点(canon G99):这份文书里说的样子还没画到画本上,纸条贴不牢,回手记里;画本不弹,只在「画本」签上点个记号,玩家自己打开去画 */
     const fsl = slipById(slipId);
     if (fsl && fsl.face && fsl.doc === docId && sbDocIds(docId).length) {
       delete state.cap[docId]; deskToTop(docId); state.selected = docId; sb.doc = docId; delete sbCueOff[docId];
-      sfx('miss'); judgeSay(MP.L({ zh: '先把这个人的样子<b>画下来</b>。', en: '' }));
+      sfx('miss'); judgeSay(''); innerSay(MP.L({ zh: '兴许可以画下来……我的本子呢？', en: 'Perhaps I could draw it… where is my book?' }));
       render(); canvas.classList.toggle('sb-has', sbHas()); if (sb.tab) sb.tab.classList.add('cue');
       const se = document.querySelector('#d2Slips .d2-slip[data-slip="' + slipId + '"]'); if (se) { se.classList.remove('nudge'); void se.offsetWidth; se.classList.add('nudge'); }
       return;
@@ -6987,7 +6999,10 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
           if (state.vol !== vol0 || state.phase !== 'spread' || state.stage !== stage0) { devStepBusy = false; return; }
           if (i >= jobs.length) { devStepBusy = false; if (done) done(); return; }
           jobs[i++](); setTimeout(next, gap); })(); };
-        if (sbVolLeft() > 0 && d2Cam === 'desk' && !askBusy) {   // 画本:本卷还有没画的,一次画一句(要先擦的那句:先点一次擦掉,再点一次画上)
+        /* 画本排在后面(2026-12-25 修):挂标签阶段先管邮筒、拼标签、挂标签;有疑点的卷,画像留到贴疑点那一段再画(和真玩时一样:贴相貌疑点才要画)。
+           没有疑点的卷,邮筒都到位、标签倒出来以后再画。原先画本排最前,跳卷把画像擦回没画(G124)以后,邮筒还没放完点跳步就先开了画本。 */
+        const sbTurn = state.stage !== 'tag' || (!doubtSlips().length && state.tube.next >= state.pileOrder.length && !state.tube.at.some(Boolean) && (state.labOut || !ARCHIVE_NODES.length));
+        if (sbTurn && sbVolLeft() > 0 && d2Cam === 'desk' && !askBusy) {   // 画本:本卷还有没画的,一次画一句(要先擦的那句:先点一次擦掉,再点一次画上)
           const s1 = sb.api.steps().find(s => sbHere(s) && !s.done); if (!s1) return 'wait';
           if (s1.doc) { sb.doc = s1.doc; sb.popped[s1.doc] = true; }
           sb.view = 'face'; if (!sb.on) sbOpen(); else if (sb.el.classList.contains('sb-map')) sbView('face'); if (!sb.on) return 'wait';
