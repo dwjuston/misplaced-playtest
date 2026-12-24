@@ -2744,7 +2744,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f796"></script>
+<script src="scripts/archive-multi.js?v=f800"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -2944,11 +2944,64 @@ body,#canvas{font-family:var(--fam-ui);}
     (R.report||[]).forEach(function(ln){ out.push(String(ln).replace(/\{(\d+)\}/g,function(m,n){ var b=R.blanks&&R.blanks[n]; return b?b.ans:m; })); });
     if(R.sign) out.push(String(R.sign).replace(/[（(]署名[)）]/g,'').trim());
     return { no:['一','二','三','四','五'][k-1], vol:(v.catalog&&v.catalog.volume&&v.catalog.volume.zh)||'', head:R.title, text:out.join('\n') }; }
+  var CNO=['一','二','三','四','五'];
+  function grab(v){ var got=[]; (function walk(o,d){ if(!o||typeof o!=='object'||d>14) return;
+    if(typeof o.head==='string' && typeof o.text==='string' && typeof o.no==='string' && CNO.indexOf(o.no)>=0) got.push(o);
+    for(var key in o){ if(key==='docs'||key==='prelude') continue; try{ walk(o[key],d+1); }catch(e){} } })(v,0); return got; }
+  /* 跳到第 n 宗卷 M0 时,先把「这之后」的存档全部清回没发生(用户 2026-12-24:「所有环节都和调试面板的跳卷进度保持一致 即后面跳前面 回退清档
+     前面跳后面 相应推进所有存档」);「这之前」的由 seedBefore / seedBooks / sbSeedRun 补齐。
+     keep=true(跳宗,接续那一宗存着的卷):眼下这一卷做到一半的东西留着,只清它之后的;keep=false(跳卷):这一卷也从头来。 */
+  function wipeFrom(n, M0, keep){
+    function aft(k,i){ return k>n || (k===n && (keep ? i>M0 : i>=M0)); }
+    function rd(key,d){ try{ var v=JSON.parse(localStorage.getItem(key)||'null'); return v==null?d:v; }catch(e){ return d; } }
+    function wr(key,v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+    function rm(key){ try{ localStorage.removeItem(key); }catch(e){} }
+    function refAft(s){ var m=/^c(\d+)[vm](\d+)/.exec(String(s)); return !!m && aft(+m[1], +m[2]); }
+    var ALL=['_archive_v1','_progress_v1','_curvol_v1','_winplay_v1','_pendinter_v1','_ink_v1','_visit_v1','_lab_v1','_torn_v1','_reread_v1','_rereadret_v1','_sbreturn_v1','_ask_sent_v1','_ask_pending_v1','_ask_cur_v1','_ask_lost_v1','_trialrun_v1'];
+    try {
+      for (var k=1;k<=5;k++) {
+        var b=base(k);
+        if (k>n) { ALL.forEach(function(s){ rm(b+s); }); continue; }
+        if (k<n) continue;
+        var p=rd(b+'_progress_v1',{}); Object.keys(p).forEach(function(v){ if (aft(k,+v)) delete p[v]; }); wr(b+'_progress_v1',p);
+        var ink=rd(b+'_ink_v1',{}); Object.keys(ink).forEach(function(key){ if (aft(k, +String(key).split(':')[0])) delete ink[key]; }); wr(b+'_ink_v1',ink);
+        ['_archive_v1','_ask_sent_v1'].forEach(function(s){ var a=rd(b+s,null); if (a && a.filter) wr(b+s, a.filter(function(v){ return !aft(k,+v); })); });
+        ['_visit_v1','_ask_lost_v1'].forEach(function(s){ var a=rd(b+s,null); if (a && a.filter) wr(b+s, a.filter(function(v){ var m=/^c\d+[mv](\d+)$/.exec(String(v)); return !aft(k, m ? +m[1] : +v); })); });
+        var pd=localStorage.getItem(b+'_ask_pending_v1'); if (pd!=null && pd!=='' && aft(k,+pd)) rm(b+'_ask_pending_v1');
+        if (!keep) ['_lab_v1','_torn_v1','_winplay_v1','_pendinter_v1','_reread_v1','_rereadret_v1','_sbreturn_v1','_trialrun_v1','_ask_cur_v1'].forEach(function(s){ rm(b+s); });
+      }
+      var S='missplaced_s'+slot();
+      /* 事件簿:之后各卷途中送进去的件拿掉(眼下正要到的那封回信的附件也算还没到) */
+      var gone={}, due=null, i, vs;
+      if (!keep) { if (M0>0) { vs=volsOf(n); for (i=M0-1;i>=0;i--) { if (vs[i]&&vs[i].ask) { due=[n,i]; break; } } }
+        else { vs=volsOf(n-1); for (i=0;i<vs.length;i++) { if (vs[i]&&vs[i].ask&&vs[i].ask.replyNext&&vs[i].ask.reply) due=[n-1,i]; } } }
+      for (k=1;k<=5;k++) { vs=volsOf(k); for (i=0;i<vs.length;i++) { var v=vs[i]; if (!v) continue;
+        if (aft(k,i)) { grab(v).forEach(function(d){ gone[d.head]=1; }); var r0=restoreDoc(v,k); if (r0) gone[r0.head]=1; if (v.prelude&&v.prelude.deliver) v.prelude.deliver.forEach(function(d){ if (d&&d.head) gone[d.head]=1; }); }
+        else if (due && due[0]===k && due[1]===i && v.ask) grab(v.ask).forEach(function(d){ gone[d.head]=1; }); } }
+      var dl=rd(S+'_eb_deliv_v1',null); if (dl && dl.filter) wr(S+'_eb_deliv_v1', dl.filter(function(d){ return !(d && gone[d.head]); }));
+      /* 明牌:宗五号外之前没人翻牌;菲利佩洛要到他露面那一卷 */
+      var rv=rd(S+'_eb_reveal_v1',null);
+      if (rv && rv.filter) { var fv=-1; volsOf(5).forEach(function(v,j){ try{ if (fv<0 && JSON.stringify(v).indexOf('"reveal":"filipello"')>=0) fv=j; }catch(e){} });
+        if (aft(5,0)) rm(S+'_eb_reveal_v1'); else if (fv<0 || aft(5,fv)) wr(S+'_eb_reveal_v1', rv.filter(function(x){ return x!=='filipello'; })); }
+      /* 线人本:之后各卷贴的回信、来信撕下来;扉页那封若属于还没到的宗,也撕 */
+      var qb=rd(S+'_qbook_v1',null);
+      if (qb && typeof qb==='object') { var dref=due?('c'+due[0]+'v'+due[1]):null;
+        Object.keys(qb).forEach(function(key){ var val=qb[key]; if (key==='front') { var m=/^c(\d+)i$/.exec(String(val)); if (m && (+m[1]>n || (+m[1]===n && M0===0 && !keep))) delete qb[key]; return; }
+          if (refAft(key) || refAft(val) || (dref && (String(key).indexOf(dref)===0 || val===dref))) delete qb[key]; });
+        wr(S+'_qbook_v1',qb); }
+      /* 被收走的信那句附言:写进的那封信若在之后,当没写过 */
+      var sz=rd(S+'_ask_seized_v1',null);
+      if (sz) { var anyLost=false; for (k=2;k<=n;k++) { if ((rd(base(k)+'_ask_lost_v1',[])||[]).length) anyLost=true; }
+        if ((sz.ref && refAft(sz.ref)) || !anyLost) rm(S+'_ask_seized_v1'); }
+      /* 画本:这一卷及之后的画像都擦回没画(G124)。画像存档拆不开,整本清掉,前面各卷的由 sbSeedRun 重新补画;地图页由 smSeed 整页重建。
+         跳宗接续时,只有存档里确实有「之后」的画像才清,免得把这一卷画到一半的白白擦掉。 */
+      var wipeSk=!keep;
+      if (keep) { var sk=rd(S+'_sketch_v1',null), SS=(sk&&sk.S)||{}; ((window.MP_SKETCH&&window.MP_SKETCH.STEPS)||[]).forEach(function(s){ if (s.at && SS[s.id] && aft(s.at[0], s.at[1])) wipeSk=true; }); }
+      if (wipeSk) localStorage.removeItem(base(1)+'_sketch_v1');
+    } catch(e){ try{ console.warn('[devJump] 清档失败', e); }catch(e2){} }
+  }
   function seedBefore(n, M0){
-    var EB=window.EventBook, CNO=['一','二','三','四','五'];
-    function grab(v){ var got=[]; (function walk(o,d){ if(!o||typeof o!=='object'||d>14) return;
-      if(typeof o.head==='string' && typeof o.text==='string' && typeof o.no==='string' && CNO.indexOf(o.no)>=0) got.push(o);
-      for(var key in o){ if(key==='docs'||key==='prelude') continue; try{ walk(o[key],d+1); }catch(e){} } })(v,0); return got; }
+    var EB=window.EventBook;
     var dueRef=seedBooks(n, M0||0);   // 眼下正要到的那封回信:它的附件等信到了再进簿,不提前补
     function volNoDue(v,k,j){ if(dueRef!=='c'+k+'v'+j || !v || !v.ask) return v; var o={}; for(var key in v){ if(key!=='ask') o[key]=v[key]; } return o; }
     for(var k=1;k<=n;k++){
@@ -3001,10 +3054,11 @@ body,#canvas{font-family:var(--fam-ui);}
     }, 250);
   }
   /* 带 seed=1 进来(从沙盘页或别处跳宗):到了这一页再补一次档——那边的页面未必载了各宗的数据 */
-  if (/[?&]seed=1/.test(location.search)) { try { var m00=+(localStorage.getItem(base(cur)+'_curvol_v1')||0)||0; seedBefore(cur, m00); if (window.EventBook && EventBook.refresh) EventBook.refresh(); history.replaceState(null, '', 'archive.html?case='+cur); } catch(e){} }
+  if (/[?&]seed=1/.test(location.search)) { try { var m00=+(localStorage.getItem(base(cur)+'_curvol_v1')||0)||0; wipeFrom(cur, m00, true); seedBefore(cur, m00); if (window.EventBook && EventBook.refresh) EventBook.refresh(); history.replaceState(null, '', 'archive.html?case='+cur); } catch(e){} }
   sbSeedRun();
   function jumpVol(M0){
     var b = base(cur);
+    wipeFrom(cur, M0, false);
     seedBefore(cur, M0);
     try {
       /* 线人的信:跳到卷 M0 时,当作上一卷的信已经寄出、回信正在路上——这样本卷那只筒里装的是上一卷的回信,而不是一张白纸。 */
@@ -3048,7 +3102,7 @@ body,#canvas{font-family:var(--fam-ui);}
   for (var n=1; n<=5; n++) (function(n){
     var reg = !!(window.MP_CASES && window.MP_CASES[n]);
     var b = mkBtn('宗'+NAMES[n]+(reg?'':'·'), n===cur, reg?('跳转第'+NAMES[n]+'宗(接续其存档卷)'):('第'+NAMES[n]+'宗尚未接入,跳转将回落宗一'));
-    b.onclick = function(){ var m0=0; try{ m0=+(localStorage.getItem(base(n)+'_curvol_v1')||0)||0; }catch(e){} seedBefore(n, m0); if (n===cur) { try{ window.EventBook.refresh(); }catch(e){} return; } location.href='archive.html?case='+n+'&seed=1'; };
+    b.onclick = function(){ var m0=0; try{ m0=+(localStorage.getItem(base(n)+'_curvol_v1')||0)||0; }catch(e){} wipeFrom(n, m0, true); seedBefore(n, m0); if (n===cur) { try{ window.EventBook.refresh(); }catch(e){} return; } location.href='archive.html?case='+n+'&seed=1'; };
     r1.appendChild(b);
   })(n);
   wrap.appendChild(r1);

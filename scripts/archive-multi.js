@@ -123,8 +123,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   const DCARD_W = 515;                                     // 候选大卡统一宽度（字号放大 1.5 倍后的卡宽）；高度按全文实测（deskSize），超过 DESK.h 的沿用折角翻页
   const TUBE_OUT = { x: 1580, y: 60 };                     // desk2 气动邮管·送达支管的管端：躺着的胶囊从这里滑出一截，等玩家拖走（俯视看不到管口）
   const CAP_R = 36;                                        // 壳子竖起来后（俯视是个圆）的半径
-  const RACK_N = 8;                                         // 邮筒架:全局都是 8 个座(用户 2026-12-24 定;先前试过 11、10)。筒多于 8 只的卷(宗二卷二、宗三卷四、卷五各 10 只)多出来的立在桌上
-  const DOCK = { x: 1216, top: 162, pitch: 108, x0: 1150, x1: 1290 };   // 座间距 108:8 座上下撑满桌垫(7×108+116=872),筒与筒之间留 28,掀开的盖子不碰上面那只
+  const RACK_N = 7;   /* 2026-12-24 再改成 7 座(用户:「减到七只筒」),座距 103,上下对称,架框 173..907,不进邮管的高度 */                                         // 邮筒架:全局都是 8 个座(用户 2026-12-24 定;先前试过 11、10)。筒多于 8 只的卷(宗二卷二、宗三卷四、卷五各 10 只)多出来的立在桌上
+  const DOCK = { x: 1216, top: 231, pitch: 103, x0: 1150, x1: 1290 };   /* 2026-12-24 改:架子上沿不进邮管垂下来的那一段高度(管口网兜垂到约 167),8 座改从 232 起、座距 98,下沿仍贴桌垫下沿(架框 174..976) */   // 座间距 108:8 座上下撑满桌垫(7×108+116=872),筒与筒之间留 28,掀开的盖子不碰上面那只
   const LAB = { bx: 1306, ux: 1425, w: 290, h: 54, snap: 96, sideL: 1320, sideT: 100 };   // 标签牌：bx=绑在壳子旁时的左缘；ux=还没绑时的左缘（290 宽的牌在右栏 1320..1820 里居中）；snap=牌子左缘离壳子旁多近算进了热区
   const FORM = { pad: 12, head: 56, foot: 64 };              // 公文纸：原文书四周露出的边、抬头栏高、底部留白（疑点纸条就吸在这块空白上）——文书「登记」后贴在这张纸上
   const DOC_MAX = DESK.h - FORM.pad - FORM.head - FORM.foot - 20;   // 一份文书在桌上最高多高：从一开始就给公文纸的抬头、留白和边让出位置（再上下各留 10），所以登记时原文书一点不用变
@@ -2457,7 +2457,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   function deskFiled(id) { return !!state.filed[id]; }
   /* 贴上即粘住(用户 2026-12-23):标签一连到文书上,文书立刻换成贴在公文纸上、抬头印着标签名的样子,不分对错;
      只是不盖章——章要等全部挂对那一刻才一份一份盖(deskFiled)。标签牌和线照旧留在壳子旁,可以拆下重挂;拆了文书就变回原样。 */
-  function deskFormed(id) { return deskFiled(id) || (D2 && state.phase === 'spread' && state.stage === 'tag' && !!state.cellOf[id] && state.dock.indexOf(id) !== -1 && !state.off[id]); }
+  /* lock 也算(2026-12-24 修):全部挂对那一刻阶段先变成 lock、章再一份一份盖;原先只认 tag,于是还没盖到的文书抬头先全没了、轮到它才重新出来(用户:「文书表头先消失了 又重新放了」)。 */
+  function deskFormed(id) { return deskFiled(id) || (D2 && state.phase === 'spread' && (state.stage === 'tag' || state.stage === 'lock') && !!state.cellOf[id] && state.dock.indexOf(id) !== -1 && !state.off[id]); }
   function deskInnerH(id) { const h = (deskSize[id] || {}).h || 367; return Math.min(h, DOC_MAX); }   // 原文书这张纸的高（登记后要给公文纸的抬头和边让位，放不下就翻页）
   function deskH(id) { return deskInnerH(id) + (deskFormed(id) ? FORM.pad + FORM.head + FORM.foot : 0); }   // 桌上这张卡的外框高
   function deskW(id) { return DCARD_W + (deskFormed(id) ? FORM.pad * 2 : 0); }
@@ -6822,7 +6823,8 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
          架子总高=(份数-1)×格距+116,不超过 872(桌垫上下各留 4);筒多就收格距,不再往下挪。 */
       /* 开头不送的那只筒(late:宗三卷一没有回信,线人筒到写信时才上架)先不占座,否则架上平白空着一格(用户 2026-12-14)。
          格距仍按全部份数算(写信时多出一座也放得下);居中按眼下要摆的份数算;写信时 rackFit() 在最下面补一座,已经摆好的筒不挪。 */
-      DOCK.pitch = 108; DOCK.top = Math.round(540 - (RACK_N - 1) * DOCK.pitch / 2);   // 全局 8 座,上下居中(用户 2026-12-24;原先按每卷份数现建)
+      DOCK.pitch = 103; DOCK.top = Math.round(540 - (RACK_N - 1) * DOCK.pitch / 2);   /* 再改(同日):座距 95、在桌垫里上下对称(架框 150..930,上下各离桌垫边 50);用户:「只要标签不会被挡住就行」——最上一座的标签牌上沿约 176,在邮管网兜下沿(约 167)之下 */
+      //   // 全局 8 座;架子上沿让开邮管垂下来的高度(约 167),所以不再上下居中,从 232 起、座距 98(用户 2026-12-24:「架子的高度不能进入邮管范围 根据这个重排架子密度」)
       X3.rackBuild(RACK_N);
     }
     // 统一格子尺寸 + 居中坐标
