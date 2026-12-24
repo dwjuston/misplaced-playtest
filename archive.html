@@ -1640,10 +1640,10 @@ body,#canvas{font-family:var(--fam-ui);}
     background:linear-gradient(180deg,#f8efd6,#e7d5a8); box-shadow:var(--sh-low), inset 0 0 0 1px rgba(122,48,34,.28);
     transition:left .3s cubic-bezier(.3,.8,.3,1), top .3s cubic-bezier(.3,.8,.3,1), opacity var(--t2) ease, transform var(--t2) ease, box-shadow var(--t1) ease; }
   /* 撕破的标签(宗一卷五):三块碎片是同一张牌面裁出来的;拼好以后留两道裂纹 */
-  .d2-label.torn, .tl-i{ width:330px; height:54px; }
+  .d2-label.torn, .tl-i{ width:350px; height:54px; }
   .d2-label.torn{ display:block; }
   .d2-label.unjoined{ visibility:hidden; pointer-events:none; }
-  .tl-p{ position:absolute; width:330px; height:54px; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(5,5,13,.45)); transition:left .34s cubic-bezier(.3,.8,.3,1), top .34s cubic-bezier(.3,.8,.3,1), rotate .25s ease, filter var(--t1) ease; }
+  .tl-p{ position:absolute; width:350px; height:54px; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(5,5,13,.45)); transition:left .34s cubic-bezier(.3,.8,.3,1), top .34s cubic-bezier(.3,.8,.3,1), rotate .25s ease, filter var(--t1) ease; }
   .tl-i{ position:relative; background:linear-gradient(180deg,#f8efd6,#e7d5a8); color:var(--ink); }
   .tl-p:not(.p-a) .tl-i{ pointer-events:auto; touch-action:none; cursor:url("assets/cursor-grab.png") 23 26,grab; }
   .tl-p:not(.p-a):hover{ filter:drop-shadow(0 7px 8px rgba(5,5,13,.5)); }
@@ -1653,8 +1653,9 @@ body,#canvas{font-family:var(--fam-ui);}
   .tl-p.fly{ transition:left .46s cubic-bezier(.5,0,.2,1), top .46s cubic-bezier(.5,0,.2,1), rotate .46s ease; }
   .tl-p.nope{ animation:d2Nudge .36s ease; }
   .tl-r, .tl-n{ position:absolute; top:0; line-height:54px; font-weight:700; white-space:nowrap; font-family:var(--fam-ui); }
-  .tl-r{ left:54px; font-size:18px; letter-spacing:1px; color:var(--seal); }
-  .tl-n{ left:var(--nx,120px); right:8px; text-align:center; font-size:21px; letter-spacing:.5px; }
+  .tl-r{ left:38px; font-size:24px; letter-spacing:.5px; color:var(--seal); }   /* 职业和人名同一个字号(用户 2026-12-24) */
+  .tl-n{ left:var(--nx,120px); right:8px; text-align:left; font-size:24px; letter-spacing:.5px; }
+  .d2-rack.dense .tl-r, .d2-rack.dense .tl-n{ font-size:22px; }   /* 和 .d2-label-t 同一套字号 */
   .tl-crack{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:hidden; }
   .tl-crack path{ fill:none; stroke:rgba(90,58,28,.62); stroke-width:1.3; }
   #canvas.d2-labin #d2Rack .tl-p{ animation:labIn .5s cubic-bezier(.2,.8,.3,1) both; animation-delay:calc(var(--i,0) * 110ms); }
@@ -2742,7 +2743,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f775"></script>
+<script src="scripts/archive-multi.js?v=f791"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>

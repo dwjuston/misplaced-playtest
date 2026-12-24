@@ -3329,11 +3329,14 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
   const LAB_KEY = 'missplaced_s' + SL + CASE_NS + '_lab_v1';   // 本宗哪一卷的标签已经取出来了
   const labAllDocked = () => DOCS.length > 0 && DOCS.every(d => d.late || state.loc[d.id] === 'pile');
   /* ===== 撕破的标签(catalog.torn;宗一卷五,canon A24) =====
-     每张标签撕成三块:带孔的一小块、身份、姓名。玩家把身份和姓名两块凑到一起,撕口对得上就合拢,带孔的那一小块自己飞来补齐,成了一张能挂的标签;
-     撕口对不上的拼不起来。三块其实都是同一张牌面按撕口裁出来的,所以拼好以后严丝合缝,只留两道裂纹。 */
+     每张标签撕成三段(用户 2026-12-24 改定):第一段=穿孔+身份(职业);第二段=身份和姓名之间的一小条空白;第三段=姓名。
+     玩家把第一段和第三段凑到一起,是同一张的就合拢,中间那条空白自己飞来补齐,成了一张能挂的标签;不是同一张的拼不起来。
+     中间留一条空白,是为了不让玩家靠撕口的形状去对身份和姓名:第一段的右撕口和第三段的左撕口是两道各自起伏的线,对不上茬。
+     空白那条尽量窄、宽窄不匀。三段都是同一张牌面按撕口裁出来的,拼好以后严丝合缝,只留两道裂纹。
+     代码里的块名:b=第一段(孔+身份,可拖)、a=第二段(空白,不可拖,自己合上)、c=第三段(姓名,可拖)。 */
   const TORN_KEY = 'missplaced_s' + SL + CASE_NS + '_torn_v1';
   let torn = null;                                          // { vol, done:{nodeId}, el:{ 'n|a' }, cell:{ key:'行,列' }, at:{ key:{left,top} } }
-  const TN = { w: 330, h: 54, rows: 8, lx: 1342, rx: 1652 };
+  const TN = { w: 350, h: 54, rows: 8, lx: 1342, rx: 1652 };   // 牌面加宽 20,给中间那条空白让位
   const tornOn = () => !!(D2 && torn && torn.vol === state.vol);
   const tornLeft = () => tornOn() ? NODES.filter(n => !torn.done[n.id]).length : 0;
   function tornEdge(seed, x) {                              // 一道撕口:每张标签的起伏都不一样
@@ -3341,61 +3344,104 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const o = []; for (let y = 0; y <= TN.h; y += TN.h / 6) o.push([+(x + (R() - .5) * 19).toFixed(1), +y.toFixed(1)]); return o;
   }
   function tornFace(ent) { return '<span class="d2-hole"></span><span class="tl-r">' + (MP.L(ent.role) || '') + '</span><span class="tl-n">' + (MP.L(ent.title) || '') + '</span>'; }
-  function tornCut(n, i) { const len = (MP.L(entryById(n.entry).role) || '').length, en = !/[\u4e00-\u9fff]/.test(MP.L(entryById(n.entry).role) || ''); return { a: tornEdge(i * 2 + 1, 42), b: tornEdge(i * 2 + 2, 60 + len * (en ? 7 : 19)) }; }
+  const tornFs = () => NODES.length >= 7 ? 22 : 24;          // 字号和别的卷的标签一样(24;七张以上排得密的卷 22)
+  function tornCut(n, i) {                                   // 两道撕口:a 紧贴身份字的右边;b 在它右边 5–30 处,自己起伏自己的(和 a 不是平移关系)
+    const len = (MP.L(entryById(n.entry).role) || '').length, en = !/[\u4e00-\u9fff]/.test(MP.L(entryById(n.entry).role) || '');
+    const x1 = 46 + len * (en ? tornFs() * .42 : tornFs() + .5), a = tornEdge(i * 2 + 1, x1), b = tornEdge(i * 2 + 2, x1 + 17).map((q, k) => [+Math.max(a[k][0] + 5, Math.min(a[k][0] + 30, q[0])).toFixed(1), q[1]]);
+    return { a: a, b: b };
+  }
+  /* 碎片倒出来的样子每次都不一样(用户 2026-12-24:「再凌乱一点 最好每次倒出的样子都不同」):每回倒标签抽一个随机数 T.seed,
+     位置、歪的角度都从它来;抽到的数随进度存着,所以同一回读档回来还是那个样子,重开这一卷才换。 */
+  function tornRnd(seed, a, b) { let h = (seed ^ Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(b + 7, 0x85EBCA6B)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297A2D39) >>> 0; return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
   function tornBuild() {
     torn = null; document.querySelectorAll('#d2Rack .tl-p').forEach(e => e.remove());
     if (!D2 || !VOL.catalog || !VOL.catalog.torn) return;
     const T = torn = { vol: state.vol, done: {}, el: {}, cell: {}, at: {} };
     let sv = null; try { sv = JSON.parse(localStorage.getItem(TORN_KEY) || 'null'); } catch (e) {}
-    const had = {}; try { if (localStorage.getItem(LAB_KEY) === String(state.vol) && sv && sv.v === state.vol) sv.j.forEach(x => { had[x] = 1; }); } catch (e) {}
+    const had = {}; try { if (localStorage.getItem(LAB_KEY) === String(state.vol) && sv && sv.v === state.vol) { sv.j.forEach(x => { had[x] = 1; });
+      Object.keys(sv.at || {}).forEach(q => { const p = sv.at[q]; if (p && isFinite(p.left) && isFinite(p.top)) T.at[q] = { left: +p.left, top: +p.top }; });
+      Object.keys(sv.cell || {}).forEach(q => { if (/^\d,\d$/.test(sv.cell[q])) T.cell[q] = sv.cell[q]; }); if (isFinite(sv.seed)) T.seed = +sv.seed; } } catch (e) {}
+    if (T.seed == null) T.seed = Math.floor(Math.random() * 2147483647);
     const rack = $('d2Rack'), poly = P => P.map(q => q[0] + 'px ' + q[1] + 'px').join(',');
     NODES.forEach((n, i) => {
-      const lab = nodeEls[n.id], ent = entryById(n.entry), C = tornCut(n, i), L0 = [[-4, 0], [-4, TN.h]], R0 = [[TN.w + 4, 0], [TN.w + 4, TN.h]];
+      const lab = nodeEls[n.id], ent = entryById(n.entry), C = tornCut(n, i), nx = C.b.reduce((m, q) => Math.max(m, q[0]), 0) + 6, nm = MP.L(ent.title) || '';
+      const W = Math.min(TN.w + 70, Math.round(nx + nm.length * (/[\u4e00-\u9fff]/.test(nm) ? (tornFs() + .5) * .9 : tornFs() * .55) + 12));   // 牌面按字收窄:人名紧跟在撕口后面,前后不留大片空白(用户 2026-12-24)
+      const L0 = [[-4, 0], [-4, TN.h]], R0 = [[W + 4, 0], [W + 4, TN.h]];
       const crack = P => '<path d="M' + P.map(q => q.join(' ')).join('L') + '"/>';
-      lab.classList.add('torn'); lab.innerHTML = tornFace(ent) + '<svg class="tl-crack" viewBox="0 0 ' + TN.w + ' ' + TN.h + '">' + crack(C.a) + crack(C.b) + '</svg>';
-      lab.style.setProperty('--nx', (C.b.reduce((m, q) => Math.max(m, q[0]), 0) + 6) + 'px');
+      lab.classList.add('torn'); lab.innerHTML = tornFace(ent) + '<svg class="tl-crack" viewBox="0 0 ' + W + ' ' + TN.h + '">' + crack(C.a) + crack(C.b) + '</svg>';
+      lab.style.setProperty('--nx', nx + 'px'); lab.style.width = W + 'px';
       const done = had[n.id] || state.cellFill[n.id] || state.stage !== 'tag'; if (done) { T.done[n.id] = true; return; }
       lab.classList.add('unjoined');
-      [['a', L0, C.a], ['b', C.a, C.b], ['c', C.b, R0]].forEach(q => {
+      [['a', C.a, C.b], ['b', L0, C.a], ['c', C.b, R0]].forEach(q => {
         const e = document.createElement('div'); e.className = 'tl-p p-' + q[0]; e.dataset.k = n.id + '|' + q[0];
         e.style.setProperty('--nx', lab.style.getPropertyValue('--nx'));
-        e.innerHTML = '<div class="tl-i" style="clip-path:polygon(' + poly(q[1]) + ',' + poly(q[2].slice().reverse()) + ')">' + tornFace(ent) + '</div>';
-        e._x0 = Math.min.apply(0, q[1].map(v => v[0])); e._x1 = Math.max.apply(0, q[2].map(v => v[0])); e._r = ((i * 37 + q[0].charCodeAt(0) * 11) % 9 - 4) * .9; e.style.rotate = e._r + 'deg';
+        e.style.width = W + 'px';
+        e.innerHTML = '<div class="tl-i" style="width:' + W + 'px;clip-path:polygon(' + poly(q[1]) + ',' + poly(q[2].slice().reverse()) + ')">' + tornFace(ent) + '</div>';
+        e._x0 = Math.min.apply(0, q[1].map(v => v[0])); e._x1 = Math.max.apply(0, q[2].map(v => v[0])); e._r = +((tornRnd(T.seed, i, q[0].charCodeAt(0)) - .5) * (q[0] === 'a' ? 80 : 26)).toFixed(1);   // 空白条歪得厉害(±40°),职业/人名 ±13° e.style.rotate = e._r + 'deg';
         e.style.transformOrigin = ((e._x0 + e._x1) / 2) + 'px 50%';
         if (q[0] !== 'a') e.addEventListener('pointerdown', ev => tornDown(ev, n.id, q[0]));
         e.addEventListener('click', ev => ev.stopPropagation());
         rack.appendChild(e); T.el[n.id + '|' + q[0]] = e;
       });
     });
-    tornPlace();
+    tornPlace(); tornSave();
+    try { if (Object.keys(T.done).length) labPlace(); } catch (e) {}   // 读档回来:接好还没挂的标签直接摆回存下的位置
   }
-  function tornSave() { try { localStorage.setItem(TORN_KEY, JSON.stringify({ v: state.vol, j: Object.keys(torn.done) })); } catch (e) {} }
+  /* 接好的标签落在哪、碎片各在哪一格、玩家自己搁过的位置,都随进度存下:读档回来右栏和离开时一样(用户 2026-12-24:「把接好的位置也存进存档」)。 */
+  function tornSave() { try { localStorage.setItem(TORN_KEY, JSON.stringify({ v: state.vol, j: Object.keys(torn.done), at: torn.at, cell: torn.cell, seed: torn.seed })); } catch (e) {} }
   /* 右栏分成 8 行 × 左右两列。挂在筒旁的标签占它那一行的左格;拼好还没挂的占一个左格(字宽,压到右格一点);碎片占剩下的格。谁的格被占了才挪,别的不动。 */
   function tornPlace() {
     if (!tornOn()) return;
-    const T = torn, used = {}, rowY = r => capSeenY(DOCK.top + r * DOCK.pitch) - LAB.sideT - TN.h / 2;
-    NODES.forEach(n => { const d = labBoundDoc(n); if (d && seatOf(d) >= 0) used[seatOf(d) + ',0'] = 1; });
+    /* 碎片只散在阅读区(桌垫)的高度以内(用户 2026-12-24):桌垫是 y 100..980。上面还要让开邮管(管口垂到约 156),
+       所以八行碎片从 174 起、行距 96(最后一行底边 900);空白的那几条散在它们中间,不单独占一行。 */
+    const T = torn, used = {}, rowTop = r => 174 + r * 96, rowY = r => rowTop(r) - LAB.sideT;
+    NODES.forEach(n => { const d = labBoundDoc(n); if (!d || seatOf(d) < 0) return; const y = capSeenY(DOCK.top + seatOf(d) * DOCK.pitch) - TN.h / 2;   // 挂在架上筒旁的标签:压到哪几行,那几行的左格就算占了
+      for (let r = 0; r < 8; r++) if (Math.abs(rowTop(r) - y) < TN.h + 6) used[r + ',0'] = 1; });
     const grab = (key, cols, order) => {
       let c = T.cell[key]; if (c && !used[c] && cols.indexOf(+c.split(',')[1]) !== -1) { used[c] = 1; return c; }
       for (const r of order) for (const k of cols) if (!used[r + ',' + k]) { c = r + ',' + k; T.cell[key] = c; used[c] = 1; return c; }
       return c;
     };
     const rows = [0, 1, 2, 3, 4, 5, 6, 7], J = NODES.filter(n => T.done[n.id] && !labBoundDoc(n));
-    J.forEach(n => { grab('L' + n.id, [0], rows.slice().reverse()); });
-    T.rest = {}; J.forEach(n => { const c = (T.cell['L' + n.id] || '7,0').split(','); T.rest[n.id] = { left: TN.lx - 12 - LAB.sideL, top: rowY(+c[0]) }; used[c[0] + ',1'] = used[c[0] + ',1'] || 0; });
+    J.forEach(n => { if (!T.at['L' + n.id]) grab('L' + n.id, [0], rows.slice().reverse()); });   // 刚接好的那张自己找了空位(T.at),不占格、不挤别人;读档回来没有位置的才按格排
+    T.rest = {}; J.forEach(n => { const at = T.at['L' + n.id]; if (at) { T.rest[n.id] = at; return; } const c = (T.cell['L' + n.id] || '7,0').split(','); T.rest[n.id] = { left: TN.lx - 12 - LAB.sideL, top: rowY(+c[0]) }; used[c[0] + ',1'] = used[c[0] + ',1'] || 0; });
     const un = NODES.filter(n => !T.done[n.id]), m = un.length, mix = rows.map((r, i) => (i * 3) % 8);
+    /* 职业、人名两种碎片不按格子排:各抽一个落点,就近找一处不压着别人的空当搁下,定了就记住(T.at)。 */
+    { const todo = []; un.forEach(n => ['b', 'c'].forEach(k => { const key = n.id + '|' + k; if (T.el[key] && !T.at[key]) todo.push([key, tornRnd(T.seed, NODES.indexOf(n), k.charCodeAt(0) + 50)]); }));
+      todo.sort((p, q) => p[1] - q[1]).forEach((p, j) => { const e = T.el[p[0]], w = e._x1 - e._x0, i0 = NODES.indexOf(nodeById(p[0].split('|')[0])), kc = p[0].slice(-1).charCodeAt(0);
+        const f = tornFree(w, q => q === p[0], null, 10 + tornRnd(T.seed, i0, kc + 100) * (560 - w), 174 - LAB.sideT + tornRnd(T.seed, i0, kc + 200) * 740, 12);
+        T.at[p[0]] = { left: f.left - e._x0, top: f.top }; e.style.left = T.at[p[0]].left + 'px'; e.style.top = f.top + 'px'; }); }
     un.forEach((n, i) => {
       ['b', 'c'].forEach(k => {
         const key = n.id + '|' + k, e = T.el[key]; if (!e) return;
         if (!T.cell[key]) { const i0 = NODES.indexOf(n), o = k === 'b' ? (i0 * 3 + 1) % 7 : (i0 * 5 + 3) % 7, col = (i0 + (k === 'b' ? 0 : 1)) % 2; if (!used[o + ',' + col]) T.cell[key] = o + ',' + col; }
-        const c = grab(key, [0, 1], mix).split(','), x = +c[1] ? TN.rx : TN.lx, jx = ((i + 1) * 23 + (k === 'b' ? 0 : 17)) % 34;
+        const c = grab(key, [0, 1], mix).split(','), x = +c[1] ? TN.rx : TN.lx, jx = ((NODES.indexOf(n) + 1) * 23 + (k === 'b' ? 0 : 17)) % 34;   // 偏移按这张标签自己的序号算,别人接好了它也不跟着挪
         if (tornDrag && tornDrag.key === key) return;
         const at = T.at[key];
         e.style.left = (at ? at.left : Math.min(x + jx, 1866 - (e._x1 - e._x0)) - e._x0 - LAB.sideL) + 'px'; e.style.top = (at ? at.top : rowY(+c[0])) + 'px';
       });
-      const a = T.el[n.id + '|a']; if (a) { const s = NODES.indexOf(n); a.style.left = (1360 + s * 66 - LAB.sideL) + 'px'; a.style.top = (968 + (s % 2) * 12 - LAB.sideT) + 'px'; }
+    });
+    /* 空白的那几条不单独排一行,散在职业和人名的碎片中间(用户 2026-12-24:「分散在职业和人名之间放 现在位置过于整齐」):
+       每条按自己的序号取一个落点,就近塞进碎片之间的空当,歪的角度也各不相同;定下来就记住(T.at),之后不再动。 */
+    un.forEach(n => {
+      const key = n.id + '|a', a = T.el[key]; if (!a) return;
+      if (!T.at[key]) { const s0 = NODES.indexOf(n), w = a._x1 - a._x0, f = tornFree(w, q => q === key, null, 20 + tornRnd(T.seed, s0, 301) * 520, 174 - LAB.sideT + tornRnd(T.seed, s0, 302) * 740, 8); T.at[key] = { left: f.left - a._x0, top: f.top }; }
+      a.style.left = T.at[key].left + 'px'; a.style.top = T.at[key].top + 'px';
     });
   }
+  /* 接好的标签就近找一处空位(用户 2026-12-24:「接好的标签就近挪动到一处空位 避免自动和别的标签互换」):
+     从接上的地方往外一圈圈找,第一处不压着任何碎片、空白条、别的标签的地方就是它;别的东西一样不动。实在没有空位就留在接上的地方。 */
+  function tornFree(W, skipPiece, skipLab, L, Tp, pad) {          // 离 (L,Tp) 最近的一处放得下 W 宽的空位;L 是这块东西自己的左缘(右栏坐标)
+    const T = torn, m = pad || 5, obs = [];
+    Object.keys(T.el).forEach(q => { const o = T.el[q]; if (!o.parentNode || skipPiece(q) || !o.style.left) return; const l = parseFloat(o.style.left) || 0, t = parseFloat(o.style.top) || 0; obs.push([l + o._x0, t, l + o._x1, t + TN.h]); });
+    NODES.forEach(n => { if (n.id === skipLab || !T.done[n.id]) return; const d = labBoundDoc(n), xy = d ? labBoundXY(d) : T.rest && T.rest[n.id]; if (!xy) return; const w = parseFloat(nodeEls[n.id].style.width) || TN.w; obs.push([xy.left, xy.top, xy.left + w, xy.top + TN.h]); });
+    const x0 = 6, x1 = 1900 - LAB.sideL - W, y0 = 174 - LAB.sideT, y1 = DESK.top + DESK.h - TN.h - 6 - LAB.sideT;
+    const free = (l, t) => !obs.some(r => l < r[2] + m && l + W > r[0] - m && t < r[3] + m && t + TN.h > r[1] - m);
+    let best = null, bd = 1e9;
+    for (let t = y0; t <= y1; t += 6) for (let l = x0; l <= x1; l += 6) { const d = Math.hypot(l - L, (t - Tp) * 1.15); if (d < bd && free(l, t)) { bd = d; best = { left: l, top: t }; } }
+    return best || { left: Math.max(x0, Math.min(x1, L)), top: Math.max(y0, Math.min(y1, Tp)) };
+  }
+  function tornSpot(id, L, Tp) { return tornFree(parseFloat(nodeEls[id].style.width) || TN.w, q => q.split('|')[0] === id, id, L, Tp); }
   let tornDrag = null;
   function tornDown(e, id, k) {
     if (!tornOn() || state.phase !== 'spread' || state.stage !== 'tag' || (e.button != null && e.button !== 0)) return;
@@ -3416,13 +3462,15 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       Object.keys(torn.el).forEach(q => { const o = torn.el[q], z = q.split('|'); if (z[1] !== want || !o.parentNode) return;
         const oL = parseFloat(o.style.left), oT = parseFloat(o.style.top), gapX = k === 'b' ? (oL + o._x0) - (L + el._x1) : (L + el._x0) - (oL + o._x1), dy = Math.abs(oT - Tp);
         const over = (() => { const b = o.querySelector('.tl-i').getBoundingClientRect(), x0 = b.left + o._x0 * sc, x1 = b.left + o._x1 * sc; return ev.clientX > x0 && ev.clientX < x1 && ev.clientY > b.top && ev.clientY < b.bottom; })();
-        if (!(over || (dy < 34 && gapX > -70 && gapX < 34))) return; const d = over ? 0 : Math.abs(gapX) + dy; if (d < bd) { bd = d; hit = z[0]; } });
+        if (!(over || (dy < 34 && gapX > -70 && gapX < 34))) return; const d = (z[0] === id ? -1e6 : 0) + (over ? 0 : Math.abs(gapX) + dy); if (d < bd) { bd = d; hit = z[0]; } });   // 自己那一半够得着就算它(z[0]===id 优先):旁边叠着别的碎片、指针正好压在别的碎片上,也不该被弹开(用户 2026-12-24)
       if (hit === id) { tornJoin(id); return; }
       el.style.rotate = el._r + 'deg';
-      if (hit) { delete torn.at[g.key]; el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); sfx('miss'); setTimeout(() => { el.classList.remove('nope'); tornPlace(); }, 380); return; }   // 撕口对不上:晃一下,退回去
+      /* 拼不上、或搁到了右栏外面:不退回拿起来的地方,就在松手处附近随便找一处不压着别人的空当搁下(用户 2026-12-24:「不要退回到拿起来的地方 随机就近放置」) */
+      const near = () => { const f = tornFree(el._x1 - el._x0, q => q === g.key, null, L + el._x0 + (Math.random() - .5) * 90, Tp + (Math.random() - .5) * 90, 10); return { left: f.left - el._x0, top: f.top }; };
+      if (hit) { torn.at[g.key] = near(); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); sfx('miss'); setTimeout(() => { el.classList.remove('nope'); tornPlace(); tornSave(); }, 380); return; }   // 撕口对不上:晃一下,退回去
       const gx = L + el._x0 + LAB.sideL, gy = Tp + LAB.sideT;
-      if (gx > 1320 && L + el._x1 + LAB.sideL < 1900 && gy > 210 && gy < 960) torn.at[g.key] = { left: L, top: Tp }; else delete torn.at[g.key];   // 搁在右栏空处就留在那儿;搁到别处退回原位
-      sfx('lift'); tornPlace();
+      if (gx > 1320 && L + el._x1 + LAB.sideL < 1900 && gy >= 170 && gy <= DESK.top + DESK.h - TN.h - 6) torn.at[g.key] = { left: L, top: Tp }; else torn.at[g.key] = near();   // 搁在右栏空处就留在那儿;搁到别处退回原位
+      sfx('lift'); tornPlace(); tornSave();
     };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   }
@@ -3431,7 +3479,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const T = torn, a = T.el[id + '|a'], b = T.el[id + '|b'], c = T.el[id + '|c'], lab = nodeEls[id], L = c.style.left, Tp = c.style.top;
     T.done[id] = true; tornSave();
     const fin = () => { [a, b, c].forEach(e => e.remove()); ['a', 'b', 'c'].forEach(k => { delete T.el[id + '|' + k]; }); if (torn !== T) return;
-      lab.style.transition = 'none'; if (!state.cellFill[id]) { lab.style.left = L; lab.style.top = Tp; } lab.classList.remove('unjoined'); void lab.offsetWidth; lab.style.transition = ''; if (!quick) { sfx('ting'); setTimeout(labPlace, 260); } };
+      lab.style.transition = 'none'; if (!state.cellFill[id]) { lab.style.left = L; lab.style.top = Tp; } lab.classList.remove('unjoined'); void lab.offsetWidth; lab.style.transition = ''; if (!quick) { sfx('ting'); if (!state.cellFill[id]) { T.at['L' + id] = tornSpot(id, parseFloat(L) || 0, parseFloat(Tp) || 0); tornSave(); } setTimeout(() => { tornPlace(); labPlace(); }, 260); } };
     if (quick) { fin(); return; }
     [b, c].forEach(e => { e.classList.add('join'); e.style.rotate = '0deg'; e.style.left = L; e.style.top = Tp; }); sfx('metalTap');
     setTimeout(() => { a.classList.add('join', 'fly'); a.style.rotate = '0deg'; a.style.left = L; a.style.top = Tp; sfx('drop'); }, 230);   // 带孔的那一小块自己合上
@@ -3652,15 +3700,17 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       const d = labBoundDoc(n), xy = d ? labBoundXY(d) : (tornOn() && torn.rest && torn.rest[n.id]) || labRestXY(n.id, rest);
       el.style.left = xy.left + 'px'; el.style.top = xy.top + 'px'; });
   }
-  function labSnapAt(cx, cy, L) {                       // 牌子进了哪只壳子的热区：牌子左缘 L 已经靠到壳子旁，且指针在那只壳子的那一行
-    let best = null;
-    state.dock.forEach(id => { if (state.loc[id] !== 'pile' || state.off[id] || seatOf(id) >= 0) return;   // 立在桌上的筒:指针挨着它就算
-      const c = dockXY(id);
-      if (Math.hypot(cx - c.x, cy - c.y) <= 56 || (Math.abs(L - (LAB.bx + c.x - DOCK.x)) <= LAB.snap && Math.abs(cy - c.y) <= 54)) best = id; });   // 指针挨着筒,或者牌子左缘靠到了筒右边该贴的位置(和架上的筒一样的吸附距离)
-    if (best) return best;
-    if (cx < DOCK.x0 || L > LAB.bx + LAB.snap) return null;
-    state.dock.forEach(id => { if (state.loc[id] !== 'pile' || state.off[id] || seatOf(id) < 0) return;
-      const c = dockXY(id); if (Math.abs(cy - c.y) <= DOCK.pitch / 2) best = id; });
+  /* 牌子松手会挂给哪只筒(用户 2026-12-24 定):以筒为圆心、开盖后外缘为半径画一个圆(半径 LAB_R),架上的筒和立在桌上的筒同一个规则。
+     牌子的任何一部分碰到圆,或者指针进了圆,就算;几只筒的圆叠在一起时(架上座距 108,比直径小),挂给离得最近的那只。
+     原先架上的筒是一整条横带(牌子左缘靠近架子、指针对着哪一行就挂哪只),牌子从右栏往左一挪就会被挂上。 */
+  const LAB_R = 96;
+  function labSnapAt(cx, cy, L, top, W) {
+    let best = null, bd = 1e9; if (top == null) top = cy - LAB.h / 2; W = W || LAB.w;
+    state.dock.forEach(id => { if (state.loc[id] !== 'pile' || state.off[id]) return;
+      const c = dockXY(id), nx = Math.max(L, Math.min(L + W, c.x)), ny = Math.max(top, Math.min(top + LAB.h, c.y));
+      const d = Math.min(Math.hypot(nx - c.x, ny - c.y), Math.hypot(cx - c.x, cy - c.y)); if (d > LAB_R) return;
+      const sc = d + Math.hypot(L + 23 - c.x, top + LAB.h / 2 - c.y) * .001;   // 一样近的时候,看带孔的那头离谁近
+      if (sc < bd) { bd = sc; best = id; } });
     return best;
   }
   function labSnapDoc(px, py) {                         // 指针底下是哪份摊在桌上的文书(牌子自己挡在上面,所以要往下找)
@@ -3690,7 +3740,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
       g.moved = true; el.classList.add('dragging'); canvas.classList.add('d2-stringing'); sfx('pickup');
     }
     const cx = (e.clientX - g.rl) / g.sc, cy = (e.clientY - g.rt) / g.sc;
-    const snap = labSnapAt(cx, cy, cx - g.gx) || labSnapDoc(e.clientX, e.clientY);   // 拖到壳子旁,或者直接拖到桌上摊开的那份文书上(用户 2026-12-10:挂在文书上没有动静)
+    const snap = labSnapAt(cx, cy, cx - g.gx, cy - g.gy, el.offsetWidth) || labSnapDoc(e.clientX, e.clientY);   // 拖到壳子旁,或者直接拖到桌上摊开的那份文书上(用户 2026-12-10:挂在文书上没有动静)
     /* 松手之前牌子一直在手里跟着指针,不往筒上吸(用户 2026-12-24:去目标筒的路上经过别的筒,手里的牌子会被吸过去)。
        只把松手会挂上的那只筒点亮,告诉玩家现在松手挂给谁。 */
     if (snap !== g.snap) { g.snap = snap; labPlace();
