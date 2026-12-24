@@ -5169,7 +5169,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      VOL.ask = { cloze:{title,sub,report[],pool[],blanks{},sign,doneToast,checkLabel}, reply:{to,body,sign}, attaches:[{no,vol,head,text,cell}], replyNow? }
      流程:疑点贴对 → 写信(复用填空覆盖层,句子骨架固定、玩家填名词) → 寄出 → 文书才上墙。
      回信:下一卷开头落到桌上(便笺覆盖层);本宗最后一卷(或 replyNow)当卷就到——宗末的案情记录要用到回信内容。
-     宗二卷一夹着一封线人的开场信(CASE.informantIntro),发信系统自此开始。 */
+     宗一卷一夹着一封线人的开场信(MP_CASES[1].informantIntro;2026-12-25 从宗二卷一挪来),写信、回信从宗二起。 */
   const ASK_NS = 'missplaced_s' + SL + CASE_NS;
   const ASK_SENT_KEY = ASK_NS + '_ask_sent_v1', ASK_PEND_KEY = ASK_NS + '_ask_pending_v1';
   const askSent = () => { try { return JSON.parse(localStorage.getItem(ASK_SENT_KEY) || '[]') || []; } catch (e) { return []; } };
@@ -5183,7 +5183,9 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
      内容:宗内第一卷且本宗配了开场信 → 开场信;上一卷寄过信 → 那封回信(附件随即进事件簿);都没有 → 一张空白信纸。 */
   const ASK_DOC = '_ask';
   const keepDoc = id => id === ASK_DOC || id === REST_DOC;       // 不当弃置件送回的两只筒：线人的信；复原卷那封信
-  const askOn = () => (window.MP_ACTIVE_CASE || 1) >= 2;
+  /* 线人本从宗一就在(用户 2026-12-25:第一封来信挪到宗一卷一);宗一只有卷一那封开场信有筒,别的卷不收不发(askTubeOn)。 */
+  const askOn = () => (window.MP_ACTIVE_CASE || 1) >= 2 || !!(((window.MP_CASES || {})[1] || {}).informantIntro);
+  const askTubeOn = i => (window.MP_ACTIVE_CASE || 1) >= 2 || (i === 0 && !!(((window.MP_CASES || {})[1] || {}).informantIntro));
   const ASK_CUR_KEY = ASK_NS + '_ask_cur_v1';
   /* 跨宗的回信:上一宗某卷的信标了 replyNext(末卷寄的信,当卷不回),回信到这一宗卷一才送来。返回上一宗那一卷的序号,没有则 -1。 */
   const askPrevVols = () => (((window.MP_CASES || {})[(window.MP_ACTIVE_CASE || 1) - 1] || {}).volumes) || [];
@@ -5415,7 +5417,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     const CS = window.MP_CASES || {}; let m;
     if ((m = /^c(\d+)v(\d+)$/.exec(ref || ''))) { const a = seizeWrap((((CS[+m[1]] || {}).volumes || [])[+m[2]] || {}).ask, +m[1], +m[2]); return a && a.reply; }
     if ((m = /^c(\d+)m(\d+)$/.exec(ref || ''))) return ((((CS[+m[1]] || {}).volumes || [])[+m[2]] || {}).ask || {}).mail;
-    if ((m = /^c(\d+)i$/.exec(ref || ''))) return (CS[+m[1]] || {}).informantIntro;
+    if ((m = /^c(\d+)i$/.exec(ref || ''))) return (CS[+m[1]] || {}).informantIntro || (CS[1] || {}).informantIntro;   // 旧档里扉页记的是 c2i:开场信已挪到宗一,照样显示
     return null;
   }
   function qbCurRef() {                                      // 这一卷筒里那封信是哪一封(空白信纸=null)
@@ -6821,7 +6823,7 @@ function __mpQuit(){   // 退出游戏：在壳里→通知壳关窗(Electron→
     resetHintCadence();                 // 新卷：呓语「每句一次」计数与静默计时重置
     VOL = preludeOn ? Object.assign({}, VOLUMES[i], { docs: VOLUMES[i].prelude.docs, correct: VOLUMES[i].prelude.correct, board: VOLUMES[i].prelude.board, catalog: VOLUMES[i].prelude.catalog, doubts: null, ask: null, letter: null }) : VOLUMES[i];
     CAT = VOL.catalog; DOCS = VOL.docs; CORRECT = VOL.correct;
-    if (!preludeOn && askOn() && DESK2_ON && !isMap() && ((VOL.board && VOL.board.archives && VOL.board.archives.length) || (isRestore() && askRestOn(i)))) { const _ad = askDocFor(i); DOCS = VOL.docs.concat([_ad]); if ((askMailFor(i) || {}).blank) _ad.late = true; }   // 这一卷没有回信要到(上一卷没发信等):开头不送那只筒、桌上不出现空白信纸;到写信时筒才拿出来装信(用户 2026-12-15;原先只有标了 ask.noBlank 的卷这样)   // 线人的信:每卷多出来的一份邮件(不改动卷宗数据本身)
+    if (!preludeOn && askOn() && askTubeOn(i) && DESK2_ON && !isMap() && ((VOL.board && VOL.board.archives && VOL.board.archives.length) || (isRestore() && askRestOn(i)))) { const _ad = askDocFor(i); DOCS = VOL.docs.concat([_ad]); if ((askMailFor(i) || {}).blank) _ad.late = true; }   // 这一卷没有回信要到(上一卷没发信等):开头不送那只筒、桌上不出现空白信纸;到写信时筒才拿出来装信(用户 2026-12-15;原先只有标了 ask.noBlank 的卷这样)   // 线人的信:每卷多出来的一份邮件(不改动卷宗数据本身)
     // desk2 新桌面：所有标准网格卷（含宗一卷一）；地图/七格复原沿用旧布局。
     // 宗一卷一的旧新手引导绑着旧桌面的区域与事件，新桌面下由 emitTut 整体静默（新桌面版引导待重做）。
     if (DESK2_ON && !isMap() && isRestore() && VOL.restore) DOCS = DOCS.concat([restDocFor()]);   // 复原卷：受损的信也装筒送来

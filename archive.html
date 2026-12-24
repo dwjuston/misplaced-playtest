@@ -2734,8 +2734,8 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/i18n.js?v=f332"></script>
 <script src="scripts/i18n-ui.js?v=f302"></script>
 <script src="scripts/asset-resolve.js?v=f180"></script>
-<script src="scripts/archive-vols.js?v=f370"></script>
-<script src="scripts/archive-vols-case2.js?v=f121"></script>
+<script src="scripts/archive-vols.js?v=f371"></script>
+<script src="scripts/archive-vols-case2.js?v=f122"></script>
 <script src="scripts/archive-vols-case3.js?v=f198"></script>
 <script src="scripts/archive-vols-case4.js?v=f155"></script>
 <script src="scripts/archive-vols-case5.js?v=f125"></script>
@@ -2758,7 +2758,7 @@ body,#canvas{font-family:var(--fam-ui);}
 <script src="scripts/hunt-print.js?v=4"></script>
 <script src="scripts/book-art.js?v=3"></script><!-- 册子左页的插图(占位线描) -->
 <script src="scripts/paper-lift.js?v=1"></script>
-<script src="scripts/archive-multi.js?v=f811"></script>
+<script src="scripts/archive-multi.js?v=f812"></script>
 <script src="scripts/pager.js?v=f245"></script>
 <script src="scripts/title-fit.js?v=f181"></script>
 <script>
@@ -3032,12 +3032,12 @@ body,#canvas{font-family:var(--fam-ui);}
       var due=null, k, i, vs, asks;
       if (M0>0) { vs=volsOf(n); for (i=M0-1;i>=0;i--) { if (vs[i]&&vs[i].ask) { due='c'+n+'v'+i; break; } } }
       else { vs=volsOf(n-1); for (i=0;i<vs.length;i++) { if (vs[i]&&vs[i].ask&&vs[i].ask.replyNext&&vs[i].ask.reply) due='c'+(n-1)+'v'+i; } }
-      for (k=2;k<=n;k++) {
+      for (k=1;k<=n;k++) {   /* 从宗一起:开场信在宗一卷一(2026-12-25) */
         vs=volsOf(k); asks=[];
         var C=(window.MP_CASES||{})[k]||{};
         if (C.informantIntro && (k<n || M0>0)) st.front='c'+k+'i';
         for (i=0;i<vs.length;i++) { if (!(vs[i]&&vs[i].ask&&vs[i].ask.cloze)) continue; if (k===n && i>=M0) continue; asks.push(i); var ref='c'+k+'v'+i; if (ref!==due && vs[i].ask.reply) st[ref]=ref; }
-        if (k<n) localStorage.setItem(base(k)+'_ask_sent_v1', JSON.stringify(asks));
+        if (k<n && k>=2) localStorage.setItem(base(k)+'_ask_sent_v1', JSON.stringify(asks));
       }
       if (due) delete st[due];
       localStorage.setItem(QK, JSON.stringify(st));
